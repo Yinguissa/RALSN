@@ -1,0 +1,89 @@
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Le réseau</span>
+    <h1>Un réseau continental pour accélérer la santé numérique.</h1>
+    <p class="lead">
+      La santé numérique aide les pays africains à atteindre la couverture sanitaire universelle. Beaucoup ont une
+      stratégie, peu arrivent à la déployer. Le {{ site.shortName }} réunit ceux qui la portent pour partager ce qui
+      marche et ce qui bloque.
+    </p>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="container split">
+    <div>
+      <h2>Nos objectifs</h2>
+      <p class="muted">Objectif général : mettre en place le {{ site.name }}.</p>
+    </div>
+    <ol class="objectives">
+      @for (o of objectives; track o; let i = $index) {
+        <li><span>0{{ i + 1 }}</span>{{ o }}</li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Notre histoire</h2>
+    </div>
+    <ol class="timeline">
+      @for (t of timeline; track t.year) {
+        <li>
+          <strong>{{ t.year }}</strong>
+          <p>{{ t.text }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="section section--white" id="bureau">
+  <div class="container">
+    <div class="section-head">
+      <h2>Le bureau</h2>
+      <p>27 postes répartis en sept fonctions. Chaque responsable a des adjoints pour assurer la continuité.</p>
+    </div>
+    <div class="grid grid--3">
+      @for (group of boardGroups(); track group.name) {
+        <div class="card card--cream board-group">
+          <h3>{{ group.name }}</h3>
+          <ul>
+            @for (seat of group.seats; track $index) {
+              <li>
+                <span class="avatar avatar--sm">{{ seat[0] }}</span>
+                <div>
+                  <strong>{{ seat }}</strong>
+                  <span>Nom à publier</span>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section" id="fonctionnement">
+  <div class="container">
+    <div class="section-head">
+      <h2>Fonctionnement</h2>
+      <p>Les cinq sous-régions sont représentées au bureau : {{ subRegions.join(', ') }}.</p>
+    </div>
+    <div class="grid grid--3">
+      @for (r of rules; track r.title) {
+        <div class="card">
+          <h3>{{ r.title }}</h3>
+          <p class="muted small">{{ r.text }}</p>
+        </div>
+      }
+    </div>
+    <div class="row docs">
+      <a class="btn btn--dark" routerLink="/ressources">Lire les statuts</a>
+      <a class="btn btn--outline" routerLink="/adhesion">Rejoindre le réseau</a>
+    </div>
+  </div>
+</section>

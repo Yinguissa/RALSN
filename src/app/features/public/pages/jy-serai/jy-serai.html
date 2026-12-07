@@ -1,0 +1,61 @@
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">J'y serai</span>
+    <h1>Annoncez votre présence</h1>
+    <p class="lead">Créez votre visuel pour le {{ event.title.toLowerCase() }}, puis partagez-le. Votre photo reste sur votre appareil.</p>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="container jys">
+    <div class="card card--cream jys__form">
+      <div class="field">
+        <span class="field-label">Votre photo</span>
+        <label class="upload">
+          <app-icon name="image" [size]="22" />
+          {{ photo() ? 'Changer de photo' : 'Choisir une photo' }}
+          <input type="file" accept="image/*" (change)="onFile($event)" />
+        </label>
+      </div>
+      <div class="field">
+        <label for="j-name">Nom complet</label>
+        <input id="j-name" [value]="name()" (input)="name.set($any($event.target).value)" maxlength="32" />
+      </div>
+      <div class="field">
+        <label for="j-role">Fonction</label>
+        <input id="j-role" [value]="role()" (input)="role.set($any($event.target).value)" maxlength="40" />
+      </div>
+      <div class="field">
+        <label for="j-country">Pays</label>
+        <input id="j-country" [value]="country()" (input)="country.set($any($event.target).value)" maxlength="30" />
+      </div>
+      <div class="field">
+        <span class="field-label">Format</span>
+        <div class="chips">
+          @for (f of formats; track f.id) {
+            <button type="button" class="chip" [class.is-active]="format() === f.id" (click)="format.set(f.id)">{{ f.label }}</button>
+          }
+        </div>
+      </div>
+      <button class="btn btn--primary btn--block" type="button" (click)="download()">
+        <app-icon name="download" [size]="18" />
+        Télécharger le visuel
+      </button>
+    </div>
+
+    <div class="jys__preview">
+      <canvas #canvas [class]="'is-' + format()" aria-label="Aperçu du visuel"></canvas>
+      <div class="card share">
+        <span class="small muted">Texte à copier</span>
+        <p>{{ shareText() }}</p>
+        <div class="row">
+          <button class="btn btn--outline btn--sm" type="button" (click)="copyText()">
+            <app-icon name="copy" [size]="16" />
+            {{ copied() ? 'Copié' : 'Copier le texte' }}
+          </button>
+          <a class="btn btn--light btn--sm" [href]="shareUrl()" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

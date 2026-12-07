@@ -1,0 +1,108 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Contenus du site</h1>
+    <p>Actualités, documents, pôles et chiffres affichés sur le site public.</p>
+  </div>
+</header>
+
+<div class="tabs">
+  @for (t of tabs; track t.id) {
+    <button type="button" class="chip" [class.is-active]="tab() === t.id" (click)="tab.set(t.id)">{{ t.label }}</button>
+  }
+</div>
+
+@switch (tab()) {
+  @case ('actualites') {
+    <div class="bo-card">
+      <div class="card-head">
+        <h3>Actualités</h3>
+        <button class="btn btn--dark btn--sm" type="button" (click)="editing.set(!editing())"><app-icon name="plus" [size]="16" />Nouvelle actualité</button>
+      </div>
+      @if (editing()) {
+        <form class="card card--cream" style="margin-bottom: 20px" (ngSubmit)="publish()">
+          <div class="field"><label for="n-title">Titre</label><input id="n-title" name="title" [(ngModel)]="draft.title" /></div>
+          <div class="field">
+            <label for="n-cat">Rubrique</label>
+            <select id="n-cat" name="cat" [(ngModel)]="draft.category">
+              <option>Vie du réseau</option><option>Bureau</option><option>Compétences</option><option>Partenaires</option>
+            </select>
+          </div>
+          <div class="field"><label for="n-ex">Résumé</label><textarea id="n-ex" name="excerpt" [(ngModel)]="draft.excerpt"></textarea></div>
+          <div class="row">
+            <button class="btn btn--primary" type="submit">Publier</button>
+            <button class="btn btn--outline" type="button" (click)="editing.set(false)">Annuler</button>
+          </div>
+        </form>
+      }
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Titre</th><th>Rubrique</th><th>Date</th><th></th></tr></thead>
+          <tbody>
+            @for (n of news(); track n.slug) {
+              <tr>
+                <td class="strong">{{ n.title }}</td>
+                <td>{{ n.category }}</td>
+                <td>{{ n.date | date: 'd MMM y' }}</td>
+                <td class="actions"><button class="link" type="button">Modifier</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+  @case ('ressources') {
+    <div class="bo-card">
+      <div class="card-head">
+        <h3>Ressources</h3>
+        <button class="btn btn--dark btn--sm" type="button"><app-icon name="plus" [size]="16" />Ajouter un document</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Document</th><th>Catégorie</th><th>Accès</th><th>Date</th></tr></thead>
+          <tbody>
+            @for (r of resources(); track r.id) {
+              <tr>
+                <td class="strong">{{ r.title }}</td>
+                <td>{{ r.category }}</td>
+                <td><span class="tag" [class.tag--dark]="r.access === 'membres'">{{ r.access === 'membres' ? 'Réservé' : 'Public' }}</span></td>
+                <td>{{ r.date | date: 'd MMM y' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+  @case ('poles') {
+    <div class="bo-grid bo-grid--2">
+      @for (p of poles(); track p.slug) {
+        <div class="bo-card">
+          <div class="card-head">
+            <h3>{{ p.name }}</h3>
+            <button class="link" type="button">Modifier</button>
+          </div>
+          <p class="small muted" style="margin: 0">Responsable : {{ p.lead }}</p>
+        </div>
+      }
+    </div>
+  }
+  @case ('chiffres') {
+    @if (figures(); as f) {
+      <form class="bo-card" style="max-width: 560px" (ngSubmit)="saveFigures()">
+        @if (saved()) {
+          <div class="alert" style="margin-bottom: 16px">{{ saved() }}</div>
+        }
+        <div class="field-row">
+          <div class="field"><label for="f1">Pays représentés</label><input id="f1" name="countries" type="number" [(ngModel)]="f.countries" /></div>
+          <div class="field"><label for="f2">Membres actifs</label><input id="f2" name="members" type="number" [(ngModel)]="f.members" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="f3">Sous-régions</label><input id="f3" name="sub" type="number" [(ngModel)]="f.subRegions" /></div>
+          <div class="field"><label for="f4">Postes au bureau</label><input id="f4" name="board" type="number" [(ngModel)]="f.boardSeats" /></div>
+        </div>
+        <button class="btn btn--dark" type="submit">Enregistrer</button>
+      </form>
+    }
+  }
+}

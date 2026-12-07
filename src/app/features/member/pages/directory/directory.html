@@ -1,0 +1,84 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Annuaire des membres</h1>
+    <p>{{ results().length }} membres trouvés</p>
+  </div>
+</header>
+
+<div class="toolbar">
+  <label class="search">
+    <app-icon name="search" [size]="18" />
+    <span class="sr-only">Rechercher</span>
+    <input type="search" placeholder="Nom, pays, organisation" [value]="query()" (input)="query.set($any($event.target).value)" />
+  </label>
+  <select [value]="region()" (change)="region.set($any($event.target).value)" aria-label="Sous-région">
+    <option value="">Toutes les sous-régions</option>
+    @for (r of regions; track r) {
+      <option [value]="r">{{ r }}</option>
+    }
+  </select>
+  <select [value]="pole()" (change)="pole.set($any($event.target).value)" aria-label="Pôle">
+    <option value="">Tous les pôles</option>
+    @for (p of poles(); track p.slug) {
+      <option [value]="p.slug">{{ p.short }}</option>
+    }
+  </select>
+</div>
+
+<div class="cards">
+  @for (m of results(); track m.id) {
+    <button class="person" type="button" (click)="selected.set(m)">
+      <span class="avatar" [style.background]="m.color">{{ m.firstName | initials: m.lastName }}</span>
+      <strong>{{ m.firstName }} {{ m.lastName }}</strong>
+      <span class="muted small">{{ m.title }}</span>
+      <span class="small"><app-icon name="pin" [size]="14" /> {{ m.country }}</span>
+      <div class="chips">
+        @for (p of m.poles; track p) {
+          <span class="tag">{{ poleName(p) }}</span>
+        }
+      </div>
+    </button>
+  } @empty {
+    <div class="bo-card empty" style="grid-column: 1 / -1">
+      <strong>Aucun membre ne correspond</strong>
+      <button class="link" type="button" (click)="reset()">Effacer les filtres</button>
+    </div>
+  }
+</div>
+
+@if (selected(); as m) {
+  <div class="modal-backdrop" (click)="selected.set(null)">
+    <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="m.firstName + ' ' + m.lastName" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div class="row" style="flex-wrap: nowrap">
+          <span class="avatar avatar--lg" [style.background]="m.color">{{ m.firstName | initials: m.lastName }}</span>
+          <div>
+            <h2 style="font-size: 1.4rem; margin: 0">{{ m.firstName }} {{ m.lastName }}</h2>
+            <p class="muted small" style="margin: 0">{{ m.title }}</p>
+          </div>
+        </div>
+        <button class="icon-btn" type="button" (click)="selected.set(null)" aria-label="Fermer"><app-icon name="close" [size]="18" /></button>
+      </div>
+      @if (m.bio) {
+        <p>{{ m.bio }}</p>
+      }
+      <dl class="facts" style="margin: 0 0 20px">
+        <div><dt>Organisation</dt><dd>{{ m.organization }}</dd></div>
+        <div><dt>Pays</dt><dd>{{ m.country }}</dd></div>
+        <div><dt>Sous-région</dt><dd>{{ m.subRegion }}</dd></div>
+        <div><dt>Catégorie</dt><dd>{{ categories[m.category] }}</dd></div>
+        <div><dt>Membre depuis</dt><dd>{{ m.joinedAt }}</dd></div>
+        <div><dt>N°</dt><dd>{{ m.number }}</dd></div>
+      </dl>
+      <div class="row">
+        <a class="btn btn--dark btn--sm" [href]="'mailto:' + m.email"><app-icon name="mail" [size]="16" />Écrire</a>
+        @if (m.linkedin) {
+          <a class="btn btn--outline btn--sm" [href]="m.linkedin" target="_blank" rel="noopener"><app-icon name="linkedin" [size]="16" />LinkedIn</a>
+        }
+        @if (m.phone) {
+          <span class="small muted">{{ m.phone }}</span>
+        }
+      </div>
+    </div>
+  </div>
+}

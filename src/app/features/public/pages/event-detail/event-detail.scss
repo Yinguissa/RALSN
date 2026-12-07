@@ -1,0 +1,78 @@
+.program {
+  list-style: none;
+  margin: 0 0 40px;
+  padding: 0;
+
+  li {
+    display: flex;
+    gap: 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  span {
+    width: 70px;
+    flex-shrink: 0;
+    font-family: var(--font-title);
+    font-weight: 600;
+    color: var(--green-text);
+  }
+}
+
+.map {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 200px;
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  text-align: center;
+  padding: 24px;
+
+  span {
+    font-weight: 600;
+  }
+  small {
+    color: var(--muted);
+  }
+}
+
+.side {
+  background: var(--ink);
+  color: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 100px;
+}
+
+.facts-dark div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--ink-line);
+
+  app-icon {
+    color: var(--green-bright);
+  }
+}
+
+.guest {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  input {
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: var(--radius);
+    border: 0;
+    font: inherit;
+  }
+}

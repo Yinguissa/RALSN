@@ -1,0 +1,52 @@
+<div class="shell shell--admin">
+  <div class="shell-topbar">
+    <app-logo [compact]="true" link="/admin" />
+    <button class="icon-btn" type="button" (click)="open.set(!open())" aria-label="Menu">
+      <app-icon [name]="open() ? 'close' : 'menu'" />
+    </button>
+  </div>
+
+  <aside class="sidebar" [class.is-open]="open()">
+    <div class="sidebar__brand">
+      <app-logo link="/admin" />
+      <span class="sidebar__label">Back-office du bureau</span>
+    </div>
+
+    <nav aria-label="Back-office">
+      @for (item of nav; track item.link) {
+        <a
+          [routerLink]="item.link"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        >
+          <app-icon [name]="item.icon" [size]="18" />
+          {{ item.label }}
+          @if (item.badge && membership.pendingCount()) {
+            <span class="count">{{ membership.pendingCount() }}</span>
+          }
+        </a>
+      }
+      <a routerLink="/">
+        <app-icon name="globe" [size]="18" />
+        Voir le site
+      </a>
+    </nav>
+
+    @if (auth.user(); as user) {
+      <div class="sidebar__foot">
+        <span class="avatar avatar--sm">{{ user.firstName | initials: user.lastName }}</span>
+        <div>
+          <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+          <span>Rôle : {{ roles[user.role] }}</span>
+        </div>
+        <button type="button" (click)="logout()" aria-label="Se déconnecter" title="Se déconnecter">
+          <app-icon name="logout" [size]="18" />
+        </button>
+      </div>
+    }
+  </aside>
+
+  <main class="shell-main">
+    <router-outlet />
+  </main>
+</div>

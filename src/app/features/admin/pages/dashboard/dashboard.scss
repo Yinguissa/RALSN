@@ -1,0 +1,30 @@
+.chart {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 8px;
+  height: 180px;
+  align-items: end;
+}
+
+.bar {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+
+  span {
+    width: 100%;
+    min-height: 4px;
+    border-radius: 6px 6px 2px 2px;
+    background: #cfe7da;
+  }
+  .is-top {
+    background: var(--green);
+  }
+  small {
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+}

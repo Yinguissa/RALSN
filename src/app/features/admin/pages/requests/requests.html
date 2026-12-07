@@ -1,0 +1,115 @@
+<header class="bo-page-head">
+  <h1>Demandes d'adhésion</h1>
+</header>
+
+<div class="tabs">
+  @for (t of tabs; track t.id) {
+    <button type="button" class="chip" [class.is-active]="tab() === t.id" (click)="tab.set(t.id); selectedRef.set('')">
+      {{ t.label }} {{ counts()[t.id] }}
+    </button>
+  }
+</div>
+
+<div class="layout">
+  <ul class="req-list bo-card">
+    @for (r of list(); track r.reference) {
+      <li>
+        <button type="button" [class.is-selected]="selected()?.reference === r.reference" (click)="select(r)">
+          <div class="row" style="justify-content: space-between; flex-wrap: nowrap">
+            <strong>{{ r.firstName }} {{ r.lastName }}</strong>
+            @if (daysAgo(r.submittedAt) > 10 && r.status !== 'validee' && r.status !== 'refusee') {
+              <span class="late">{{ daysAgo(r.submittedAt) }} jours</span>
+            } @else {
+              <span class="small muted">{{ r.submittedAt | date: 'd MMM' }}</span>
+            }
+          </div>
+          <span class="small muted">{{ r.title }}, {{ r.country }}</span>
+          <app-status-badge [status]="r.status" />
+        </button>
+      </li>
+    } @empty {
+      <li class="empty"><strong>Rien à traiter</strong>Toutes les demandes sont à jour.</li>
+    }
+  </ul>
+
+  @if (selected(); as r) {
+    <section class="bo-card detail">
+      @if (feedback()) {
+        <div class="alert" style="margin-bottom: 20px">{{ feedback() }}</div>
+      }
+      <div class="row" style="justify-content: space-between; margin-bottom: 20px">
+        <div class="row" style="flex-wrap: nowrap">
+          <span class="avatar avatar--lg">{{ r.firstName | initials: r.lastName }}</span>
+          <div>
+            <h2 style="font-size: 1.5rem; margin: 0">{{ r.firstName }} {{ r.lastName }}</h2>
+            <p class="muted small" style="margin: 0">{{ r.title }}</p>
+          </div>
+        </div>
+        <app-status-badge [status]="r.status" />
+      </div>
+
+      <dl class="facts">
+        <div><dt>Organisation</dt><dd>{{ r.organization }}</dd></div>
+        <div><dt>Pays</dt><dd>{{ r.country }}</dd></div>
+        <div><dt>Catégorie souhaitée</dt><dd>{{ categories[r.category] }}</dd></div>
+        <div><dt>E-mail</dt><dd>{{ r.email }}</dd></div>
+        <div><dt>Équipe numérique</dt><dd>{{ r.teamSize }} personnes</dd></div>
+        <div><dt>Annuaire</dt><dd>{{ r.directoryConsent ? "Accepte d'y figurer" : 'Refuse' }}</dd></div>
+      </dl>
+
+      <p class="small muted" style="margin: 20px 0 8px">Pôles choisis</p>
+      <div class="chips">
+        @for (p of r.poles; track p) {
+          <span class="tag tag--dark">{{ poleName(p) }}</span>
+        } @empty {
+          <span class="small muted">Aucun</span>
+        }
+      </div>
+
+      <div class="motivation">
+        <span class="small muted">Motivation</span>
+        <p>{{ r.motivation }}</p>
+      </div>
+
+      @if (r.messageToApplicant) {
+        <div class="alert alert--warn" style="margin-bottom: 16px">Message envoyé au candidat : {{ r.messageToApplicant }}</div>
+      }
+
+      <div class="field">
+        <label for="note">Note interne, visible par le bureau seulement</label>
+        <textarea id="note" #note [value]="r.internalNote ?? ''" (blur)="saveNote(r, note.value)" placeholder="Avis, recommandation, points à vérifier"></textarea>
+      </div>
+
+      @if (r.status !== 'validee' && r.status !== 'refusee') {
+        <div class="row">
+          <button class="btn btn--primary" type="button" (click)="approve(r)">Valider et envoyer le lien</button>
+          <button class="btn btn--outline" type="button" (click)="openDialog('complement')">Demander un complément</button>
+          <button class="btn btn--danger" type="button" (click)="openDialog('refus')">Refuser</button>
+        </div>
+      }
+    </section>
+
+    @if (dialog(); as kind) {
+      <div class="modal-backdrop" (click)="dialog.set(null)">
+        <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+          <div class="modal-head">
+            <h3 style="margin: 0">{{ kind === 'complement' ? 'Demander un complément' : 'Refuser la demande' }}</h3>
+            <button class="icon-btn" type="button" (click)="dialog.set(null)" aria-label="Fermer"><app-icon name="close" [size]="18" /></button>
+          </div>
+          <div class="field">
+            <label for="dlg">Message envoyé à {{ r.firstName }}</label>
+            <textarea id="dlg" [value]="dialogText()" (input)="dialogText.set($any($event.target).value)"
+              [placeholder]="kind === 'complement' ? 'Précisez les informations attendues' : 'Expliquez brièvement la décision'"></textarea>
+          </div>
+          <div class="row" style="justify-content: flex-end">
+            <button class="btn btn--outline" type="button" (click)="dialog.set(null)">Annuler</button>
+            <button class="btn" [class.btn--dark]="kind === 'complement'" [class.btn--danger]="kind === 'refus'" type="button"
+              [disabled]="dialogText().trim().length < 5" (click)="confirmDialog(r)">
+              {{ kind === 'complement' ? 'Envoyer la demande' : 'Confirmer le refus' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,77 @@
+@use 'tokens' as *;
+
+.tiers {
+  display: grid;
+  gap: 16px;
+  @include from($bp-md) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tier {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+
+  strong {
+    font-family: var(--font-title);
+    font-size: 1.4rem;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex: 1;
+  }
+  li {
+    display: flex;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 0.92rem;
+    app-icon {
+      color: var(--green-text);
+      margin-top: 3px;
+    }
+  }
+  &--featured {
+    border-color: var(--ink);
+    background: var(--cream);
+  }
+}
+
+.logos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.logo-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100px;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--white);
+  border: 1px solid var(--line);
+  text-decoration: none;
+
+  strong {
+    font-family: var(--font-title);
+    font-size: 1.1rem;
+  }
+  span {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  &--empty {
+    border-style: dashed;
+    color: var(--green-text);
+    font-weight: 600;
+    align-items: center;
+  }
+}

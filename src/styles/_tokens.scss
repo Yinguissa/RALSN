@@ -1,0 +1,61 @@
+// Charte graphique Cercle DSI.
+// Les valeurs sont exposées en variables CSS pour rester modifiables sans recompiler.
+
+:root {
+  --ink: #0d1b2a;
+  --ink-soft: #16283b;
+  --ink-line: #233a52;
+  --cream: #f5f4ef;
+  --white: #ffffff;
+  --green: #0fa968;
+  --green-bright: #3ddc97;
+  --green-text: #0a7d4f;
+  --green-soft: #e2f5ec;
+  --gold: #f4b400;
+  --gold-soft: #fff4d1;
+  --muted: #3a4a5c;
+  --muted-light: #6b7785;
+  --admin-bg: #eef0f2;
+  --line: #e2e0d8;
+  --line-cool: #dfe3e8;
+  --danger: #9a3412;
+  --danger-soft: #fde8df;
+
+  --status-new-bg: #fff4d1;
+  --status-new-fg: #7a5600;
+  --status-review-bg: #e3ecf6;
+  --status-review-fg: #24507f;
+  --status-info-bg: #fde8df;
+  --status-info-fg: #9a3412;
+  --status-ok-bg: #e2f5ec;
+  --status-ok-fg: #0a6a43;
+
+  --font-title: 'Space Grotesk', system-ui, sans-serif;
+  --font-text: 'Inter', system-ui, sans-serif;
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-md: 20px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  --container: 1200px;
+  --header-h: 72px;
+}
+
+$bp-sm: 600px;
+$bp-md: 900px;
+$bp-lg: 1200px;
+
+@mixin from($bp) {
+  @media (min-width: $bp) {
+    @content;
+  }
+}
+
+@mixin until($bp) {
+  @media (max-width: ($bp - 1px)) {
+    @content;
+  }
+}

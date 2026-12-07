@@ -1,0 +1,48 @@
+<section class="section">
+  <div class="container" style="max-width: 640px">
+    <span class="eyebrow">Adhésion</span>
+    <h1 style="font-size: clamp(2rem, 5vw, 2.6rem)">Suivre ma demande</h1>
+    <p class="muted">Saisissez le numéro reçu par e-mail et l'adresse utilisée pour la demande.</p>
+
+    <form class="card" (ngSubmit)="search()" style="margin: 24px 0">
+      <div class="field">
+        <label for="t-ref">Numéro de suivi</label>
+        <input id="t-ref" name="ref" [(ngModel)]="reference" placeholder="RL-2026-0000" required />
+      </div>
+      <div class="field">
+        <label for="t-email">E-mail</label>
+        <input id="t-email" name="email" type="email" [(ngModel)]="email" required />
+      </div>
+      @if (error()) {
+        <div class="alert alert--danger" style="margin-bottom: 16px">{{ error() }}</div>
+      }
+      <button class="btn btn--dark btn--block" type="submit">Voir le statut</button>
+      <p class="small muted" style="margin: 14px 0 0">Démonstration : RL-2026-0131 avec s.okafor&#64;exemple.org</p>
+    </form>
+
+    @if (request(); as r) {
+      <div class="card">
+        <div class="card-head">
+          <h3>{{ r.firstName }} {{ r.lastName }}</h3>
+          <app-status-badge [status]="r.status" />
+        </div>
+        <p class="small muted">Demande {{ r.reference }}, envoyée le {{ r.submittedAt | date: 'd MMMM y' }}</p>
+
+        <ol class="track" style="margin-top: 24px">
+          @for (s of steps(); track $index) {
+            <li [class]="s.state"><strong>{{ s.label }}</strong></li>
+          }
+        </ol>
+
+        @if (r.status === 'complement' && r.messageToApplicant) {
+          <div class="alert alert--warn">Message du bureau : {{ r.messageToApplicant }}</div>
+          <p class="small muted" style="margin-top: 12px">Répondez à l'e-mail reçu ou écrivez-nous via la page <a class="link" routerLink="/contact">Contact</a>.</p>
+        }
+        @if (r.status === 'validee') {
+          <div class="alert">Votre demande est validée. Vous avez reçu un lien pour créer votre mot de passe.</div>
+          <a class="btn btn--primary" routerLink="/premiere-connexion" style="margin-top: 16px">Créer mon mot de passe</a>
+        }
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,158 @@
+<section class="hero">
+  <div class="container hero__grid">
+    <div class="hero__text">
+      <span class="pill"><span class="dot"></span>55 États membres de l'Union africaine</span>
+      <h1>Les leaders de la santé numérique africaine, réunis.</h1>
+      <p class="lead">
+        Les responsables nationaux de santé numérique partagent leurs expériences, coopèrent entre pays et
+        parlent d'une seule voix aux partenaires.
+      </p>
+      <div class="row">
+        <a class="btn btn--primary" routerLink="/adhesion">Demander mon adhésion</a>
+        <a class="btn btn--outline" routerLink="/le-reseau">Découvrir le réseau</a>
+      </div>
+    </div>
+
+    <div class="hero__side">
+      @if (nextEvent(); as event) {
+        <div class="event-card on-dark">
+          <div class="event-card__top">
+            <span class="eyebrow">Prochain rendez-vous</span>
+            <span class="tag tag--gold">{{ event.type }}</span>
+          </div>
+          <h2>{{ event.title }}</h2>
+          <p>{{ event.date | date: 'EEEE d MMMM y' }}, {{ event.place }}</p>
+          <app-countdown [target]="event.date" />
+          <div class="row">
+            <a class="btn btn--light btn--sm" [routerLink]="['/evenements', event.slug]">Je m'inscris</a>
+            <a class="btn btn--ghost-light btn--sm" routerLink="/j-y-serai">Créer mon visuel J'y serai</a>
+          </div>
+        </div>
+      }
+      <div class="goal">
+        <div>
+          <span class="small muted">Objectif {{ site.year }}</span>
+          <strong>{{ figures()?.countries }} pays sur {{ site.memberGoal }}</strong>
+        </div>
+        <div class="progress"><span [style.width.%]="goalPercent()"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="figures">
+  <div class="container grid grid--4">
+    <div><strong>{{ figures()?.countries }}</strong><span>pays représentés</span></div>
+    <div><strong>{{ figures()?.members }}</strong><span>membres actifs</span></div>
+    <div><strong>{{ figures()?.subRegions }}</strong><span>sous-régions</span></div>
+    <div><strong>{{ figures()?.boardSeats }}</strong><span>postes au bureau</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Quatre engagements pour la santé numérique du continent.</h2>
+      <p>Plus de 80 % des pays africains ont une stratégie de santé numérique. Le défi, c'est de la mettre en œuvre.</p>
+    </div>
+    <div class="commitments">
+      @for (c of commitments; track c.title; let i = $index) {
+        <div class="commitment">
+          <span class="eyebrow">0{{ i + 1 }}</span>
+          <h3>{{ c.title }}</h3>
+          <p class="muted small">{{ c.text }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="container">
+    <div class="section-head">
+      <h2>Six pôles pour avancer ensemble.</h2>
+      <a class="link" routerLink="/poles">Voir tous les pôles</a>
+    </div>
+    <div class="grid grid--3">
+      @for (pole of poles(); track pole.slug) {
+        <app-pole-card [pole]="pole" />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div class="jys-preview" aria-hidden="true">
+      <div class="jys-preview__card">
+        <span class="eyebrow">RALSN</span>
+        <span class="avatar avatar--lg">AD</span>
+        <strong>J'y serai.</strong>
+        <small>21 janvier 2027</small>
+      </div>
+      <div class="jys-preview__card jys-preview__card--gold">
+        <small>Format story</small>
+        <strong>Rendez-vous au lancement</strong>
+      </div>
+    </div>
+    <div>
+      <span class="eyebrow">J'y serai</span>
+      <h2>Annoncez votre présence en 30 secondes.</h2>
+      <p class="lead">
+        Ajoutez votre photo, votre nom et votre pays. Choisissez le format, puis partagez sur LinkedIn ou WhatsApp.
+        Votre photo reste sur votre appareil.
+      </p>
+      <a class="btn btn--dark" routerLink="/j-y-serai">Créer mon visuel</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="container">
+    <div class="section-head">
+      <h2>La vie du réseau</h2>
+      <a class="link" routerLink="/actualites">Toutes les actualités</a>
+    </div>
+    <div class="grid grid--3">
+      @for (item of news(); track item.slug) {
+        <app-news-card [item]="item" />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid grid--2">
+    <div class="benefits">
+      <h2>Ce qui vous attend une fois membre</h2>
+      <ul>
+        @for (b of benefits; track b) {
+          <li><app-icon name="check" [size]="18" />{{ b }}</li>
+        }
+      </ul>
+      <a class="btn btn--dark" routerLink="/adhesion">Demander mon adhésion</a>
+    </div>
+    <div class="card card--flat app-block">
+      <app-qr-badge value="ralsn-app" [size]="110" />
+      <div>
+        <h3>Le réseau dans votre poche</h3>
+        <p class="muted small">Actualités, agenda, documents réservés et annuaire, avec une notification à chaque nouveauté.</p>
+        <div class="row">
+          <span class="tag tag--dark">Application mobile, bientôt</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="cta on-dark">
+      <h2>Votre pays a sa place autour de la table.</h2>
+      <div class="row">
+        <a class="btn btn--primary" routerLink="/adhesion">Devenir membre</a>
+        <a class="btn btn--ghost-light" routerLink="/partenaires">Devenir partenaire</a>
+      </div>
+    </div>
+  </div>
+</section>

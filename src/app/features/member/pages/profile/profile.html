@@ -1,0 +1,55 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Mon profil</h1>
+    <p>Ces informations apparaissent dans l'annuaire réservé aux membres.</p>
+  </div>
+</header>
+
+<div class="bo-grid bo-grid--wide-left">
+  <form class="bo-card" [formGroup]="form" (ngSubmit)="save()">
+    <div class="row" style="margin-bottom: 24px">
+      <span class="avatar avatar--lg" [style.background]="member().color">{{ member().firstName | initials: member().lastName }}</span>
+      <button class="btn btn--outline btn--sm" type="button">Changer la photo</button>
+    </div>
+    @if (saved()) {
+      <div class="alert" style="margin-bottom: 18px">Profil enregistré.</div>
+    }
+    <div class="field-row">
+      <div class="field"><label for="pf-first">Prénom</label><input id="pf-first" formControlName="firstName" /></div>
+      <div class="field"><label for="pf-last">Nom</label><input id="pf-last" formControlName="lastName" /></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="pf-title">Fonction</label><input id="pf-title" formControlName="title" /></div>
+      <div class="field"><label for="pf-org">Organisation</label><input id="pf-org" formControlName="organization" /></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="pf-phone">Téléphone</label><input id="pf-phone" type="tel" formControlName="phone" /></div>
+      <div class="field"><label for="pf-in">Profil LinkedIn</label><input id="pf-in" formControlName="linkedin" /></div>
+    </div>
+    <div class="field"><label for="pf-bio">Présentation courte</label><textarea id="pf-bio" formControlName="bio"></textarea></div>
+    <button class="btn btn--dark" type="submit">Enregistrer</button>
+  </form>
+
+  <div class="stack">
+    <div class="bo-card">
+      <h3 style="font-size: 1rem">Compte</h3>
+      <dl class="facts" style="grid-template-columns: 1fr">
+        <div><dt>E-mail</dt><dd>{{ member().email }}</dd></div>
+        <div><dt>Pays</dt><dd>{{ member().country }}, {{ member().subRegion }}</dd></div>
+        <div><dt>Numéro de membre</dt><dd>{{ member().number }}</dd></div>
+      </dl>
+    </div>
+    <div class="bo-card">
+      <h3 style="font-size: 1rem">Confidentialité</h3>
+      <label class="check">
+        <input type="checkbox" [checked]="visible()" (change)="visible.set(!visible())" />
+        Apparaître dans l'annuaire des membres
+      </label>
+    </div>
+    <div class="bo-card">
+      <h3 style="font-size: 1rem">Sécurité</h3>
+      <p class="small muted">Dernière connexion aujourd'hui.</p>
+      <button class="btn btn--outline btn--sm" type="button">Changer mon mot de passe</button>
+    </div>
+  </div>
+</div>

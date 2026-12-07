@@ -1,0 +1,57 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Cotisations</h1>
+    <p>Exercice 2027</p>
+  </div>
+  <button class="btn btn--dark btn--sm" type="button" (click)="remind(unpaid().map((m) => m.id))" [disabled]="!unpaid().length">
+    Relancer tous les retards
+  </button>
+</header>
+
+@if (notice()) {
+  <div class="alert" style="margin-bottom: 16px">{{ notice() }}</div>
+}
+
+<div class="bo-grid bo-grid--3" style="margin-bottom: 16px">
+  <div class="kpi"><div class="kpi__label">Membres à jour</div><div class="kpi__value">{{ stats().paid }}</div></div>
+  <div class="kpi kpi--dark"><div class="kpi__label">En retard ou non payées</div><div class="kpi__value">{{ stats().unpaid }}</div></div>
+  <div class="kpi"><div class="kpi__label">Virements à vérifier</div><div class="kpi__value">{{ stats().pending }}</div></div>
+</div>
+
+<div class="bo-grid bo-grid--2">
+  <div class="bo-card">
+    <h3 style="font-size: 1.05rem">À relancer</h3>
+    <ul class="list">
+      @for (m of unpaid(); track m.id) {
+        <li>
+          <div class="list-body">
+            <strong>{{ m.firstName }} {{ m.lastName }}</strong>
+            <span>{{ m.country }}, {{ fees[m.feeStatus] }}</span>
+          </div>
+          <button class="btn btn--outline btn--sm" type="button" (click)="remind([m.id])">Relancer</button>
+        </li>
+      } @empty {
+        <li class="small muted">Tous les membres sont à jour.</li>
+      }
+    </ul>
+  </div>
+
+  <div class="bo-card">
+    <h3 style="font-size: 1.05rem">Derniers paiements</h3>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Membre</th><th>Moyen</th><th>Date</th><th>Statut</th></tr></thead>
+        <tbody>
+          @for (p of payments(); track p.id) {
+            <tr>
+              <td class="strong">{{ p.memberName }}<div class="small muted">{{ p.year }}</div></td>
+              <td>{{ p.method }}</td>
+              <td>{{ p.date | date: 'd MMM' }}</td>
+              <td><span class="tag" [class.tag--green]="p.status === 'payee'" [class.tag--gold]="p.status !== 'payee'">{{ p.status === 'payee' ? 'Reçu envoyé' : 'À vérifier' }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

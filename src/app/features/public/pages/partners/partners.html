@@ -1,0 +1,99 @@
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Partenaires</span>
+    <h1>Soutenir la santé numérique du continent</h1>
+    <p class="lead">
+      Partenaires techniques et financiers, institutions et entreprises : travaillez directement avec les
+      responsables nationaux de santé numérique.
+    </p>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="container">
+    <div class="grid grid--2" style="margin-bottom: 56px">
+      <div>
+        <h2>Ce que vous y gagnez</h2>
+        <p class="muted">Un accès direct aux décideurs de 55 pays, une meilleure coordination de vos appuis et une visibilité continentale.</p>
+      </div>
+      <div>
+        <h2>Ce que nous attendons</h2>
+        <p class="muted">Un engagement sur la durée, le respect des stratégies nationales et le partage de vos retours d'expérience.</p>
+      </div>
+    </div>
+
+    <div class="tiers">
+      @for (t of tiers; track t.name) {
+        <div class="tier" [class.tier--featured]="t.featured">
+          <span class="tag" [class.tag--gold]="t.featured">{{ t.name }}</span>
+          <strong>{{ t.price }}</strong>
+          <ul>
+            @for (i of t.items; track i) {
+              <li><app-icon name="check" [size]="16" />{{ i }}</li>
+            }
+          </ul>
+          <a class="btn btn--block" [class.btn--primary]="t.featured" [class.btn--outline]="!t.featured" href="#formulaire" (click)="form.controls.tier.setValue(t.name)">
+            Choisir {{ t.name }}
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <h2>Ils nous accompagnent</h2>
+      <div class="logos">
+        @for (p of partners(); track p.name) {
+          <div class="logo-box">
+            <strong>{{ p.name }}</strong>
+            <span>{{ p.tier }}</span>
+          </div>
+        }
+        <a class="logo-box logo-box--empty" href="#formulaire">Votre organisation ici</a>
+      </div>
+    </div>
+
+    <div class="card" id="formulaire">
+      @if (sent()) {
+        <div class="alert">Merci. Le bureau vous répond sous cinq jours ouvrés.</div>
+      } @else {
+        <h3>Devenir partenaire</h3>
+        <form [formGroup]="form" (ngSubmit)="submit()" style="margin-top: 20px">
+          <div class="field" [class.has-error]="form.controls.organization.touched && form.controls.organization.invalid">
+            <label for="p-org">Organisation</label>
+            <input id="p-org" formControlName="organization" />
+          </div>
+          <div class="field-row">
+            <div class="field" [class.has-error]="form.controls.name.touched && form.controls.name.invalid">
+              <label for="p-name">Nom du contact</label>
+              <input id="p-name" formControlName="name" />
+            </div>
+            <div class="field" [class.has-error]="form.controls.email.touched && form.controls.email.invalid">
+              <label for="p-email">E-mail</label>
+              <input id="p-email" type="email" formControlName="email" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="p-tier">Formule</label>
+            <select id="p-tier" formControlName="tier">
+              <option>Bronze</option>
+              <option>Argent</option>
+              <option>Or</option>
+              <option>Autre</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="p-msg">Message</label>
+            <textarea id="p-msg" formControlName="message"></textarea>
+          </div>
+          <button class="btn btn--dark btn--block" type="submit" [disabled]="sending()">
+            {{ sending() ? 'Envoi...' : 'Envoyer ma demande' }}
+          </button>
+        </form>
+      }
+    </div>
+  </div>
+</section>

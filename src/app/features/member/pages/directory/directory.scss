@@ -1,0 +1,36 @@
+@use 'tokens' as *;
+
+.cards {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 20px;
+  background: var(--white);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-md);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--ink);
+  }
+  .avatar {
+    margin-bottom: 8px;
+  }
+  span.small {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .chips {
+    margin-top: 8px;
+    gap: 4px;
+  }
+}

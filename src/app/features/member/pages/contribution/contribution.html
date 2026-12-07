@@ -1,0 +1,81 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Cotisation</h1>
+    <p>{{ categories[member().category] }}, cotisation annuelle [MONTANT] USD.</p>
+  </div>
+</header>
+
+@if (message()) {
+  <div class="alert" style="margin-bottom: 16px">{{ message() }}</div>
+}
+
+<div class="bo-grid bo-grid--wide-left">
+  <div class="bo-card">
+    @if (paid2027()) {
+      <div class="row">
+        <span class="tag tag--green">À jour</span>
+        <strong>Cotisation 2027 réglée. Merci.</strong>
+      </div>
+    } @else if (pending2027()) {
+      <div class="row">
+        <span class="tag tag--gold">En attente</span>
+        <strong>Votre virement est en cours de vérification.</strong>
+      </div>
+    } @else {
+      <h3>Régler ma cotisation 2027</h3>
+      <p class="small muted">Statut actuel : {{ fees[member().feeStatus] }}</p>
+
+      <fieldset style="border: 0; padding: 0; margin: 20px 0">
+        <legend class="field-label" style="font-weight: 600; margin-bottom: 10px">Moyen de paiement</legend>
+        <div class="stack" style="gap: 10px">
+          @for (m of methods; track m.id) {
+            <label class="check pay-option" [class.is-active]="method() === m.id">
+              <input type="radio" name="method" [checked]="method() === m.id" (change)="method.set(m.id)" />
+              <span>
+                <strong>{{ m.label }}</strong><br />
+                <span class="small muted">{{ m.hint }}</span>
+              </span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      @if (method() === 'Mobile money') {
+        <div class="field">
+          <label for="pay-phone">Numéro mobile money</label>
+          <input id="pay-phone" type="tel" placeholder="+224 6XX XX XX XX" [value]="phone()" (input)="phone.set($any($event.target).value)" />
+          <span class="hint">Vous recevrez une demande de confirmation sur votre téléphone.</span>
+        </div>
+      }
+      @if (method() === 'Virement') {
+        <div class="alert alert--info" style="margin-bottom: 18px">IBAN : [IBAN]. Référence à indiquer : COT-2027-{{ member().number }}</div>
+      }
+
+      <button class="btn btn--primary" type="button" (click)="pay()" [disabled]="paying() || (method() === 'Mobile money' && phone().length < 8)">
+        {{ paying() ? 'Traitement...' : method() === 'Virement' ? "J'ai fait le virement" : 'Payer [MONTANT] USD' }}
+      </button>
+    }
+  </div>
+
+  <div class="bo-card">
+    <h3 style="font-size: 1rem">Mes reçus</h3>
+    <ul class="list">
+      @for (p of history(); track p.id) {
+        <li>
+          <span class="file-icon">PDF</span>
+          <div class="list-body">
+            <strong>Cotisation {{ p.year }}</strong>
+            <span>{{ p.method }}, {{ p.date | date: 'd MMM y' }}</span>
+          </div>
+          @if (p.status === 'payee') {
+            <button class="icon-btn" type="button" aria-label="Télécharger le reçu"><app-icon name="download" [size]="16" /></button>
+          } @else {
+            <span class="tag tag--gold">En attente</span>
+          }
+        </li>
+      } @empty {
+        <li class="small muted">Aucun paiement pour l'instant.</li>
+      }
+    </ul>
+  </div>
+</div>

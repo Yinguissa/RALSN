@@ -1,0 +1,74 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Membres</h1>
+    <p>{{ results().length }} sur {{ service.members().length }}</p>
+  </div>
+  <a class="btn btn--light btn--sm" [href]="csv()" download="membres-ralsn.csv">
+    <app-icon name="download" [size]="16" />
+    Exporter en CSV
+  </a>
+</header>
+
+<div class="toolbar">
+  <label class="search">
+    <app-icon name="search" [size]="18" />
+    <span class="sr-only">Rechercher</span>
+    <input type="search" placeholder="Nom, pays, e-mail" [value]="query()" (input)="query.set($any($event.target).value)" />
+  </label>
+  <select [value]="region()" (change)="region.set($any($event.target).value)" aria-label="Sous-région">
+    <option value="">Sous-région</option>
+    @for (r of regions; track r) {
+      <option [value]="r">{{ r }}</option>
+    }
+  </select>
+  <select [value]="category()" (change)="category.set($any($event.target).value)" aria-label="Catégorie">
+    <option value="">Catégorie</option>
+    @for (c of categoryIds; track c) {
+      <option [value]="c">{{ categories[c] }}</option>
+    }
+  </select>
+  <select [value]="fee()" (change)="fee.set($any($event.target).value)" aria-label="Cotisation">
+    <option value="">Cotisation</option>
+    <option value="a-jour">À jour</option>
+    <option value="en-retard">En retard</option>
+    <option value="non-paye">Non payée</option>
+  </select>
+</div>
+
+<div class="bo-card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Membre</th><th>Pays</th><th>Catégorie</th><th>Cotisation</th><th>Statut</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (m of results(); track m.id) {
+          <tr [style.opacity]="m.status === 'suspendu' ? 0.55 : 1">
+            <td>
+              <div class="row" style="flex-wrap: nowrap">
+                <span class="avatar avatar--sm" [style.background]="m.color">{{ m.firstName | initials: m.lastName }}</span>
+                <div>
+                  <div class="strong">{{ m.firstName }} {{ m.lastName }}</div>
+                  <div class="small muted">{{ m.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ m.country }}</td>
+            <td>{{ categories[m.category] }}</td>
+            <td>
+              <span class="tag" [class.tag--green]="m.feeStatus === 'a-jour'" [class.tag--gold]="m.feeStatus !== 'a-jour'">{{ fees[m.feeStatus] }}</span>
+            </td>
+            <td>{{ m.status === 'actif' ? 'Actif' : 'Suspendu' }}</td>
+            <td class="actions">
+              <button class="btn btn--sm" [class.btn--danger]="m.status === 'actif'" [class.btn--outline]="m.status !== 'actif'" type="button" (click)="service.toggleSuspension(m.id)">
+                {{ m.status === 'actif' ? 'Suspendre' : 'Réactiver' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="empty">Aucun membre pour ces filtres.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

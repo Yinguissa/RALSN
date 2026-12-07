@@ -1,0 +1,59 @@
+@use 'tokens' as *;
+
+.jys {
+  display: grid;
+  gap: 32px;
+  @include from($bp-md) {
+    grid-template-columns: 380px 1fr;
+    align-items: start;
+  }
+
+  &__preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+}
+
+canvas {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  border-radius: var(--radius-md);
+
+  &.is-story {
+    max-width: 300px;
+  }
+}
+
+.upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 72px;
+  border: 1.5px dashed var(--muted-light);
+  border-radius: var(--radius);
+  background: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+  }
+  &:focus-within {
+    outline: 3px solid var(--green);
+  }
+}
+
+.share {
+  width: 100%;
+  max-width: 400px;
+  p {
+    font-size: 0.9rem;
+    margin: 6px 0 14px;
+  }
+}

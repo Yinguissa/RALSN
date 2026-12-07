@@ -1,0 +1,88 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Événements</h1>
+    <p>{{ events().length }} événements</p>
+  </div>
+  <button class="btn btn--dark btn--sm" type="button" (click)="showForm.set(!showForm())">
+    <app-icon name="plus" [size]="16" />
+    Créer un événement
+  </button>
+</header>
+
+@if (showForm()) {
+  <form class="bo-card" [formGroup]="form" (ngSubmit)="create()" style="margin-bottom: 16px">
+    <h3 style="font-size: 1.05rem">Nouvel événement</h3>
+    <div class="field"><label for="e-title">Titre</label><input id="e-title" formControlName="title" /></div>
+    <div class="field-row">
+      <div class="field">
+        <label for="e-type">Type</label>
+        <select id="e-type" formControlName="type">
+          @for (t of types; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+      </div>
+      <div class="field"><label for="e-place">Lieu</label><input id="e-place" formControlName="place" placeholder="Ville ou En ligne" /></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="e-date">Date</label><input id="e-date" type="date" formControlName="date" /></div>
+      <div class="field"><label for="e-time">Heure</label><input id="e-time" type="time" formControlName="time" /></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="e-seats">Places</label><input id="e-seats" type="number" formControlName="seats" /></div>
+      <label class="check" style="align-self: center"><input type="checkbox" formControlName="membersOnly" /> Réservé aux membres</label>
+    </div>
+    <div class="row">
+      <button class="btn btn--primary" type="submit">Publier</button>
+      <button class="btn btn--outline" type="button" (click)="showForm.set(false)">Annuler</button>
+    </div>
+  </form>
+}
+
+<div class="bo-card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Événement</th><th>Date</th><th>Lieu</th><th>Inscrits</th><th></th></tr></thead>
+      <tbody>
+        @for (e of events(); track e.slug) {
+          <tr>
+            <td><div class="strong">{{ e.title }}</div><div class="small muted">{{ e.type }}{{ e.membersOnly ? ', membres' : '' }}</div></td>
+            <td>{{ e.date | date: 'd MMM y' }}</td>
+            <td>{{ e.place }}</td>
+            <td>
+              {{ e.registered }} / {{ e.seats }}
+              <div class="progress" style="width: 90px; margin-top: 6px"><span [style.width.%]="(e.registered / e.seats) * 100"></span></div>
+            </td>
+            <td class="actions">
+              @if (!isPast(e)) {
+                <button class="btn btn--outline btn--sm" type="button" (click)="checkinFor.set(e)">Pointage</button>
+              } @else {
+                <span class="small muted">Terminé</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (checkinFor(); as e) {
+  <div class="modal-backdrop" (click)="checkinFor.set(null)">
+    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <h3 style="margin: 0">Pointage</h3>
+          <p class="small muted" style="margin: 0">{{ e.title }}, {{ checked().size }} présents</p>
+        </div>
+        <button class="icon-btn" type="button" (click)="checkinFor.set(null)" aria-label="Fermer"><app-icon name="close" [size]="18" /></button>
+      </div>
+      <p class="small muted">Scannez le badge QR du membre ou cochez son nom.</p>
+      <ul class="list">
+        @for (a of attendees; track a; let i = $index) {
+          <li><label class="check"><input type="checkbox" [checked]="checked().has(i)" (change)="toggleCheck(i)" />{{ a }}</label></li>
+        }
+      </ul>
+    </div>
+  </div>
+}

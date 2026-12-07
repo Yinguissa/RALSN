@@ -1,0 +1,151 @@
+// Modèles de données partagés par les services et les écrans.
+// Ils décrivent ce que le backend devra renvoyer.
+
+import { SubRegion } from '../config/site.config';
+
+export type Role = 'membre' | 'super-admin' | 'bureau' | 'responsable-pole' | 'editeur';
+
+export interface User {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: Role;
+  memberId?: string;
+}
+
+export type MemberCategory = 'titulaire' | 'ancien' | 'associe' | 'partenaire' | 'honneur';
+
+export interface Member {
+  id: string;
+  number: string;
+  firstName: string;
+  lastName: string;
+  title: string;
+  organization: string;
+  country: string;
+  subRegion: SubRegion;
+  category: MemberCategory;
+  poles: string[];
+  email: string;
+  phone?: string;
+  linkedin?: string;
+  bio?: string;
+  joinedAt: string;
+  status: 'actif' | 'suspendu';
+  feeStatus: 'a-jour' | 'en-retard' | 'non-paye';
+  color: string;
+}
+
+export interface Pole {
+  slug: string;
+  name: string;
+  short: string;
+  icon: string;
+  mission: string;
+  themes: string[];
+  lead: string;
+  membersCount: number;
+  productions: string[];
+}
+
+export interface EventItem {
+  slug: string;
+  title: string;
+  type: 'Assemblée générale' | 'Session du bureau' | 'Webinaire' | 'Atelier' | 'Forum';
+  date: string;
+  endDate?: string;
+  time: string;
+  place: string;
+  online: boolean;
+  summary: string;
+  program: { time: string; label: string }[];
+  speakers: string[];
+  seats: number;
+  registered: number;
+  membersOnly: boolean;
+}
+
+export interface NewsItem {
+  slug: string;
+  title: string;
+  date: string;
+  category: string;
+  excerpt: string;
+  body: string[];
+  tone: '' | 'green' | 'gold';
+}
+
+export interface ResourceItem {
+  id: string;
+  title: string;
+  type: 'PDF' | 'XLS' | 'DOC';
+  category: 'Stratégie' | 'Compte rendu' | 'Guide' | 'Statuts' | 'Étude';
+  pole?: string;
+  size: string;
+  date: string;
+  access: 'public' | 'membres';
+}
+
+export interface BoardSeat {
+  group: string;
+  title: string;
+  holder: string;
+  country: string;
+}
+
+export type RequestStatus = 'nouvelle' | 'en-examen' | 'complement' | 'validee' | 'refusee';
+
+export interface MembershipRequest {
+  reference: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  title: string;
+  organization: string;
+  country: string;
+  subRegion: SubRegion | '';
+  orgType: string;
+  teamSize: string;
+  category: MemberCategory;
+  poles: string[];
+  motivation: string;
+  directoryConsent: boolean;
+  submittedAt: string;
+  status: RequestStatus;
+  internalNote?: string;
+  messageToApplicant?: string;
+}
+
+export interface Payment {
+  id: string;
+  memberId: string;
+  memberName: string;
+  year: number;
+  amount: string;
+  method: 'Mobile money' | 'Virement' | 'Carte bancaire';
+  date: string;
+  status: 'payee' | 'en-attente';
+}
+
+export interface NotificationItem {
+  id: string;
+  text: string;
+  date: string;
+  read: boolean;
+}
+
+export interface Partner {
+  name: string;
+  tier: 'Or' | 'Argent' | 'Bronze' | 'Institutionnel';
+}
+
+export interface Activity {
+  who: string;
+  initials: string;
+  color: string;
+  text: string;
+  pole: string;
+  when: string;
+}

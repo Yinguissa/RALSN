@@ -1,0 +1,83 @@
+<div class="announce">
+  <div class="container announce__inner">
+    <p><strong>Lancement officiel</strong> le 21 janvier 2027. Les inscriptions sont ouvertes.</p>
+    <a routerLink="/evenements/lancement-officiel-2027">Réserver ma place</a>
+  </div>
+</div>
+
+<header class="header">
+  <div class="container header__inner">
+    <app-logo />
+
+    <nav class="nav" [class.is-open]="menuOpen()" aria-label="Navigation principale">
+      <ul>
+        @for (item of nav; track item.link) {
+          <li>
+            <a [routerLink]="item.link" routerLinkActive="is-active">{{ item.label }}</a>
+          </li>
+        }
+      </ul>
+      <div class="nav__actions">
+        @if (auth.isLoggedIn()) {
+          <a class="btn btn--outline btn--sm" [routerLink]="auth.isAdmin() ? '/admin' : '/espace-membre'">
+            Mon espace
+          </a>
+        } @else {
+          <a class="btn btn--outline btn--sm" routerLink="/connexion">Connexion</a>
+        }
+        <a class="btn btn--dark btn--sm" routerLink="/adhesion">Devenir membre</a>
+      </div>
+    </nav>
+
+    <button
+      class="icon-btn burger"
+      type="button"
+      (click)="menuOpen.set(!menuOpen())"
+      [attr.aria-expanded]="menuOpen()"
+      aria-label="Ouvrir le menu"
+    >
+      <app-icon [name]="menuOpen() ? 'close' : 'menu'" />
+    </button>
+  </div>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <app-logo [compact]="true" />
+        <p class="footer__name">{{ site.name }}</p>
+        <p class="small muted">
+          Siège : {{ site.headquarters }}<br />
+          <a [href]="'mailto:' + site.email">{{ site.email }}</a><br />
+          {{ site.phone }}
+        </p>
+      </div>
+      <div>
+        <h4>Le réseau</h4>
+        <a routerLink="/le-reseau">Qui sommes-nous</a>
+        <a routerLink="/le-reseau" fragment="bureau">Le bureau</a>
+        <a routerLink="/le-reseau" fragment="fonctionnement">Fonctionnement</a>
+        <a routerLink="/ressources">Statuts</a>
+      </div>
+      <div>
+        <h4>Participer</h4>
+        <a routerLink="/adhesion">Devenir membre</a>
+        <a routerLink="/adhesion/suivi">Suivre ma demande</a>
+        <a routerLink="/partenaires">Devenir partenaire</a>
+        <a routerLink="/j-y-serai">J'y serai</a>
+      </div>
+      <div>
+        <h4>Espace membre</h4>
+        <a routerLink="/connexion">Connexion</a>
+        <a routerLink="/contact">Contact</a>
+        <a routerLink="/mentions-legales">Mentions légales</a>
+      </div>
+    </div>
+    <p class="footer__copy">&copy; {{ year }} {{ site.shortName }}. Tous droits réservés.</p>
+  </div>
+</footer>

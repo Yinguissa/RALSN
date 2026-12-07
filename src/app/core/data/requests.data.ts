@@ -1,0 +1,18 @@
+import { MembershipRequest, Payment } from '../models';
+
+// Demandes d'adhésion d'exemple, visibles dans le back-office.
+export const REQUESTS: MembershipRequest[] = [
+  { reference: 'RL-2026-0142', firstName: 'Ibrahima', lastName: 'Sow', email: 'i.sow@exemple.org', phone: '[TÉLÉPHONE]', title: 'Chef de la division informatique sanitaire', organization: 'Ministère de la Santé', country: 'Sénégal', subRegion: "Afrique de l'Ouest", orgType: 'Ministère', teamSize: '21 à 50', category: 'titulaire', poles: ['donnees', 'gouvernance'], motivation: 'Nous déployons le dossier patient partagé et voulons apprendre des pays qui l’ont déjà fait.', directoryConsent: true, submittedAt: '2026-12-04', status: 'nouvelle' },
+  { reference: 'RL-2026-0139', firstName: 'Nadia', lastName: 'Kaboré', email: 'n.kabore@exemple.org', phone: '[TÉLÉPHONE]', title: 'Directrice des systèmes d’information', organization: 'Ministère de la Santé', country: 'Burkina Faso', subRegion: "Afrique de l'Ouest", orgType: 'Ministère', teamSize: '6 à 20', category: 'titulaire', poles: ['competences'], motivation: 'Renforcer les compétences de mon équipe et partager notre expérience sur la télémédecine.', directoryConsent: true, submittedAt: '2026-12-01', status: 'en-examen' },
+  { reference: 'RL-2026-0131', firstName: 'Samuel', lastName: 'Okafor', email: 's.okafor@exemple.org', phone: '[TÉLÉPHONE]', title: 'Consultant santé numérique', organization: 'Cabinet de conseil', country: 'Nigeria', subRegion: "Afrique de l'Ouest", orgType: 'Secteur privé', teamSize: '1 à 5', category: 'associe', poles: ['donnees'], motivation: 'Contribuer aux travaux sur l’interopérabilité.', directoryConsent: false, submittedAt: '2026-11-25', status: 'complement', messageToApplicant: 'Merci de préciser vos missions récentes auprès des ministères.' },
+  { reference: 'RL-2026-0127', firstName: 'Hana', lastName: 'Tesfaye', email: 'h.tesfaye@exemple.org', phone: '[TÉLÉPHONE]', title: 'Digital Health Lead', organization: 'Ministry of Health', country: 'Éthiopie', subRegion: "Afrique de l'Est", orgType: 'Ministère', teamSize: '21 à 50', category: 'titulaire', poles: ['gouvernance', 'partenariats'], motivation: 'Coordonner nos partenaires et partager nos outils.', directoryConsent: true, submittedAt: '2026-11-24', status: 'nouvelle' },
+  { reference: 'RL-2026-0118', firstName: 'Claude', lastName: 'Mavoungou', email: 'c.mavoungou@exemple.org', phone: '[TÉLÉPHONE]', title: 'Directeur de l’information sanitaire', organization: 'Ministère de la Santé', country: 'Congo', subRegion: 'Afrique centrale', orgType: 'Ministère', teamSize: '6 à 20', category: 'titulaire', poles: ['gouvernance'], motivation: 'Participer à la coopération régionale.', directoryConsent: true, submittedAt: '2026-11-21', status: 'validee' },
+];
+
+export const PAYMENTS: Payment[] = [
+  { id: 'p1', memberId: 'm1', memberName: 'Aminata Diallo', year: 2027, amount: '[MONTANT]', method: 'Mobile money', date: '2026-12-02', status: 'payee' },
+  { id: 'p2', memberId: 'm2', memberName: 'Kwame Mensah', year: 2027, amount: '[MONTANT]', method: 'Virement', date: '2026-12-01', status: 'payee' },
+  { id: 'p3', memberId: 'm5', memberName: 'Grace Wanjiru', year: 2027, amount: '[MONTANT]', method: 'Carte bancaire', date: '2026-11-30', status: 'payee' },
+  { id: 'p4', memberId: 'm9', memberName: 'Clarisse Uwase', year: 2027, amount: '[MONTANT]', method: 'Virement', date: '2026-12-05', status: 'en-attente' },
+  { id: 'p5', memberId: 'm1', memberName: 'Aminata Diallo', year: 2026, amount: '[MONTANT]', method: 'Mobile money', date: '2026-11-20', status: 'payee' },
+];

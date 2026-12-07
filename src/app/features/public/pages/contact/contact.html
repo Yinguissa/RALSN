@@ -1,0 +1,52 @@
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Contact</span>
+    <h1>Écrire au secrétariat</h1>
+    <p class="lead">Une question sur le réseau, l'adhésion ou un partenariat ? Réponse sous cinq jours ouvrés.</p>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="container aside-layout">
+    <div class="card">
+      @if (sent()) {
+        <div class="alert">Message envoyé. Merci, nous revenons vers vous rapidement.</div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="field-row">
+            <div class="field" [class.has-error]="form.controls.name.touched && form.controls.name.invalid">
+              <label for="c-name">Nom</label>
+              <input id="c-name" formControlName="name" autocomplete="name" />
+            </div>
+            <div class="field" [class.has-error]="form.controls.email.touched && form.controls.email.invalid">
+              <label for="c-email">E-mail</label>
+              <input id="c-email" type="email" formControlName="email" autocomplete="email" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="c-subject">Sujet</label>
+            <select id="c-subject" formControlName="subject">
+              @for (s of subjects; track s) {
+                <option>{{ s }}</option>
+              }
+            </select>
+          </div>
+          <div class="field" [class.has-error]="form.controls.body.touched && form.controls.body.invalid">
+            <label for="c-body">Message</label>
+            <textarea id="c-body" formControlName="body"></textarea>
+            @if (form.controls.body.touched && form.controls.body.invalid) {
+              <span class="error">Votre message est trop court.</span>
+            }
+          </div>
+          <button class="btn btn--dark" type="submit">Envoyer</button>
+        </form>
+      }
+    </div>
+
+    <aside class="card card--cream stack">
+      <div class="row"><app-icon name="mail" /><a [href]="'mailto:' + site.email">{{ site.email }}</a></div>
+      <div class="row"><app-icon name="phone" />{{ site.phone }}</div>
+      <div class="row"><app-icon name="pin" />Siège : {{ site.headquarters }}</div>
+    </aside>
+  </div>
+</section>

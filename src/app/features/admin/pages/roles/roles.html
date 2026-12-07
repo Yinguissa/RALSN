@@ -1,0 +1,55 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Rôles et accès</h1>
+    <p>Qui peut faire quoi dans le back-office.</p>
+  </div>
+  <button class="btn btn--dark btn--sm" type="button"><app-icon name="plus" [size]="16" />Inviter un utilisateur</button>
+</header>
+
+<div class="bo-grid bo-grid--kpi" style="margin-bottom: 16px">
+  @for (r of rights; track r.role) {
+    <div class="kpi">
+      <strong>{{ r.role }}</strong>
+      <p class="small muted" style="margin: 6px 0 0">{{ r.text }}</p>
+    </div>
+  }
+</div>
+
+<div class="bo-grid bo-grid--wide-left">
+  <div class="bo-card">
+    <h3 style="font-size: 1.05rem">Utilisateurs</h3>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Utilisateur</th><th>Rôle</th></tr></thead>
+        <tbody>
+          @for (u of users(); track u.email; let i = $index) {
+            <tr>
+              <td><div class="strong">{{ u.name }}</div><div class="small muted">{{ u.email }}</div></td>
+              <td>
+                <select class="role-select" [value]="u.role" (change)="setRole(i, $any($event.target).value)" [attr.aria-label]="'Rôle de ' + u.name">
+                  @for (r of roleIds; track r) {
+                    <option [value]="r">{{ labels[r] }}</option>
+                  }
+                </select>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bo-card">
+    <h3 style="font-size: 1.05rem">Journal des actions</h3>
+    <ul class="list">
+      @for (l of log; track $index) {
+        <li>
+          <div class="list-body">
+            <strong style="font-weight: 500"><b>{{ l.who }}</b> {{ l.what }}</strong>
+            <span>{{ l.when }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+</div>

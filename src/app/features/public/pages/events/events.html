@@ -1,0 +1,38 @@
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Événements</span>
+    <h1>Les rendez-vous du réseau</h1>
+    <p class="lead">Assemblées, forums, ateliers sous-régionaux et webinaires. Inscrivez-vous en ligne et ajoutez la date à votre agenda.</p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="toolbar">
+      <div class="chips" role="tablist">
+        @for (t of tabs; track t.id) {
+          <button type="button" class="chip" role="tab" [class.is-active]="tab() === t.id" [attr.aria-selected]="tab() === t.id" (click)="tab.set(t.id)">
+            {{ t.label }}
+          </button>
+        }
+      </div>
+      <select [value]="type()" (change)="type.set($any($event.target).value)" aria-label="Type d'événement">
+        <option value="">Tous les types</option>
+        @for (t of types; track t) {
+          <option [value]="t">{{ t }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="stack">
+      @for (event of events(); track event.slug) {
+        <app-event-row [event]="event" />
+      } @empty {
+        <div class="card empty">
+          <strong>Aucun événement pour ce filtre</strong>
+          Le programme 2027 est publié au fil de l'eau. Revenez bientôt.
+        </div>
+      }
+    </div>
+  </div>
+</section>

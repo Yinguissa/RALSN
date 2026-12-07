@@ -1,0 +1,93 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p>Situation au {{ today | date: 'd MMMM y' }}</p>
+  </div>
+  <div class="row">
+    <button class="btn btn--light btn--sm" type="button">Exporter le rapport</button>
+    <a class="btn btn--dark btn--sm" routerLink="contenus">Publier une actualité</a>
+  </div>
+</header>
+
+<div class="bo-grid bo-grid--kpi">
+  <div class="kpi">
+    <div class="kpi__label">Pays membres</div>
+    <div class="kpi__value">{{ countries() }} <small>/ {{ site.memberGoal }}</small></div>
+    <div class="progress"><span [style.width.%]="(countries() / site.memberGoal) * 100"></span></div>
+  </div>
+  <a class="kpi kpi--dark" routerLink="demandes" style="text-decoration: none">
+    <div class="kpi__label">Demandes à traiter</div>
+    <div class="kpi__value">{{ membership.pendingCount() }}</div>
+    <div class="kpi__note">{{ late() }} attendent depuis plus de 10 jours</div>
+  </a>
+  <div class="kpi">
+    <div class="kpi__label">Cotisations 2027 réglées</div>
+    <div class="kpi__value">{{ feesPaid().percent }} %</div>
+    <div class="kpi__note" style="color: var(--muted)">{{ feesPaid().paid }} membres sur {{ feesPaid().total }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi__label">Inscrits au lancement</div>
+    <div class="kpi__value">{{ launch()?.registered }}</div>
+    <div class="kpi__note">{{ launch()?.seats }} places</div>
+  </div>
+</div>
+
+<div class="bo-grid bo-grid--wide-left" style="margin-top: 16px">
+  <div class="bo-card">
+    <div class="card-head">
+      <h3>Nouveaux membres validés par mois</h3>
+      <span class="small muted">2026</span>
+    </div>
+    <div class="chart" role="img" aria-label="Graphique des adhésions par mois">
+      @for (c of chart; track $index; let last = $last) {
+        <div class="bar">
+          <span [style.height.%]="chartMax ? (c.v / chartMax) * 100 : 0" [class.is-top]="c.v === chartMax" [attr.title]="c.v + ' membres'"></span>
+          <small>{{ c.m }}</small>
+        </div>
+      }
+    </div>
+    <p class="small muted" style="margin: 12px 0 0">Novembre : création du réseau à Addis-Abeba.</p>
+  </div>
+
+  <div class="bo-card">
+    <h3 style="font-size: 1.05rem">À faire cette semaine</h3>
+    <ul class="list">
+      @for (t of tasks(); track t.label; let i = $index) {
+        <li>
+          <label class="check" [style.text-decoration]="t.done ? 'line-through' : 'none'">
+            <input type="checkbox" [checked]="t.done" (change)="toggle(i)" />
+            {{ t.label }}
+          </label>
+        </li>
+      }
+    </ul>
+  </div>
+</div>
+
+<div class="bo-card" style="margin-top: 16px">
+  <div class="card-head">
+    <h3>Dernières demandes d'adhésion</h3>
+    <a class="link" routerLink="demandes">Tout traiter</a>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Candidat</th><th>Pays</th><th>Catégorie</th><th>Reçue le</th><th>Statut</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (r of latest(); track r.reference) {
+          <tr>
+            <td class="strong">{{ r.firstName }} {{ r.lastName }}</td>
+            <td>{{ r.country }}</td>
+            <td>{{ categories[r.category] }}</td>
+            <td>{{ r.submittedAt | date: 'd MMM' }}</td>
+            <td><app-status-badge [status]="r.status" /></td>
+            <td class="actions">
+              <a class="link" routerLink="demandes" [queryParams]="{ ref: r.reference }">{{ r.status === 'validee' ? 'Voir' : 'Examiner' }}</a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

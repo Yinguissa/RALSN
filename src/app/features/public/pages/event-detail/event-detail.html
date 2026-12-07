@@ -1,0 +1,91 @@
+@if (event(); as e) {
+  <section class="page-hero">
+    <div class="container">
+      <a class="link" routerLink="/evenements">Tous les événements</a>
+      <div class="row" style="margin: 16px 0">
+        <span class="tag">{{ e.type }}</span>
+        @if (e.membersOnly) {
+          <span class="tag tag--dark">Réservé aux membres</span>
+        }
+      </div>
+      <h1>{{ e.title }}</h1>
+      <p class="lead">{{ e.summary }}</p>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container aside-layout">
+      <div>
+        <h2>Programme</h2>
+        <ul class="program">
+          @for (p of e.program; track $index) {
+            <li><span>{{ p.time }}</span>{{ p.label }}</li>
+          }
+        </ul>
+
+        <h2>Intervenants</h2>
+        <div class="chips" style="margin-bottom: 40px">
+          @for (s of e.speakers; track s) {
+            <span class="chip">{{ s }}</span>
+          }
+        </div>
+
+        <h2>Lieu</h2>
+        <div class="map">
+          <app-icon [name]="e.online ? 'globe' : 'pin'" [size]="28" />
+          <span>{{ e.place }}</span>
+          @if (e.online) {
+            <small>Le lien de connexion est envoyé aux inscrits la veille.</small>
+          } @else {
+            <small>Plan d'accès communiqué aux inscrits.</small>
+          }
+        </div>
+      </div>
+
+      <aside class="side on-dark">
+        <div class="facts-dark">
+          <div><app-icon name="calendar" [size]="18" />{{ e.date | date: 'EEEE d MMMM y' }}</div>
+          <div><app-icon name="clock" [size]="18" />{{ e.time }}</div>
+          <div><app-icon name="pin" [size]="18" />{{ e.place }}</div>
+          <div><app-icon name="users" [size]="18" />{{ e.registered }} inscrits sur {{ e.seats }} places</div>
+        </div>
+
+        @if (!isPast()) {
+          <app-countdown [target]="e.date" [compact]="true" />
+
+          @if (registered() || guestDone()) {
+            <div class="alert">Votre inscription est enregistrée. Un e-mail de confirmation vous a été envoyé.</div>
+          } @else if (e.membersOnly && !auth.isLoggedIn()) {
+            <a class="btn btn--primary btn--block" routerLink="/connexion" [queryParams]="{ retour: '/evenements/' + e.slug }">
+              Se connecter pour s'inscrire
+            </a>
+          } @else if (showForm()) {
+            <form class="guest" (submit)="$event.preventDefault(); submitGuest()">
+              <input placeholder="Nom complet" [value]="guest.name" (input)="guest.name = $any($event.target).value" required />
+              <input type="email" placeholder="E-mail professionnel" [value]="guest.email" (input)="guest.email = $any($event.target).value" required />
+              <input placeholder="Pays" [value]="guest.country" (input)="guest.country = $any($event.target).value" />
+              <button class="btn btn--primary btn--block" type="submit">Confirmer mon inscription</button>
+            </form>
+          } @else {
+            <button class="btn btn--primary btn--block" type="button" (click)="register()">S'inscrire</button>
+          }
+
+          <a class="btn btn--ghost-light btn--block" [href]="calendarUrl()" [download]="e.slug + '.ics'">
+            Ajouter à mon agenda
+          </a>
+          <a class="link" routerLink="/j-y-serai">Créer mon visuel J'y serai</a>
+        } @else {
+          <p class="small" style="opacity: 0.75">Cet événement est terminé. Le compte rendu est disponible dans les ressources.</p>
+          <a class="btn btn--light btn--block" routerLink="/ressources">Voir les ressources</a>
+        }
+      </aside>
+    </div>
+  </section>
+} @else if (event() === null) {
+  <section class="section">
+    <div class="container empty">
+      <strong>Événement introuvable</strong>
+      <a class="link" routerLink="/evenements">Voir les événements</a>
+    </div>
+  </section>
+}

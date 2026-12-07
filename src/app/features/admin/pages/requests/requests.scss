@@ -1,0 +1,63 @@
+@use 'tokens' as *;
+
+.layout {
+  display: grid;
+  gap: 16px;
+  @include from($bp-md) {
+    grid-template-columns: 320px 1fr;
+    align-items: start;
+  }
+}
+
+.req-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+
+  button {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius);
+    background: none;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--admin-bg);
+    }
+    &.is-selected {
+      border-color: var(--green);
+      background: var(--cream);
+    }
+  }
+  li + li {
+    border-top: 1px solid var(--line-cool);
+  }
+}
+
+.late {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--danger);
+  white-space: nowrap;
+}
+
+.motivation {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--line-cool);
+  border-radius: var(--radius);
+
+  p {
+    margin: 6px 0 0;
+  }
+}
+
+.req-list .row {
+  width: 100%;
+}

@@ -1,0 +1,201 @@
+@use 'tokens' as *;
+
+// Gabarit à barre latérale : espace membre (sombre) et back-office (clair).
+
+.shell {
+  min-height: 100vh;
+  background: var(--cream);
+
+  @include from($bp-lg) {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+  }
+
+  &--admin {
+    background: var(--admin-bg);
+  }
+}
+
+.shell-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--ink);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+
+  .shell--admin & {
+    background: var(--white);
+    border-bottom: 1px solid var(--line-cool);
+  }
+  .icon-btn {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.25);
+    color: var(--white);
+    .shell--admin & {
+      border-color: var(--line-cool);
+      color: var(--ink);
+    }
+  }
+
+  @include from($bp-lg) {
+    display: none;
+  }
+}
+
+.sidebar {
+  display: none;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 16px;
+  background: var(--ink);
+  color: var(--white);
+
+  .shell--admin & {
+    background: var(--white);
+    color: var(--ink);
+    border-right: 1px solid var(--line-cool);
+  }
+
+  &.is-open {
+    display: flex;
+    position: fixed;
+    inset: 64px 0 0;
+    z-index: 60;
+    overflow-y: auto;
+  }
+
+  @include from($bp-lg) {
+    display: flex;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+
+    &.is-open {
+      position: sticky;
+      inset: auto;
+    }
+  }
+
+  &__brand {
+    padding: 0 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  &__label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--gold-soft);
+    color: var(--status-new-fg);
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: var(--radius);
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.75);
+
+    &:hover {
+      color: var(--white);
+      background: var(--ink-soft);
+    }
+    &.is-active {
+      color: var(--white);
+      background: var(--ink-line);
+    }
+
+    .shell--admin & {
+      color: var(--muted);
+      &:hover {
+        color: var(--ink);
+        background: var(--admin-bg);
+      }
+      &.is-active {
+        color: var(--white);
+        background: var(--ink);
+      }
+    }
+  }
+  .count {
+    margin-left: auto;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    background: var(--green-bright);
+    color: var(--ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    .shell--admin & {
+      background: var(--gold);
+    }
+  }
+
+  &__foot {
+    border-top: 1px solid var(--ink-line);
+    padding-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+
+    .shell--admin & {
+      border-color: var(--line-cool);
+    }
+    strong {
+      display: block;
+    }
+    span {
+      opacity: 0.7;
+    }
+    button {
+      margin-left: auto;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      color: inherit;
+      opacity: 0.75;
+      padding: 8px;
+      &:hover {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+.shell-main {
+  min-width: 0;
+  padding: 20px 16px 56px;
+
+  @include from($bp-md) {
+    padding: 32px 32px 64px;
+  }
+  @include from($bp-lg) {
+    padding: 36px 40px 64px;
+  }
+}
