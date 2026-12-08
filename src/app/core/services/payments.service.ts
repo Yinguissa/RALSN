@@ -1,6 +1,7 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { PAYMENTS } from '../data/requests.data';
 import { Payment } from '../models';
+import { AuditService } from './audit.service';
 import { mockResponse } from './mock-api';
 
 export const PAYMENT_METHODS = [
@@ -12,6 +13,7 @@ export const PAYMENT_METHODS = [
 // Cotisations. Le paiement réel passera par un prestataire (agrégateur mobile money ou banque).
 @Injectable({ providedIn: 'root' })
 export class PaymentsService {
+  private readonly audit = inject(AuditService);
   private readonly store = signal<Payment[]>(structuredClone(PAYMENTS));
   readonly payments = this.store.asReadonly();
 
@@ -31,10 +33,12 @@ export class PaymentsService {
       status: method === 'Virement' ? 'en-attente' : 'payee',
     };
     this.store.update((list) => [payment, ...list]);
-    return mockResponse(payment, 800);
+    this.audit.record('paiement', `Paiement par ${method.toLowerCase()}`, `Cotisation ${payment.year}, ${memberName}`);
+    return mockResponse(payment, 800, 'POST /api/payments');
   }
 
   sendReminder(memberIds: string[]) {
-    return mockResponse({ sent: memberIds.length }, 400);
+    this.audit.record('paiement', 'Relances envoyées', `${memberIds.length} membre(s)`);
+    return mockResponse({ sent: memberIds.length }, 400, 'POST /api/payments/reminders');
   }
 }

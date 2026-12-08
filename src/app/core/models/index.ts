@@ -3,7 +3,7 @@
 
 import { SubRegion } from '../config/site.config';
 
-export type Role = 'membre' | 'super-admin' | 'bureau' | 'responsable-pole' | 'editeur';
+export type Role = 'membre' | 'super-admin' | 'bureau' | 'responsable-pole' | 'editeur' | 'auditeur';
 
 export interface User {
   id: string;
@@ -148,4 +148,36 @@ export interface Activity {
   text: string;
   pole: string;
   when: string;
+}
+
+// Audit
+
+export type AuditCategory = 'connexion' | 'adhesion' | 'membre' | 'contenu' | 'paiement' | 'apparence' | 'acces';
+export type AuditStatus = 'ok' | 'refus' | 'erreur';
+
+/** Une action faite sur la plateforme. Le backend devra les conserver sans possibilité de modification. */
+export interface AuditEntry {
+  id: string;
+  at: string; // date ISO
+  actor: string; // e-mail, ou « visiteur »
+  role: Role | 'visiteur';
+  category: AuditCategory;
+  action: string;
+  target: string;
+  status: AuditStatus;
+  ip: string;
+  details?: Record<string, string>;
+}
+
+export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+
+/** Un appel à l'API, tel que vu par le navigateur. */
+export interface ApiCall {
+  id: string;
+  at: string;
+  method: HttpMethod;
+  path: string;
+  status: number;
+  durationMs: number;
+  actor: string;
 }

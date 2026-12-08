@@ -8,11 +8,11 @@ import { mockResponse } from './mock-api';
 @Injectable({ providedIn: 'root' })
 export class ContentService {
   keyFigures() {
-    return mockResponse(KEY_FIGURES, 0);
+    return mockResponse(KEY_FIGURES, 0, 'GET /api/key-figures');
   }
 
   poles() {
-    return mockResponse(POLES, 0);
+    return mockResponse(POLES, 0, 'GET /api/poles');
   }
 
   pole(slug: string) {
@@ -20,7 +20,7 @@ export class ContentService {
   }
 
   news() {
-    return mockResponse(NEWS);
+    return mockResponse(NEWS, 120, 'GET /api/news');
   }
 
   article(slug: string) {
@@ -28,26 +28,26 @@ export class ContentService {
   }
 
   resources() {
-    return mockResponse(RESOURCES);
+    return mockResponse(RESOURCES, 120, 'GET /api/resources');
   }
 
   board() {
-    return mockResponse(BOARD, 0);
+    return mockResponse(BOARD, 0, 'GET /api/board');
   }
 
   partners() {
-    return mockResponse(PARTNERS, 0);
+    return mockResponse(PARTNERS, 0, 'GET /api/partners');
   }
 
   activities() {
-    return mockResponse(ACTIVITIES);
+    return mockResponse(ACTIVITIES, 120, 'GET /api/activities');
   }
 
   sendContact(message: { name: string; email: string; subject: string; body: string }) {
-    return mockResponse({ sent: !!message.email }, 400);
+    return mockResponse({ sent: !!message.email }, 400, 'POST /api/contact');
   }
 
   sendPartnerRequest(data: Record<string, string>) {
-    return mockResponse({ sent: !!data['email'] }, 400);
+    return mockResponse({ sent: !!data['email'] }, 400, 'POST /api/partners/requests');
   }
 }

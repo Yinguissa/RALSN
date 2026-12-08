@@ -14,7 +14,7 @@ export class EventsService {
   readonly registrations = this.registered.asReadonly();
 
   list() {
-    return mockResponse(EVENTS, 0);
+    return mockResponse(EVENTS, 0, 'GET /api/events');
   }
 
   upcoming() {
@@ -41,13 +41,13 @@ export class EventsService {
       this.registered.update((list) => [...list, slug]);
       writeStore(REG_KEY, this.registered());
     }
-    return mockResponse({ ok: true }, 300);
+    return mockResponse({ ok: true }, 300, 'POST /api/events/:slug/registrations');
   }
 
   unregister(slug: string) {
     this.registered.update((list) => list.filter((s) => s !== slug));
     writeStore(REG_KEY, this.registered());
-    return mockResponse({ ok: true }, 200);
+    return mockResponse({ ok: true }, 200, 'DELETE /api/events/:slug/registrations');
   }
 
   // Fichier .ics pour ajouter l'événement à un agenda.

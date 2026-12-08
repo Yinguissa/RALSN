@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 import { SITE, SUB_REGIONS } from '../../../../core/config/site.config';
 import { ContentService } from '../../../../core/services/content.service';
 import { Reveal } from '../../../../shared/directives';
+import { TranslatePipe } from '../../../../core/i18n';
 
 @Component({
   selector: 'app-network-page',
-  imports: [RouterLink, Reveal],
+  imports: [RouterLink, Reveal, TranslatePipe],
   templateUrl: './network.html',
   styleUrl: './network.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

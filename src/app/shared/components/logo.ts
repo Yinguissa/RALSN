@@ -1,18 +1,19 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SITE } from '../../core/config/site.config';
+import { TranslatePipe } from '../../core/i18n';
 
 // Logo officiel du réseau (public/images/logo-ralsn.png).
 @Component({
   selector: 'app-logo',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   template: `
-    <a class="logo" [class.on-dark]="dark()" [routerLink]="link()" [attr.aria-label]="site.shortName + ', accueil'">
+    <a class="logo" [class.on-dark]="dark()" [routerLink]="link()" [attr.aria-label]="site.shortName + ', ' + ('logo.home' | t)">
       <span class="mark"><img src="images/logo-ralsn.png" alt="" width="400" height="302" /></span>
       @if (!compact()) {
         <span class="text">
           <span class="short">{{ site.shortName }}</span>
-          <span class="name">Leaders de la<br />santé numérique</span>
+          <span class="name">{{ 'logo.line1' | t }}<br />{{ 'logo.line2' | t }}</span>
         </span>
       }
     </a>

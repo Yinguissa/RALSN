@@ -1,0 +1,214 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Audit</h1>
+    <p>Tout ce qui se passe sur la plateforme. Lecture seule : aucune ligne ne peut être modifiée.</p>
+  </div>
+  <a class="btn btn--light btn--sm" [href]="csv()" download="journal-audit-ralsn.csv">
+    <app-icon name="download" [size]="16" />
+    Exporter le journal
+  </a>
+</header>
+
+<div class="bo-grid bo-grid--kpi audit-kpis">
+  <div class="kpi">
+    <div class="kpi__label">Actions sur 7 jours</div>
+    <div class="kpi__value" [appCountUp]="kpis().actions"></div>
+    <div class="kpi__note">Connexions, décisions, publications</div>
+  </div>
+  <div class="kpi" [class.kpi--alert]="kpis().refused > 0">
+    <div class="kpi__label">Refus et erreurs sur 7 jours</div>
+    <div class="kpi__value" [appCountUp]="kpis().refused"></div>
+    <div class="kpi__note">À vérifier en priorité</div>
+  </div>
+  <div class="kpi kpi--dark">
+    <div class="kpi__label">Appels API enregistrés</div>
+    <div class="kpi__value" [appCountUp]="kpis().calls"></div>
+    <div class="kpi__note"><span class="live-dot"></span>{{ liveCount() }} depuis cette session</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi__label">Temps de réponse moyen</div>
+    <div class="kpi__value"><span [appCountUp]="kpis().avgMs"></span> <small>ms</small></div>
+    <div class="kpi__note" [style.color]="kpis().errorRate > 10 ? 'var(--danger)' : null">{{ kpis().errorRate }} % d'appels en erreur</div>
+  </div>
+</div>
+
+<div class="tabs" role="tablist">
+  @for (t of tabs; track t.id) {
+    <button type="button" role="tab" class="chip" [class.is-active]="tab() === t.id" [attr.aria-selected]="tab() === t.id" (click)="tab.set(t.id)">
+      {{ t.label }}
+    </button>
+  }
+</div>
+
+@switch (tab()) {
+  @case ('journal') {
+    <div class="toolbar">
+      <label class="search">
+        <app-icon name="search" [size]="18" />
+        <span class="sr-only">Rechercher</span>
+        <input type="search" placeholder="Utilisateur, action, référence, IP" [value]="query()" (input)="query.set($any($event.target).value)" />
+      </label>
+      <select [value]="category()" (change)="category.set($any($event.target).value)" aria-label="Catégorie">
+        <option value="">Toutes les catégories</option>
+        @for (c of categoryIds; track c) {
+          <option [value]="c">{{ categories[c] }}</option>
+        }
+      </select>
+      <select [value]="status()" (change)="status.set($any($event.target).value)" aria-label="Résultat">
+        <option value="">Tous les résultats</option>
+        <option value="ok">Réussi</option>
+        <option value="refus">Refusé</option>
+        <option value="erreur">Erreur</option>
+      </select>
+      <select [value]="period()" (change)="period.set($any($event.target).value)" aria-label="Période">
+        <option value="24h">24 heures</option>
+        <option value="7j">7 jours</option>
+        <option value="30j">30 jours</option>
+        <option value="">Tout</option>
+      </select>
+    </div>
+
+    <div class="bo-card">
+      <div class="table-wrap">
+        <table class="table audit-table">
+          <thead>
+            <tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Catégorie</th><th>Résultat</th></tr>
+          </thead>
+          <tbody>
+            @for (e of entries(); track e.id) {
+              <tr class="is-clickable" tabindex="0" (click)="selected.set(e)" (keydown.enter)="selected.set(e)">
+                <td class="nowrap">{{ e.at | date: 'd MMM, HH:mm' }}</td>
+                <td>
+                  <div class="strong">{{ e.actor }}</div>
+                  <div class="small muted">{{ roles[e.role] }}</div>
+                </td>
+                <td>
+                  <div>{{ e.action }}</div>
+                  <div class="small muted">{{ e.target }}</div>
+                </td>
+                <td>{{ categories[e.category] }}</td>
+                <td>
+                  <span class="tag" [class.tag--green]="e.status === 'ok'" [class.tag--gold]="e.status === 'refus'" [class.tag--red]="e.status === 'erreur'">
+                    {{ statuses[e.status] }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty">
+                  <strong>Rien sur cette période</strong>
+                  <button class="link" type="button" (click)="resetFilters()">Voir tout le journal</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  @case ('api') {
+    <div class="toolbar">
+      <label class="search">
+        <app-icon name="search" [size]="18" />
+        <span class="sr-only">Rechercher</span>
+        <input type="search" placeholder="Point d'accès ou utilisateur" [value]="apiQuery()" (input)="apiQuery.set($any($event.target).value)" />
+      </label>
+      <select [value]="apiMethod()" (change)="apiMethod.set($any($event.target).value)" aria-label="Méthode">
+        <option value="">Toutes les méthodes</option>
+        <option>GET</option>
+        <option>POST</option>
+        <option>PATCH</option>
+        <option>DELETE</option>
+      </select>
+      <select [value]="apiCode()" (change)="apiCode.set($any($event.target).value)" aria-label="Code de réponse">
+        <option value="">Tous les codes</option>
+        <option value="2">Succès (2xx)</option>
+        <option value="4">Refus (4xx)</option>
+        <option value="5">Panne serveur (5xx)</option>
+      </select>
+    </div>
+
+    <div class="bo-card">
+      <p class="small muted api-hint">
+        <span class="live-dot"></span>
+        En direct : chaque écran ouvert ajoute ses appels ici. Une fois le backend branché, ce sont les vrais appels.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Heure</th><th>Méthode</th><th>Point d'accès</th><th>Code</th><th>Durée</th><th>Utilisateur</th></tr>
+          </thead>
+          <tbody>
+            @for (c of calls(); track c.id) {
+              <tr [class.is-new]="c.id.startsWith('live-')">
+                <td class="nowrap">{{ c.at | date: 'd MMM, HH:mm:ss' }}</td>
+                <td><span class="method method--{{ c.method.toLowerCase() }}">{{ c.method }}</span></td>
+                <td><code>{{ c.path }}</code></td>
+                <td><span class="tag {{ codeClass(c.status) }}">{{ c.status }}</span></td>
+                <td class="nowrap" [class.slow]="c.durationMs > 1000">{{ c.durationMs | number }} ms</td>
+                <td class="small">{{ c.actor }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="empty">Aucun appel pour ces filtres.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  @case ('sante') {
+    <div class="bo-card">
+      <div class="card-head">
+        <h3>Par point d'accès</h3>
+        <span class="small muted">Trié par nombre d'appels</span>
+      </div>
+      <ul class="health">
+        @for (h of health(); track h.method + h.path) {
+          <li>
+            <div class="health__name">
+              <span class="method method--{{ h.method.toLowerCase() }}">{{ h.method }}</span>
+              <code>{{ h.path }}</code>
+            </div>
+            <div class="health__bar" [attr.aria-label]="'Temps moyen ' + h.avg + ' ms'">
+              <span [style.width.%]="h.share" [class]="'is-' + h.state"></span>
+            </div>
+            <div class="health__stats">
+              <span><strong>{{ h.count }}</strong> {{ h.count > 1 ? 'appels' : 'appel' }}</span>
+              <span><strong>{{ h.avg | number }}</strong> ms</span>
+              <span [class.bad]="h.errors > 0"><strong>{{ h.errors }}</strong> {{ h.errors > 1 ? 'erreurs' : 'erreur' }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+}
+
+@if (selected(); as e) {
+  <div class="modal-backdrop" (click)="selected.set(null)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="audit-detail-title" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <span class="tag" [class.tag--green]="e.status === 'ok'" [class.tag--gold]="e.status === 'refus'" [class.tag--red]="e.status === 'erreur'">
+            {{ statuses[e.status] }}
+          </span>
+          <h3 id="audit-detail-title" style="margin: 10px 0 0">{{ e.action }}</h3>
+        </div>
+        <button class="icon-btn" type="button" (click)="selected.set(null)" aria-label="Fermer"><app-icon name="close" [size]="18" /></button>
+      </div>
+      <dl class="audit-facts">
+        <div><dt>Date</dt><dd>{{ e.at | date: 'EEEE d MMMM y, HH:mm:ss' }}</dd></div>
+        <div><dt>Utilisateur</dt><dd>{{ e.actor }} ({{ roles[e.role] }})</dd></div>
+        <div><dt>Cible</dt><dd>{{ e.target }}</dd></div>
+        <div><dt>Catégorie</dt><dd>{{ categories[e.category] }}</dd></div>
+        <div><dt>Adresse IP</dt><dd>{{ e.ip }}</dd></div>
+        @for (d of detailsOf(e); track d[0]) {
+          <div><dt>{{ d[0] }}</dt><dd>{{ d[1] }}</dd></div>
+        }
+        <div><dt>Identifiant</dt><dd><code>{{ e.id }}</code></dd></div>
+      </dl>
+    </div>
+  </div>
+}

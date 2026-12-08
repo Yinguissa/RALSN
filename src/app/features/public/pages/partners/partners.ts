@@ -4,10 +4,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ContentService } from '../../../../core/services/content.service';
 import { Icon } from '../../../../shared/components';
 import { Reveal } from '../../../../shared/directives';
+import { TranslatePipe } from '../../../../core/i18n';
 
 @Component({
   selector: 'app-partners-page',
-  imports: [ReactiveFormsModule, Icon, Reveal],
+  imports: [ReactiveFormsModule, Icon, Reveal, TranslatePipe],
   templateUrl: './partners.html',
   styleUrl: './partners.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

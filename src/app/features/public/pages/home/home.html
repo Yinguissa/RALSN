@@ -1,15 +1,12 @@
 <section class="hero">
   <div class="container hero__grid">
     <div class="hero__text rise-in">
-      <span class="pill"><span class="dot"></span>55 États membres de l'Union africaine</span>
-      <h1>Les leaders de la santé numérique africaine, réunis.</h1>
-      <p class="lead">
-        Les responsables nationaux de santé numérique partagent leurs expériences, coopèrent entre pays et
-        parlent d'une seule voix aux partenaires.
-      </p>
+      <span class="pill"><span class="dot"></span>{{ 'home.pill' | t }}</span>
+      <h1>{{ 'home.title' | t }}</h1>
+      <p class="lead">{{ 'home.lead' | t }}</p>
       <div class="row">
-        <a class="btn btn--primary" routerLink="/adhesion">Demander mon adhésion</a>
-        <a class="btn btn--outline" routerLink="/le-reseau">Découvrir le réseau</a>
+        <a class="btn btn--primary" routerLink="/adhesion">{{ 'home.apply' | t }}</a>
+        <a class="btn btn--outline" routerLink="/le-reseau">{{ 'home.discover' | t }}</a>
       </div>
     </div>
 
@@ -17,22 +14,22 @@
       @if (nextEvent(); as event) {
         <div class="event-card on-dark">
           <div class="event-card__top">
-            <span class="eyebrow">Prochain rendez-vous</span>
+            <span class="eyebrow">{{ 'home.nextEvent' | t }}</span>
             <span class="tag tag--gold">{{ event.type }}</span>
           </div>
           <h2>{{ event.title }}</h2>
-          <p>{{ event.date | date: 'EEEE d MMMM y' }}, {{ event.place }}</p>
+          <p>{{ event.date | date: 'EEEE d MMMM y' : undefined : i18n.locale() }}, {{ event.place }}</p>
           <app-countdown [target]="event.date" />
           <div class="row">
-            <a class="btn btn--light btn--sm" [routerLink]="['/evenements', event.slug]">Je m'inscris</a>
-            <a class="btn btn--ghost-light btn--sm" routerLink="/j-y-serai">Créer mon visuel J'y serai</a>
+            <a class="btn btn--light btn--sm" [routerLink]="['/evenements', event.slug]">{{ 'home.register' | t }}</a>
+            <a class="btn btn--ghost-light btn--sm" routerLink="/j-y-serai">{{ 'home.visual' | t }}</a>
           </div>
         </div>
       }
       <div class="goal">
         <div>
-          <span class="small muted">Objectif {{ site.year }}</span>
-          <strong><span [appCountUp]="figures()?.countries"></span> pays sur {{ site.memberGoal }}</strong>
+          <span class="small muted">{{ 'home.goal' | t: { year: site.year } }}</span>
+          <strong><span [appCountUp]="figures()?.countries"></span> {{ 'home.goalCount' | t: { goal: site.memberGoal } }}</strong>
         </div>
         <div class="progress"><span [style.width.%]="goalPercent()"></span></div>
       </div>
@@ -45,7 +42,7 @@
     @for (f of figureItems(); track f.label; let i = $index) {
       <div class="figure" appReveal [revealDelay]="i * 110">
         <strong [appCountUp]="f.value" [countDuration]="1600 + i * 250"></strong>
-        <span>{{ f.label }}</span>
+        <span>{{ f.label | t }}</span>
       </div>
     }
   </div>
@@ -54,15 +51,15 @@
 <section class="section">
   <div class="container">
     <div class="section-head" appReveal>
-      <h2>Quatre engagements pour la santé numérique du continent.</h2>
-      <p>Plus de 80 % des pays africains ont une stratégie de santé numérique. Le défi, c'est de la mettre en œuvre.</p>
+      <h2>{{ 'home.commit.title' | t }}</h2>
+      <p>{{ 'home.commit.lead' | t }}</p>
     </div>
     <div class="commitments">
       @for (c of commitments; track c.title; let i = $index) {
         <div class="commitment" appReveal [revealDelay]="i * 100">
           <span class="eyebrow">0{{ i + 1 }}</span>
-          <h3>{{ c.title }}</h3>
-          <p class="muted small">{{ c.text }}</p>
+          <h3>{{ c.title | t }}</h3>
+          <p class="muted small">{{ c.text | t }}</p>
         </div>
       }
     </div>
@@ -72,8 +69,8 @@
 <section class="section section--dark">
   <div class="container">
     <div class="section-head" appReveal>
-      <h2>Six pôles pour avancer ensemble.</h2>
-      <a class="link" routerLink="/poles">Voir tous les pôles</a>
+      <h2>{{ 'home.poles.title' | t }}</h2>
+      <a class="link" routerLink="/poles">{{ 'home.poles.all' | t }}</a>
     </div>
     <div class="grid grid--3">
       @for (pole of poles(); track pole.slug) {
@@ -89,22 +86,19 @@
       <div class="jys-preview__card">
         <span class="eyebrow">RALSN</span>
         <span class="avatar avatar--lg">AD</span>
-        <strong>J'y serai.</strong>
-        <small>21 janvier 2027</small>
+        <strong>{{ 'home.jys.eyebrow' | t }}.</strong>
+        <small>{{ '2027-01-21' | date: 'd MMMM y' : undefined : i18n.locale() }}</small>
       </div>
       <div class="jys-preview__card jys-preview__card--gold">
-        <small>Format story</small>
-        <strong>Rendez-vous au lancement</strong>
+        <small>{{ 'home.jys.story' | t }}</small>
+        <strong>{{ 'home.jys.card' | t }}</strong>
       </div>
     </div>
     <div>
-      <span class="eyebrow">J'y serai</span>
-      <h2>Annoncez votre présence en 30 secondes.</h2>
-      <p class="lead">
-        Ajoutez votre photo, votre nom et votre pays. Choisissez le format, puis partagez sur LinkedIn ou WhatsApp.
-        Votre photo reste sur votre appareil.
-      </p>
-      <a class="btn btn--dark" routerLink="/j-y-serai">Créer mon visuel</a>
+      <span class="eyebrow">{{ 'home.jys.eyebrow' | t }}</span>
+      <h2>{{ 'home.jys.title' | t }}</h2>
+      <p class="lead">{{ 'home.jys.lead' | t }}</p>
+      <a class="btn btn--dark" routerLink="/j-y-serai">{{ 'home.jys.cta' | t }}</a>
     </div>
   </div>
 </section>
@@ -112,8 +106,8 @@
 <section class="section section--white">
   <div class="container">
     <div class="section-head" appReveal>
-      <h2>La vie du réseau</h2>
-      <a class="link" routerLink="/actualites">Toutes les actualités</a>
+      <h2>{{ 'home.news.title' | t }}</h2>
+      <a class="link" routerLink="/actualites">{{ 'home.news.all' | t }}</a>
     </div>
     <div class="grid grid--3">
       @for (item of news(); track item.slug) {
@@ -126,21 +120,21 @@
 <section class="section">
   <div class="container grid grid--2">
     <div class="benefits" appReveal>
-      <h2>Ce qui vous attend une fois membre</h2>
+      <h2>{{ 'home.benefits.title' | t }}</h2>
       <ul>
         @for (b of benefits; track b) {
-          <li><app-icon name="check" [size]="18" />{{ b }}</li>
+          <li><app-icon name="check" [size]="18" />{{ b | t }}</li>
         }
       </ul>
-      <a class="btn btn--dark" routerLink="/adhesion">Demander mon adhésion</a>
+      <a class="btn btn--dark" routerLink="/adhesion">{{ 'home.apply' | t }}</a>
     </div>
     <div class="card card--flat app-block" appReveal [revealDelay]="120">
       <app-qr-badge value="ralsn-app" [size]="110" />
       <div>
-        <h3>Le réseau dans votre poche</h3>
-        <p class="muted small">Actualités, agenda, documents réservés et annuaire, avec une notification à chaque nouveauté.</p>
+        <h3>{{ 'home.app.title' | t }}</h3>
+        <p class="muted small">{{ 'home.app.text' | t }}</p>
         <div class="row">
-          <span class="tag tag--dark">Application mobile, bientôt</span>
+          <span class="tag tag--dark">{{ 'home.app.soon' | t }}</span>
         </div>
       </div>
     </div>

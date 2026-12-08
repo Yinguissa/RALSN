@@ -35,6 +35,8 @@ export function stopWatching(el: Element): void {
   observer?.unobserve(el);
 }
 
+/** Vrai si le visiteur a demandé moins d'animations, ou si le back-office les a coupées. */
 export function prefersReducedMotion(): boolean {
+  if (typeof document !== 'undefined' && document.documentElement.classList.contains('no-motion')) return true;
   return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

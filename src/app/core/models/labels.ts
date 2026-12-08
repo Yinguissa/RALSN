@@ -38,4 +38,21 @@ export const ROLE_LABELS = {
   bureau: 'Bureau',
   'responsable-pole': 'Responsable de pôle',
   editeur: 'Éditeur',
+  auditeur: 'Auditeur',
+} as const;
+
+export const AUDIT_CATEGORY_LABELS = {
+  connexion: 'Connexion',
+  adhesion: 'Adhésion',
+  membre: 'Membres',
+  contenu: 'Contenus',
+  paiement: 'Paiements',
+  apparence: 'Apparence',
+  acces: 'Rôles et accès',
+} as const;
+
+export const AUDIT_STATUS_LABELS = {
+  ok: 'Réussi',
+  refus: 'Refusé',
+  erreur: 'Erreur',
 } as const;

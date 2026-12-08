@@ -3,10 +3,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SITE } from '../../../../core/config/site.config';
 import { ContentService } from '../../../../core/services/content.service';
 import { Icon } from '../../../../shared/components';
+import { TranslatePipe } from '../../../../core/i18n';
 
 @Component({
   selector: 'app-contact-page',
-  imports: [ReactiveFormsModule, Icon],
+  imports: [ReactiveFormsModule, Icon, TranslatePipe],
   templateUrl: './contact.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

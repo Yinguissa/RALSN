@@ -13,7 +13,7 @@
     </div>
 
     <nav aria-label="Back-office">
-      @for (item of nav; track item.link) {
+      @for (item of nav(); track item.link) {
         <a
           [routerLink]="item.link"
           routerLinkActive="is-active"

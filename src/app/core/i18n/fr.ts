@@ -1,0 +1,130 @@
+// Textes du site en français (langue de référence).
+// Ajouter une clé ici oblige à l'ajouter aussi dans en.ts : sinon le projet ne compile pas.
+// {nom} est remplacé par la valeur passée au pipe : {{ 'cle' | t: { nom: valeur } }}
+
+export const FR = {
+  // Navigation
+  'nav.network': 'Le réseau',
+  'nav.poles': 'Pôles',
+  'nav.events': 'Événements',
+  'nav.resources': 'Ressources',
+  'nav.news': 'Actualités',
+  'nav.partners': 'Partenaires',
+  'nav.login': 'Connexion',
+  'nav.mySpace': 'Mon espace',
+  'nav.join': 'Devenir membre',
+  'nav.openMenu': 'Ouvrir le menu',
+  'nav.closeMenu': 'Fermer le menu',
+  'nav.main': 'Navigation principale',
+  'nav.hideAnnounce': "Masquer l'annonce",
+  'lang.label': 'Langue',
+  'logo.line1': 'Leaders de la',
+  'logo.line2': 'santé numérique',
+  'logo.home': 'accueil',
+  'count.days': 'jours',
+  'count.hours': 'heures',
+  'count.minutes': 'minutes',
+  'count.seconds': 'secondes',
+
+  // Bandeau (valeurs par défaut, modifiables dans Back-office > Apparence)
+  'announce.text': 'Lancement officiel le 21 janvier 2027. Les inscriptions sont ouvertes.',
+  'announce.link': 'Réserver ma place',
+
+  // Pied de page
+  'footer.kicker': 'Rejoindre le réseau',
+  'footer.headline': 'Votre pays a sa place autour de la table.',
+  'footer.countries': 'pays engagés sur {goal}',
+  'footer.partner': 'Devenir partenaire',
+  'footer.col.network': 'Le réseau',
+  'footer.col.join': 'Participer',
+  'footer.col.contact': 'Contact',
+  'footer.about': 'Qui sommes-nous',
+  'footer.board': 'Le bureau',
+  'footer.how': 'Fonctionnement',
+  'footer.poles': 'Les pôles',
+  'footer.statutes': 'Statuts',
+  'footer.track': 'Suivre ma demande',
+  'footer.jysera': "J'y serai",
+  'footer.memberSpace': 'Espace membre',
+  'footer.write': 'Nous écrire',
+  'footer.rights': 'Tous droits réservés.',
+  'footer.legal': 'Mentions légales',
+  'footer.top': 'Retour en haut',
+
+  // Accueil
+  'home.pill': "55 États membres de l'Union africaine",
+  'home.title': 'Les leaders de la santé numérique africaine, réunis.',
+  'home.lead':
+    "Les responsables nationaux de santé numérique partagent leurs expériences, coopèrent entre pays et parlent d'une seule voix aux partenaires.",
+  'home.apply': 'Demander mon adhésion',
+  'home.discover': 'Découvrir le réseau',
+  'home.nextEvent': 'Prochain rendez-vous',
+  'home.register': "Je m'inscris",
+  'home.visual': "Créer mon visuel J'y serai",
+  'home.goal': 'Objectif {year}',
+  'home.goalCount': 'pays sur {goal}',
+  'home.fig.countries': 'pays représentés',
+  'home.fig.members': 'membres actifs',
+  'home.fig.regions': 'sous-régions',
+  'home.fig.board': 'postes au bureau',
+  'home.commit.title': 'Quatre engagements pour la santé numérique du continent.',
+  'home.commit.lead':
+    "Plus de 80 % des pays africains ont une stratégie de santé numérique. Le défi, c'est de la mettre en œuvre.",
+  'home.commit.1.title': 'Partager',
+  'home.commit.1.text': 'Les réussites et les échecs de chaque pays, pour gagner du temps.',
+  'home.commit.2.title': 'Coopérer',
+  'home.commit.2.text': 'Faire vivre la coopération Sud-Sud entre responsables de santé numérique.',
+  'home.commit.3.title': 'Aligner',
+  'home.commit.3.text': 'Rapprocher les appuis des partenaires des stratégies nationales.',
+  'home.commit.4.title': 'Transmettre',
+  'home.commit.4.text': "Garder l'expérience des anciens directeurs au service du continent.",
+  'home.poles.title': 'Six pôles pour avancer ensemble.',
+  'home.poles.all': 'Voir tous les pôles',
+  'home.jys.eyebrow': "J'y serai",
+  'home.jys.title': 'Annoncez votre présence en 30 secondes.',
+  'home.jys.lead':
+    'Ajoutez votre photo, votre nom et votre pays. Choisissez le format, puis partagez sur LinkedIn ou WhatsApp. Votre photo reste sur votre appareil.',
+  'home.jys.cta': 'Créer mon visuel',
+  'home.jys.card': 'Rendez-vous au lancement',
+  'home.jys.story': 'Format story',
+  'home.news.title': 'La vie du réseau',
+  'home.news.all': 'Toutes les actualités',
+  'home.benefits.title': 'Ce qui vous attend une fois membre',
+  'home.benefit.1': 'Annuaire des responsables de santé numérique du continent',
+  'home.benefit.2': 'Comptes rendus, études et modèles de documents',
+  'home.benefit.3': 'Pôles de travail et échanges entre pays',
+  'home.benefit.4': 'Inscription prioritaire aux événements',
+  'home.app.title': 'Le réseau dans votre poche',
+  'home.app.text': 'Actualités, agenda, documents réservés et annuaire, avec une notification à chaque nouveauté.',
+  'home.app.soon': 'Application mobile, bientôt',
+
+  // En-têtes des pages
+  'page.network.eyebrow': 'Le réseau',
+  'page.network.title': 'Un réseau continental pour accélérer la santé numérique.',
+  'page.network.lead':
+    'La santé numérique aide les pays africains à atteindre la couverture sanitaire universelle. Beaucoup ont une stratégie, peu arrivent à la déployer. Le RALSN réunit ceux qui la portent pour partager ce qui marche et ce qui bloque.',
+  'page.poles.eyebrow': 'Pôles',
+  'page.poles.title': 'Six pôles de travail, un même cap.',
+  'page.poles.lead':
+    'Chaque membre rejoint un ou plusieurs pôles. On y partage des documents, on prépare des notes et on organise des réunions entre pays.',
+  'page.events.eyebrow': 'Événements',
+  'page.events.title': 'Les rendez-vous du réseau',
+  'page.events.lead':
+    'Assemblées, forums, ateliers sous-régionaux et webinaires. Inscrivez-vous en ligne et ajoutez la date à votre agenda.',
+  'page.resources.eyebrow': 'Ressources',
+  'page.resources.title': 'Documents et publications',
+  'page.resources.lead':
+    'Les documents publics se téléchargent librement. Les documents réservés sont accessibles aux membres connectés.',
+  'page.news.eyebrow': 'Actualités',
+  'page.news.title': 'La vie du réseau',
+  'page.news.lead': 'Décisions du bureau, travaux des pôles et nouvelles des pays membres.',
+  'page.partners.eyebrow': 'Partenaires',
+  'page.partners.title': 'Soutenir la santé numérique du continent',
+  'page.partners.lead':
+    'Partenaires techniques et financiers, institutions et entreprises : travaillez directement avec les responsables nationaux de santé numérique.',
+  'page.contact.eyebrow': 'Contact',
+  'page.contact.title': 'Écrire au secrétariat',
+  'page.contact.lead': "Une question sur le réseau, l'adhésion ou un partenariat ? Réponse sous cinq jours ouvrés.",
+};
+
+export type TranslationKey = keyof typeof FR;

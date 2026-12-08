@@ -1,18 +1,15 @@
-@if (!announceClosed()) {
+@if (look().announce.enabled && !announceClosed()) {
   <div class="announce">
     <div class="container announce__inner">
       <p>
         <span class="announce__dot" aria-hidden="true"></span>
-        <span>
-          <strong>Lancement officiel</strong><span class="announce__date"> le 21 janvier 2027</span><span
-            class="announce__extra"
-            >. Les inscriptions sont ouvertes.</span
-          >
-        </span>
+        <span class="announce__text">{{ i18n.pick(look().announce.text) }}</span>
       </p>
       <div class="announce__actions">
-        <a routerLink="/evenements/lancement-officiel-2027">Réserver ma place</a>
-        <button type="button" class="announce__close" (click)="closeAnnounce()" aria-label="Masquer l'annonce">
+        @if (look().announce.link) {
+          <a [routerLink]="look().announce.link">{{ i18n.pick(look().announce.linkLabel) }}</a>
+        }
+        <button type="button" class="announce__close" (click)="closeAnnounce()" [attr.aria-label]="'nav.hideAnnounce' | t">
           <app-icon name="close" [size]="16" />
         </button>
       </div>
@@ -24,23 +21,28 @@
   <div class="container header__inner">
     <app-logo [dark]="menuOpen()" />
 
-    <nav class="nav" aria-label="Navigation principale">
+    <nav class="nav" [attr.aria-label]="'nav.main' | t">
       <ul>
-        @for (item of nav; track item.link) {
+        @for (item of nav(); track item.link) {
           <li>
-            <a [routerLink]="item.link" routerLinkActive="is-active">{{ item.label }}</a>
+            <a [routerLink]="item.link" routerLinkActive="is-active">{{ item.key | t }}</a>
           </li>
         }
       </ul>
     </nav>
 
     <div class="header__actions">
-      @if (auth.isLoggedIn()) {
-        <a class="header__login" [routerLink]="auth.isAdmin() ? '/admin' : '/espace-membre'">Mon espace</a>
-      } @else {
-        <a class="header__login" routerLink="/connexion">Connexion</a>
+      @if (look().header.showLangSwitch) {
+        <app-lang-switch class="header__lang" />
       }
-      <a class="btn btn--brand btn--sm" routerLink="/adhesion">Devenir membre</a>
+      @if (look().header.showLogin) {
+        @if (auth.isLoggedIn()) {
+          <a class="header__login" [routerLink]="auth.isAdmin() ? '/admin' : '/espace-membre'">{{ 'nav.mySpace' | t }}</a>
+        } @else {
+          <a class="header__login" routerLink="/connexion">{{ 'nav.login' | t }}</a>
+        }
+      }
+      <a class="btn btn--brand btn--sm" routerLink="/adhesion">{{ i18n.pick(look().header.ctaLabel) }}</a>
     </div>
 
     <button
@@ -49,67 +51,73 @@
       (click)="menuOpen.set(!menuOpen())"
       [attr.aria-expanded]="menuOpen()"
       aria-controls="menu-mobile"
-      [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'"
+      [attr.aria-label]="(menuOpen() ? 'nav.closeMenu' : 'nav.openMenu') | t"
     >
       <span></span><span></span><span></span>
     </button>
   </div>
 
-  <span class="header__progress" [style.transform]="'scaleX(' + progress() + ')'" aria-hidden="true"></span>
+  @if (look().header.showProgress) {
+    <span class="header__progress" [style.transform]="'scaleX(' + progress() + ')'" aria-hidden="true"></span>
+  }
 
   <!-- Menu plein écran sur mobile et tablette -->
   <div class="drawer" id="menu-mobile" [class.is-open]="menuOpen()" [attr.aria-hidden]="!menuOpen()" [attr.inert]="menuOpen() ? null : ''">
-    <nav class="drawer__nav" aria-label="Navigation mobile">
-      @for (item of nav; track item.link; let i = $index) {
+    <nav class="drawer__nav" [attr.aria-label]="'nav.main' | t">
+      @for (item of nav(); track item.link; let i = $index) {
         <a [routerLink]="item.link" routerLinkActive="is-active" [style.--i]="i">
-          <small>0{{ i + 1 }}</small>{{ item.label }}
+          <small>0{{ i + 1 }}</small>{{ item.key | t }}
         </a>
       }
     </nav>
     <div class="drawer__actions">
-      <a class="btn btn--laurel btn--block" routerLink="/adhesion">Devenir membre</a>
+      <a class="btn btn--laurel btn--block" routerLink="/adhesion">{{ i18n.pick(look().header.ctaLabel) }}</a>
       @if (auth.isLoggedIn()) {
-        <a class="btn btn--ghost-light btn--block" [routerLink]="auth.isAdmin() ? '/admin' : '/espace-membre'">Mon espace</a>
+        <a class="btn btn--ghost-light btn--block" [routerLink]="auth.isAdmin() ? '/admin' : '/espace-membre'">{{ 'nav.mySpace' | t }}</a>
       } @else {
-        <a class="btn btn--ghost-light btn--block" routerLink="/connexion">Connexion</a>
+        <a class="btn btn--ghost-light btn--block" routerLink="/connexion">{{ 'nav.login' | t }}</a>
       }
     </div>
-    <p class="drawer__contact">
+    <div class="drawer__foot">
       <a [href]="'mailto:' + site.email">{{ site.email }}</a>
-    </p>
+      <app-lang-switch [dark]="true" />
+    </div>
   </div>
 </header>
-
 
 <main>
   <router-outlet />
 </main>
 
 <footer class="footer">
-  <svg class="footer__rays" viewBox="-220 -220 440 440" aria-hidden="true">
-    <circle r="62" />
-    @for (angle of rays; track angle) {
-      <line x1="0" y1="-78" x2="0" [attr.y2]="$even ? -210 : -150" [attr.transform]="'rotate(' + angle + ')'" />
-    }
-  </svg>
+  @if (look().footer.showRays) {
+    <svg class="footer__rays" viewBox="-220 -220 440 440" aria-hidden="true">
+      <circle r="62" />
+      @for (angle of rays; track angle) {
+        <line x1="0" y1="-78" x2="0" [attr.y2]="$even ? -210 : -150" [attr.transform]="'rotate(' + angle + ')'" />
+      }
+    </svg>
+  }
 
   <div class="container footer__body">
     <div class="footer__lead" appReveal>
       <div>
-        <span class="footer__kicker">Rejoindre le réseau</span>
-        <h2>Votre pays a sa place autour de la table.</h2>
+        <span class="footer__kicker">{{ 'footer.kicker' | t }}</span>
+        <h2>{{ i18n.pick(look().footer.headline) }}</h2>
       </div>
       <div class="footer__meter">
-        <p class="footer__count">
-          <strong [appCountUp]="figures()?.countries"></strong>
-          <span>pays engagés sur {{ site.memberGoal }}</span>
-        </p>
-        <div class="progress progress--laurel">
-          <span [style.width.%]="((figures()?.countries ?? 0) / site.memberGoal) * 100"></span>
-        </div>
+        @if (look().footer.showCounter) {
+          <p class="footer__count">
+            <strong [appCountUp]="figures()?.countries"></strong>
+            <span>{{ 'footer.countries' | t: { goal: site.memberGoal } }}</span>
+          </p>
+          <div class="progress progress--laurel">
+            <span [style.width.%]="((figures()?.countries ?? 0) / site.memberGoal) * 100"></span>
+          </div>
+        }
         <div class="row">
-          <a class="btn btn--laurel" routerLink="/adhesion">Devenir membre</a>
-          <a class="btn btn--ghost-light" routerLink="/partenaires">Devenir partenaire</a>
+          <a class="btn btn--laurel" routerLink="/adhesion">{{ i18n.pick(look().header.ctaLabel) }}</a>
+          <a class="btn btn--ghost-light" routerLink="/partenaires">{{ 'footer.partner' | t }}</a>
         </div>
       </div>
     </div>
@@ -124,41 +132,42 @@
           <li><app-icon name="phone" [size]="16" />{{ site.phone }}</li>
         </ul>
         <div class="footer__socials">
-          @for (s of socials; track s.label) {
+          @for (s of socials(); track s.label) {
             <a [href]="s.href" target="_blank" rel="noopener">{{ s.label }}</a>
           }
         </div>
       </div>
 
       <div class="footer__col" appReveal [revealDelay]="80">
-        <h4>Le réseau</h4>
-        <a routerLink="/le-reseau">Qui sommes-nous</a>
-        <a routerLink="/le-reseau" fragment="bureau">Le bureau</a>
-        <a routerLink="/le-reseau" fragment="fonctionnement">Fonctionnement</a>
-        <a routerLink="/poles">Les pôles</a>
-        <a routerLink="/ressources">Statuts</a>
+        <h4>{{ 'footer.col.network' | t }}</h4>
+        <a routerLink="/le-reseau">{{ 'footer.about' | t }}</a>
+        <a routerLink="/le-reseau" fragment="bureau">{{ 'footer.board' | t }}</a>
+        <a routerLink="/le-reseau" fragment="fonctionnement">{{ 'footer.how' | t }}</a>
+        <a routerLink="/poles">{{ 'footer.poles' | t }}</a>
+        <a routerLink="/ressources">{{ 'footer.statutes' | t }}</a>
       </div>
       <div class="footer__col" appReveal [revealDelay]="160">
-        <h4>Participer</h4>
-        <a routerLink="/adhesion">Devenir membre</a>
-        <a routerLink="/adhesion/suivi">Suivre ma demande</a>
-        <a routerLink="/evenements">Événements</a>
-        <a routerLink="/j-y-serai">J'y serai</a>
+        <h4>{{ 'footer.col.join' | t }}</h4>
+        <a routerLink="/adhesion">{{ 'nav.join' | t }}</a>
+        <a routerLink="/adhesion/suivi">{{ 'footer.track' | t }}</a>
+        <a routerLink="/evenements">{{ 'nav.events' | t }}</a>
+        <a routerLink="/j-y-serai">{{ 'footer.jysera' | t }}</a>
       </div>
       <div class="footer__col" appReveal [revealDelay]="240">
-        <h4>Contact</h4>
-        <a routerLink="/connexion">Espace membre</a>
-        <a routerLink="/partenaires">Partenaires</a>
-        <a routerLink="/contact">Nous écrire</a>
-        <a routerLink="/actualites">Actualités</a>
+        <h4>{{ 'footer.col.contact' | t }}</h4>
+        <a routerLink="/connexion">{{ 'footer.memberSpace' | t }}</a>
+        <a routerLink="/partenaires">{{ 'nav.partners' | t }}</a>
+        <a routerLink="/contact">{{ 'footer.write' | t }}</a>
+        <a routerLink="/actualites">{{ 'nav.news' | t }}</a>
       </div>
     </div>
 
     <div class="footer__bottom">
-      <p>&copy; {{ year }} {{ site.shortName }}. Tous droits réservés.</p>
+      <p>&copy; {{ year }} {{ site.shortName }}. {{ 'footer.rights' | t }}</p>
       <div class="footer__bottom-links">
-        <a routerLink="/mentions-legales">Mentions légales</a>
-        <button type="button" (click)="backToTop()">Retour en haut</button>
+        <app-lang-switch [dark]="true" />
+        <a routerLink="/mentions-legales">{{ 'footer.legal' | t }}</a>
+        <button type="button" (click)="backToTop()">{{ 'footer.top' | t }}</button>
       </div>
     </div>
   </div>

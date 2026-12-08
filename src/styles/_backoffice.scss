@@ -76,6 +76,11 @@
   display: grid;
   gap: 16px;
 
+  // Un tableau large défile dans sa carte au lieu d'élargir toute la grille.
+  > * {
+    min-width: 0;
+  }
+
   &--kpi {
     grid-template-columns: repeat(2, 1fr);
     @include from($bp-lg) {

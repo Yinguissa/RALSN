@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { EventsService } from '../../../../core/services/events.service';
 import { EventRow } from '../../components/event-row';
+import { TranslatePipe } from '../../../../core/i18n';
 
 type Tab = 'avenir' | 'passes' | 'tous';
 
 @Component({
   selector: 'app-events-page',
-  imports: [EventRow],
+  imports: [EventRow, TranslatePipe],
   templateUrl: './events.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

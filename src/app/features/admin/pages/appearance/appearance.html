@@ -1,0 +1,264 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Apparence du site</h1>
+    <p>Couleurs, bandeau, navigation et pied de page. L'aperçu suit chaque changement.</p>
+  </div>
+  <div class="row">
+    <button class="btn btn--light btn--sm" type="button" (click)="restoreDefaults()">Valeurs d'origine</button>
+    <a class="btn btn--dark btn--sm" routerLink="/" target="_blank"><app-icon name="globe" [size]="16" />Voir le site</a>
+  </div>
+</header>
+
+<div class="appearance">
+  <div class="appearance__form">
+    <!-- Couleurs -->
+    <section class="bo-card">
+      <div class="card-head"><h3>Couleurs</h3></div>
+      <div class="themes">
+        @for (t of themes; track t.id) {
+          <button type="button" class="theme" [class.is-active]="draft().theme === t.id" (click)="setTheme(t.id)" [attr.aria-pressed]="draft().theme === t.id">
+            <span class="theme__swatch" [style.background]="t.primary"><span [style.background]="t.accent"></span></span>
+            {{ t.name }}
+          </button>
+        }
+        <button type="button" class="theme" [class.is-active]="draft().theme === 'perso'" (click)="setTheme('perso')" [attr.aria-pressed]="draft().theme === 'perso'">
+          <span class="theme__swatch" [style.background]="draft().custom.primary"><span [style.background]="draft().custom.accent"></span></span>
+          Personnalisé
+        </button>
+      </div>
+      @if (draft().theme === 'perso') {
+        <div class="field-row colors">
+          <div class="field">
+            <label for="c-primary">Couleur principale</label>
+            <div class="color-input">
+              <input id="c-primary" type="color" [value]="draft().custom.primary" (input)="set('custom.primary', value($event))" />
+              <code>{{ draft().custom.primary }}</code>
+            </div>
+            <span class="hint">Bandeau, bouton principal, pied de page.</span>
+          </div>
+          <div class="field">
+            <label for="c-accent">Couleur d'accent</label>
+            <div class="color-input">
+              <input id="c-accent" type="color" [value]="draft().custom.accent" (input)="set('custom.accent', value($event))" />
+              <code>{{ draft().custom.accent }}</code>
+            </div>
+            <span class="hint">Filets, liens actifs, compteurs.</span>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Bandeau -->
+    <section class="bo-card">
+      <div class="card-head">
+        <h3>Bandeau d'annonce</h3>
+        <label class="toggle">
+          <input type="checkbox" [checked]="draft().announce.enabled" (change)="set('announce.enabled', checked($event))" />
+          <span>Affiché</span>
+        </label>
+      </div>
+      <fieldset [disabled]="!draft().announce.enabled">
+        @for (l of langs; track l) {
+          <div class="field-row">
+            <div class="field">
+              <label [for]="'a-text-' + l">Texte <span class="lang-tag">{{ l }}</span></label>
+              <input [id]="'a-text-' + l" [value]="draft().announce.text[l]" (input)="set('announce.text.' + l, value($event))" maxlength="110" />
+            </div>
+            <div class="field">
+              <label [for]="'a-link-' + l">Texte du lien <span class="lang-tag">{{ l }}</span></label>
+              <input [id]="'a-link-' + l" [value]="draft().announce.linkLabel[l]" (input)="set('announce.linkLabel.' + l, value($event))" maxlength="30" />
+            </div>
+          </div>
+        }
+        <div class="field">
+          <label for="a-url">Page du lien</label>
+          <input id="a-url" [value]="draft().announce.link" (input)="set('announce.link', value($event))" placeholder="/evenements/..." />
+          <span class="hint">Une page du site, qui commence par /. Laisser vide pour ne pas afficher de lien.</span>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- Navigation -->
+    <section class="bo-card">
+      <div class="card-head"><h3>Navigation</h3></div>
+      <div class="field-row">
+        @for (l of langs; track l) {
+          <div class="field">
+            <label [for]="'cta-' + l">Bouton principal <span class="lang-tag">{{ l }}</span></label>
+            <input [id]="'cta-' + l" [value]="draft().header.ctaLabel[l]" (input)="set('header.ctaLabel.' + l, value($event))" maxlength="24" />
+          </div>
+        }
+      </div>
+      <p class="field-label">Liens affichés</p>
+      <div class="link-grid">
+        @for (n of navLinks; track n.link) {
+          <label class="check">
+            <input type="checkbox" [checked]="!draft().header.hiddenLinks.includes(n.link)" (change)="toggleLink(n.link, checked($event))" />
+            {{ label(n.key) }}
+          </label>
+        }
+      </div>
+      <div class="toggles">
+        <label class="toggle">
+          <input type="checkbox" [checked]="draft().header.showLogin" (change)="set('header.showLogin', checked($event))" />
+          <span>Lien Connexion</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" [checked]="draft().header.showLangSwitch" (change)="set('header.showLangSwitch', checked($event))" />
+          <span>Choix de la langue</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" [checked]="draft().header.showProgress" (change)="set('header.showProgress', checked($event))" />
+          <span>Barre de lecture</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Pied de page -->
+    <section class="bo-card">
+      <div class="card-head"><h3>Pied de page</h3></div>
+      <div class="field-row">
+        @for (l of langs; track l) {
+          <div class="field">
+            <label [for]="'f-head-' + l">Phrase d'accroche <span class="lang-tag">{{ l }}</span></label>
+            <input [id]="'f-head-' + l" [value]="draft().footer.headline[l]" (input)="set('footer.headline.' + l, value($event))" maxlength="70" />
+          </div>
+        }
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="s-in">LinkedIn</label>
+          <input id="s-in" type="url" [value]="draft().footer.socials.linkedin" (input)="set('footer.socials.linkedin', value($event))" placeholder="https://" />
+        </div>
+        <div class="field">
+          <label for="s-x">X</label>
+          <input id="s-x" type="url" [value]="draft().footer.socials.x" (input)="set('footer.socials.x', value($event))" placeholder="https://" />
+        </div>
+        <div class="field">
+          <label for="s-yt">YouTube</label>
+          <input id="s-yt" type="url" [value]="draft().footer.socials.youtube" (input)="set('footer.socials.youtube', value($event))" placeholder="https://" />
+          <span class="hint">Laisser vide pour masquer.</span>
+        </div>
+      </div>
+      <div class="toggles">
+        <label class="toggle">
+          <input type="checkbox" [checked]="draft().footer.showCounter" (change)="set('footer.showCounter', checked($event))" />
+          <span>Compteur des pays</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" [checked]="draft().footer.showRays" (change)="set('footer.showRays', checked($event))" />
+          <span>Motif de rayons</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Animations -->
+    <section class="bo-card">
+      <div class="card-head">
+        <h3>Animations</h3>
+        <label class="toggle">
+          <input type="checkbox" [checked]="draft().motion" (change)="set('motion', checked($event))" />
+          <span>Activées</span>
+        </label>
+      </div>
+      <p class="small muted" style="margin: 0">
+        Compteurs, apparitions au défilement et menu animé. Elles restent coupées pour les visiteurs qui l'ont demandé dans leur système.
+      </p>
+    </section>
+  </div>
+
+  <!-- Aperçu -->
+  <aside class="appearance__preview">
+    <div class="preview-bar">
+      <span class="small strong">Aperçu</span>
+      <div class="seg">
+        <button type="button" [class.is-active]="previewDevice() === 'desktop'" (click)="previewDevice.set('desktop')">Bureau</button>
+        <button type="button" [class.is-active]="previewDevice() === 'mobile'" (click)="previewDevice.set('mobile')">Mobile</button>
+      </div>
+      <div class="seg">
+        <button type="button" [class.is-active]="previewLang() === 'fr'" (click)="previewLang.set('fr')">FR</button>
+        <button type="button" [class.is-active]="previewLang() === 'en'" (click)="previewLang.set('en')">EN</button>
+      </div>
+    </div>
+
+    <div class="pv" [style]="previewVars()" [class.is-mobile]="previewDevice() === 'mobile'" aria-hidden="true">
+      @if (draft().announce.enabled) {
+        <div class="pv__announce">
+          <i></i><span>{{ pick(draft().announce.text) }}</span>
+          @if (draft().announce.link) {
+            <u>{{ pick(draft().announce.linkLabel) }}</u>
+          }
+        </div>
+      }
+      <div class="pv__header">
+        <span class="pv__logo"><img src="images/logo-ralsn.png" alt="" />{{ site.shortName }}</span>
+        <span class="pv__nav">
+          @for (n of previewNav(); track n.link; let first = $first) {
+            <span [class.is-active]="first">{{ label(n.key) }}</span>
+          }
+        </span>
+        <span class="pv__actions">
+          @if (draft().header.showLangSwitch) {
+            <span class="pv__lang"><b>{{ previewLang() | uppercase }}</b></span>
+          }
+          @if (draft().header.showLogin) {
+            <span class="pv__login">{{ label('nav.login') }}</span>
+          }
+          <span class="pv__cta">{{ pick(draft().header.ctaLabel) }}</span>
+        </span>
+        <span class="pv__burger"><i></i><i></i><i></i></span>
+        @if (draft().header.showProgress) {
+          <span class="pv__progress"></span>
+        }
+      </div>
+      <div class="pv__hero">
+        <span class="pv__line pv__line--title"></span>
+        <span class="pv__line pv__line--title pv__line--short"></span>
+        <span class="pv__line"></span>
+        <span class="pv__line pv__line--mid"></span>
+      </div>
+      <div class="pv__footer">
+        @if (draft().footer.showRays) {
+          <svg class="pv__rays" viewBox="-110 -110 220 220">
+            <circle r="30" />
+            @for (a of rays; track a) {
+              <line x1="0" y1="-38" x2="0" y2="-105" [attr.transform]="'rotate(' + a + ')'" />
+            }
+          </svg>
+        }
+        <small>{{ label('footer.kicker') }}</small>
+        <strong>{{ pick(draft().footer.headline) }}</strong>
+        @if (draft().footer.showCounter) {
+          <span class="pv__count"><b>34</b> {{ label('footer.countries').replace('{goal}', '' + site.memberGoal) }}</span>
+          <span class="pv__bar"><span></span></span>
+        }
+        <span class="pv__socials">
+          @if (draft().footer.socials.linkedin) {
+            <span>LinkedIn</span>
+          }
+          @if (draft().footer.socials.x) {
+            <span>X</span>
+          }
+          @if (draft().footer.socials.youtube) {
+            <span>YouTube</span>
+          }
+        </span>
+      </div>
+    </div>
+  </aside>
+</div>
+
+@if (dirty() || saved()) {
+  <div class="savebar" [class.is-saved]="saved() && !dirty()" role="status">
+    @if (dirty()) {
+      <span>Modifications non enregistrées</span>
+      <div class="row">
+        <button class="btn btn--light btn--sm" type="button" (click)="cancel()">Annuler</button>
+        <button class="btn btn--brand btn--sm" type="button" (click)="save()">Enregistrer</button>
+      </div>
+    } @else {
+      <span><app-icon name="check" [size]="16" /> Enregistré. Le site public est à jour.</span>
+      <button class="btn btn--light btn--sm" type="button" (click)="saved.set(false)">Fermer</button>
+    }
+  </div>
+}

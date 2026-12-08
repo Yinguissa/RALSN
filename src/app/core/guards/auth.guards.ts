@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateChildFn, CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 // Accès réservé aux membres connectés.
@@ -18,4 +18,14 @@ export const adminGuard: CanActivateFn = (_route, state) => {
     return true;
   }
   return inject(Router).createUrlTree(['/connexion'], { queryParams: { retour: state.url } });
+};
+
+// L'auditeur ne consulte que le tableau de bord et l'audit, en lecture seule.
+export const auditorScopeGuard: CanActivateChildFn = (route) => {
+  const auth = inject(AuthService);
+  const path = route.routeConfig?.path ?? '';
+  if (auth.user()?.role !== 'auditeur' || path === '' || path === 'audit') {
+    return true;
+  }
+  return inject(Router).createUrlTree(['/admin/audit']);
 };

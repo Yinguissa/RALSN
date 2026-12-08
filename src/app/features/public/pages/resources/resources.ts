@@ -5,10 +5,11 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ContentService } from '../../../../core/services/content.service';
 import { Icon } from '../../../../shared/components';
+import { TranslatePipe } from '../../../../core/i18n';
 
 @Component({
   selector: 'app-resources-page',
-  imports: [RouterLink, DatePipe, Icon],
+  imports: [RouterLink, DatePipe, Icon, TranslatePipe],
   templateUrl: './resources.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

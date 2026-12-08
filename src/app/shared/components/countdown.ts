@@ -1,14 +1,16 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { TranslatePipe } from '../../core/i18n';
 
 // Compte à rebours jusqu'à une date (jours, heures, minutes, secondes).
 @Component({
   selector: 'app-countdown',
+  imports: [TranslatePipe],
   template: `
     <div class="cd" [class.compact]="compact()">
       @for (part of parts(); track part.label) {
         <div class="cell">
           <strong>{{ part.value }}</strong>
-          <span>{{ part.label }}</span>
+          <span>{{ part.label | t }}</span>
         </div>
       }
     </div>
@@ -54,10 +56,10 @@ export class Countdown {
     const s = Math.floor(diff / 1000);
     const pad = (n: number) => String(n).padStart(2, '0');
     return [
-      { label: 'jours', value: String(Math.floor(s / 86400)) },
-      { label: 'heures', value: pad(Math.floor((s % 86400) / 3600)) },
-      { label: 'minutes', value: pad(Math.floor((s % 3600) / 60)) },
-      { label: 'secondes', value: pad(s % 60) },
+      { label: 'count.days' as const, value: String(Math.floor(s / 86400)) },
+      { label: 'count.hours' as const, value: pad(Math.floor((s % 86400) / 3600)) },
+      { label: 'count.minutes' as const, value: pad(Math.floor((s % 3600) / 60)) },
+      { label: 'count.seconds' as const, value: pad(s % 60) },
     ];
   });
 

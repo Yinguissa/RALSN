@@ -40,13 +40,16 @@
   </div>
 
   <div class="bo-card">
-    <h3 style="font-size: 1.05rem">Journal des actions</h3>
+    <div class="card-head">
+      <h3>Accès récents</h3>
+      <a class="link" routerLink="/admin/audit">Tout l'audit</a>
+    </div>
     <ul class="list">
-      @for (l of log; track $index) {
+      @for (l of log(); track l.id) {
         <li>
           <div class="list-body">
-            <strong style="font-weight: 500"><b>{{ l.who }}</b> {{ l.what }}</strong>
-            <span>{{ l.when }}</span>
+            <strong style="font-weight: 500"><b>{{ l.actor }}</b> : {{ l.action }}, {{ l.target }}</strong>
+            <span>{{ l.at | date: 'd MMM, HH:mm' }}</span>
           </div>
         </li>
       }

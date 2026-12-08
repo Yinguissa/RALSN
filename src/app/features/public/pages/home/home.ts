@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { SITE } from '../../../../core/config/site.config';
+import { I18nService, TranslatePipe, TranslationKey } from '../../../../core/i18n';
 import { ContentService } from '../../../../core/services/content.service';
 import { EventsService } from '../../../../core/services/events.service';
 import { Countdown, Icon, QrBadge } from '../../../../shared/components';
@@ -12,7 +13,7 @@ import { PoleCard } from '../../components/pole-card';
 
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink, DatePipe, Countdown, Icon, QrBadge, PoleCard, NewsCard, CountUp, Reveal],
+  imports: [RouterLink, DatePipe, Countdown, Icon, QrBadge, PoleCard, NewsCard, CountUp, Reveal, TranslatePipe],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,6 +22,7 @@ export class HomePage {
   private readonly content = inject(ContentService);
   private readonly events = inject(EventsService);
 
+  protected readonly i18n = inject(I18nService);
   protected readonly site = SITE;
   protected readonly figures = toSignal(this.content.keyFigures());
   protected readonly poles = toSignal(this.content.poles(), { initialValue: [] });
@@ -34,25 +36,20 @@ export class HomePage {
   /** Chiffres clés affichés sous le bandeau d'accueil, animés à l'apparition. */
   protected readonly figureItems = computed(() => {
     const f = this.figures();
-    return [
-      { value: f?.countries, label: 'pays représentés' },
-      { value: f?.members, label: 'membres actifs' },
-      { value: f?.subRegions, label: 'sous-régions' },
-      { value: f?.boardSeats, label: 'postes au bureau' },
+    const items: { value: number | undefined; label: TranslationKey }[] = [
+      { value: f?.countries, label: 'home.fig.countries' },
+      { value: f?.members, label: 'home.fig.members' },
+      { value: f?.subRegions, label: 'home.fig.regions' },
+      { value: f?.boardSeats, label: 'home.fig.board' },
     ];
+    return items;
   });
 
-  protected readonly commitments = [
-    { title: 'Partager', text: 'Les réussites et les échecs de chaque pays, pour gagner du temps.' },
-    { title: 'Coopérer', text: 'Faire vivre la coopération Sud-Sud entre responsables de santé numérique.' },
-    { title: 'Aligner', text: 'Rapprocher les appuis des partenaires des stratégies nationales.' },
-    { title: 'Transmettre', text: "Garder l'expérience des anciens directeurs au service du continent." },
-  ];
+  // Les textes sont dans core/i18n (fr.ts et en.ts).
+  protected readonly commitments = ([1, 2, 3, 4] as const).map((n) => ({
+    title: `home.commit.${n}.title` as TranslationKey,
+    text: `home.commit.${n}.text` as TranslationKey,
+  }));
 
-  protected readonly benefits = [
-    'Annuaire des responsables de santé numérique du continent',
-    'Comptes rendus, études et modèles de documents',
-    'Pôles de travail et échanges entre pays',
-    'Inscription prioritaire aux événements',
-  ];
+  protected readonly benefits: TranslationKey[] = ['home.benefit.1', 'home.benefit.2', 'home.benefit.3', 'home.benefit.4'];
 }

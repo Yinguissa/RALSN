@@ -1,20 +1,24 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { PUBLIC_NAV } from '../../core/config/navigation';
 import { SITE } from '../../core/config/site.config';
 import { AuthService } from '../../core/services/auth.service';
 import { ContentService } from '../../core/services/content.service';
-import { Icon, Logo } from '../../shared/components';
+import { I18nService, TranslatePipe } from '../../core/i18n';
+import { AppearanceService } from '../../core/services/appearance.service';
+import { Icon, LangSwitch, Logo } from '../../shared/components';
 import { CountUp, Reveal } from '../../shared/directives';
 
 const ANNOUNCE_KEY = 'ralsn.announce.closed';
 
+
 // Gabarit du site public : bandeau, en-tête, contenu, pied de page.
 @Component({
   selector: 'app-public-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, Icon, CountUp, Reveal],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, Icon, LangSwitch, CountUp, Reveal, TranslatePipe],
   templateUrl: './public-layout.html',
   styleUrl: './public-layout.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +32,9 @@ export class PublicLayout {
 
   protected readonly site = SITE;
   protected readonly auth = inject(AuthService);
+  protected readonly i18n = inject(I18nService);
+  /** Réglages du back-office (Apparence) : textes, options affichées, couleurs. */
+  protected readonly look = inject(AppearanceService).settings;
   protected readonly figures = toSignal(inject(ContentService).keyFigures());
   protected readonly year = new Date().getFullYear();
 
@@ -38,20 +45,18 @@ export class PublicLayout {
   protected readonly progress = signal(0);
   protected readonly announceClosed = signal(sessionStorage.getItem(ANNOUNCE_KEY) === '1');
 
-  protected readonly nav = [
-    { label: 'Le réseau', link: '/le-reseau' },
-    { label: 'Pôles', link: '/poles' },
-    { label: 'Événements', link: '/evenements' },
-    { label: 'Ressources', link: '/ressources' },
-    { label: 'Actualités', link: '/actualites' },
-    { label: 'Partenaires', link: '/partenaires' },
-  ];
+  protected readonly nav = computed(() =>
+    PUBLIC_NAV.filter((item) => !this.look().header.hiddenLinks.includes(item.link)),
+  );
 
-  protected readonly socials = [
-    { label: 'LinkedIn', href: SITE.social.linkedin },
-    { label: 'X', href: SITE.social.x },
-    { label: 'YouTube', href: SITE.social.youtube },
-  ];
+  protected readonly socials = computed(() => {
+    const s = this.look().footer.socials;
+    return [
+      { label: 'LinkedIn', href: s.linkedin },
+      { label: 'X', href: s.x },
+      { label: 'YouTube', href: s.youtube },
+    ].filter((item) => item.href.trim());
+  });
 
   /** Rayons du motif décoratif du pied de page (un trait tous les 7,5 degrés). */
   protected readonly rays = Array.from({ length: 48 }, (_, i) => i * 7.5);

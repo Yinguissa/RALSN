@@ -2,16 +2,17 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ContentService } from '../../../../core/services/content.service';
 import { NewsCard } from '../../components/news-card';
+import { TranslatePipe } from '../../../../core/i18n';
 
 @Component({
   selector: 'app-news-page',
-  imports: [NewsCard],
+  imports: [NewsCard, TranslatePipe],
   template: `
     <section class="page-hero">
       <div class="container">
-        <span class="eyebrow">Actualités</span>
-        <h1>La vie du réseau</h1>
-        <p class="lead">Décisions du bureau, travaux des pôles et nouvelles des pays membres.</p>
+        <span class="eyebrow">{{ 'page.news.eyebrow' | t }}</span>
+        <h1>{{ 'page.news.title' | t }}</h1>
+        <p class="lead">{{ 'page.news.lead' | t }}</p>
       </div>
     </section>
     <section class="section section--tight">

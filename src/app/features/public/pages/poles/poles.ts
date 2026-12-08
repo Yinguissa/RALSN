@@ -4,19 +4,17 @@ import { RouterLink } from '@angular/router';
 import { ContentService } from '../../../../core/services/content.service';
 import { PoleCard } from '../../components/pole-card';
 import { Reveal } from '../../../../shared/directives';
+import { TranslatePipe } from '../../../../core/i18n';
 
 @Component({
   selector: 'app-poles-page',
-  imports: [RouterLink, PoleCard, Reveal],
+  imports: [RouterLink, PoleCard, Reveal, TranslatePipe],
   template: `
     <section class="page-hero">
       <div class="container">
-        <span class="eyebrow">Pôles</span>
-        <h1>Six pôles de travail, un même cap.</h1>
-        <p class="lead">
-          Chaque membre rejoint un ou plusieurs pôles. On y partage des documents, on prépare des notes et on organise
-          des réunions entre pays.
-        </p>
+        <span class="eyebrow">{{ 'page.poles.eyebrow' | t }}</span>
+        <h1>{{ 'page.poles.title' | t }}</h1>
+        <p class="lead">{{ 'page.poles.lead' | t }}</p>
       </div>
     </section>
     <section class="section section--dark">

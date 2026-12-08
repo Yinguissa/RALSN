@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { auditorScopeGuard } from '../../core/guards/auth.guards';
 import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
 
 const T = (page: string) => `${page} | Back-office`;
@@ -7,6 +8,7 @@ export const ADMIN_ROUTES: Routes = [
   {
     path: '',
     component: AdminLayout,
+    canActivateChild: [auditorScopeGuard],
     children: [
       { path: '', title: T('Tableau de bord'), loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.AdminDashboardPage) },
       { path: 'demandes', title: T("Demandes d'adhésion"), loadComponent: () => import('./pages/requests/requests').then((m) => m.RequestsPage) },
@@ -15,6 +17,8 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'evenements', title: T('Événements'), loadComponent: () => import('./pages/events/events').then((m) => m.AdminEventsPage) },
       { path: 'contenus', title: T('Contenus du site'), loadComponent: () => import('./pages/contents/contents').then((m) => m.ContentsPage) },
       { path: 'partenaires', title: T('Partenaires'), loadComponent: () => import('./pages/partners/partners').then((m) => m.AdminPartnersPage) },
+      { path: 'apparence', title: T('Apparence du site'), loadComponent: () => import('./pages/appearance/appearance').then((m) => m.AppearancePage) },
+      { path: 'audit', title: T('Audit'), loadComponent: () => import('./pages/audit/audit').then((m) => m.AuditPage) },
       { path: 'roles', title: T('Rôles et accès'), loadComponent: () => import('./pages/roles/roles').then((m) => m.RolesPage) },
     ],
   },
