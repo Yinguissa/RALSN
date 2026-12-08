@@ -13,6 +13,16 @@
   --green-soft: #e2f5ec;
   --gold: #f4b400;
   --gold-soft: #fff4d1;
+
+  // Palette inspirée du vert et de l'or laurier : réservée à la navigation,
+  // au pied de page et aux accents.
+  --forest: #0b3b26;
+  --forest-deep: #072818;
+  --forest-line: #1a5238;
+  --leaf: #2f8f3a;
+  --laurel: #c9a43a;
+  --laurel-light: #e6c766;
+  --laurel-soft: #f7efd6;
   --muted: #3a4a5c;
   --muted-light: #6b7785;
   --admin-bg: #eef0f2;
@@ -42,6 +52,9 @@
 
   --container: 1200px;
   --header-h: 72px;
+  --header-h-scrolled: 62px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 $bp-sm: 600px;

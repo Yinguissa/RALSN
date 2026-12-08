@@ -9,10 +9,11 @@ import { MembersService } from '../../../../core/services/members.service';
 import { MembershipService } from '../../../../core/services/membership.service';
 import { StatusBadge } from '../../../../shared/components';
 import { DatePipe } from '@angular/common';
+import { CountUp } from '../../../../shared/directives';
 
 @Component({
   selector: 'app-admin-dashboard-page',
-  imports: [RouterLink, StatusBadge, DatePipe],
+  imports: [RouterLink, StatusBadge, DatePipe, CountUp],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

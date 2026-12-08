@@ -18,7 +18,7 @@
     </div>
     <ol class="objectives">
       @for (o of objectives; track o; let i = $index) {
-        <li><span>0{{ i + 1 }}</span>{{ o }}</li>
+        <li appReveal [revealDelay]="i * 80"><span>0{{ i + 1 }}</span>{{ o }}</li>
       }
     </ol>
   </div>
@@ -26,12 +26,12 @@
 
 <section class="section">
   <div class="container">
-    <div class="section-head">
+    <div class="section-head" appReveal>
       <h2>Notre histoire</h2>
     </div>
     <ol class="timeline">
-      @for (t of timeline; track t.year) {
-        <li>
+      @for (t of timeline; track t.year; let i = $index) {
+        <li appReveal [revealDelay]="i * 120">
           <strong>{{ t.year }}</strong>
           <p>{{ t.text }}</p>
         </li>
@@ -42,7 +42,7 @@
 
 <section class="section section--white" id="bureau">
   <div class="container">
-    <div class="section-head">
+    <div class="section-head" appReveal>
       <h2>Le bureau</h2>
       <p>27 postes répartis en sept fonctions. Chaque responsable a des adjoints pour assurer la continuité.</p>
     </div>
@@ -69,7 +69,7 @@
 
 <section class="section" id="fonctionnement">
   <div class="container">
-    <div class="section-head">
+    <div class="section-head" appReveal>
       <h2>Fonctionnement</h2>
       <p>Les cinq sous-régions sont représentées au bureau : {{ subRegions.join(', ') }}.</p>
     </div>

@@ -12,22 +12,22 @@
 <div class="bo-grid bo-grid--kpi">
   <div class="kpi">
     <div class="kpi__label">Pays membres</div>
-    <div class="kpi__value">{{ countries() }} <small>/ {{ site.memberGoal }}</small></div>
+    <div class="kpi__value"><span [appCountUp]="countries()"></span> <small>/ {{ site.memberGoal }}</small></div>
     <div class="progress"><span [style.width.%]="(countries() / site.memberGoal) * 100"></span></div>
   </div>
   <a class="kpi kpi--dark" routerLink="demandes" style="text-decoration: none">
     <div class="kpi__label">Demandes à traiter</div>
-    <div class="kpi__value">{{ membership.pendingCount() }}</div>
+    <div class="kpi__value" [appCountUp]="membership.pendingCount()"></div>
     <div class="kpi__note">{{ late() }} attendent depuis plus de 10 jours</div>
   </a>
   <div class="kpi">
     <div class="kpi__label">Cotisations 2027 réglées</div>
-    <div class="kpi__value">{{ feesPaid().percent }} %</div>
+    <div class="kpi__value" [appCountUp]="feesPaid().percent" countSuffix=" %"></div>
     <div class="kpi__note" style="color: var(--muted)">{{ feesPaid().paid }} membres sur {{ feesPaid().total }}</div>
   </div>
   <div class="kpi">
     <div class="kpi__label">Inscrits au lancement</div>
-    <div class="kpi__value">{{ launch()?.registered }}</div>
+    <div class="kpi__value" [appCountUp]="launch()?.registered"></div>
     <div class="kpi__note">{{ launch()?.seats }} places</div>
   </div>
 </div>

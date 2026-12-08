@@ -26,6 +26,11 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
+
+    // La jauge se remplit une fois le bloc affiché.
+    &:not(.is-visible) .progress span {
+      width: 0 !important;
+    }
   }
 }
 
@@ -75,6 +80,9 @@
     display: block;
     margin-bottom: 18px;
   }
+  .eyebrow {
+    color: var(--laurel-light);
+  }
 }
 
 .goal {
@@ -90,21 +98,65 @@
     font-family: var(--font-title);
     font-size: 1.3rem;
   }
+  .progress span {
+    background: linear-gradient(90deg, var(--leaf), var(--laurel));
+  }
 }
 
 .figures {
+  position: relative;
   background: var(--white);
-  padding: 40px 0;
+  padding: 44px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+
+  @include from($bp-md) {
+    padding: 56px 0;
+  }
+
+  &__grid {
+    display: grid;
+    gap: 32px 20px;
+    grid-template-columns: repeat(2, 1fr);
+    @include from($bp-md) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+}
+
+// Chaque chiffre a un filet vert et or qui se trace quand il apparaît.
+.figure {
+  position: relative;
+  padding-left: 18px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 3px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--laurel), var(--leaf));
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 1s var(--ease-out) 0.2s;
+  }
+  &.is-visible::before {
+    transform: scaleY(1);
+  }
 
   strong {
     display: block;
     font-family: var(--font-title);
-    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
     font-weight: 600;
     line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
   }
   span {
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     color: var(--muted);
   }
 }

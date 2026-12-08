@@ -3,10 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ContentService } from '../../../../core/services/content.service';
 import { PoleCard } from '../../components/pole-card';
+import { Reveal } from '../../../../shared/directives';
 
 @Component({
   selector: 'app-poles-page',
-  imports: [RouterLink, PoleCard],
+  imports: [RouterLink, PoleCard, Reveal],
   template: `
     <section class="page-hero">
       <div class="container">
@@ -21,7 +22,7 @@ import { PoleCard } from '../../components/pole-card';
     <section class="section section--dark">
       <div class="container grid grid--3">
         @for (pole of poles(); track pole.slug) {
-          <app-pole-card [pole]="pole" />
+          <app-pole-card [pole]="pole" appReveal [revealDelay]="($index % 3) * 90" />
         }
       </div>
     </section>

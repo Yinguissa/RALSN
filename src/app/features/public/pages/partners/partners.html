@@ -11,7 +11,7 @@
 
 <section class="section section--white">
   <div class="container">
-    <div class="grid grid--2" style="margin-bottom: 56px">
+    <div class="grid grid--2" style="margin-bottom: 56px" appReveal>
       <div>
         <h2>Ce que vous y gagnez</h2>
         <p class="muted">Un accès direct aux décideurs de 55 pays, une meilleure coordination de vos appuis et une visibilité continentale.</p>
@@ -23,8 +23,8 @@
     </div>
 
     <div class="tiers">
-      @for (t of tiers; track t.name) {
-        <div class="tier" [class.tier--featured]="t.featured">
+      @for (t of tiers; track t.name; let i = $index) {
+        <div appReveal [revealDelay]="i * 110" class="tier" [class.tier--featured]="t.featured">
           <span class="tag" [class.tag--gold]="t.featured">{{ t.name }}</span>
           <strong>{{ t.price }}</strong>
           <ul>

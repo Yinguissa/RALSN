@@ -3,10 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { SITE, SUB_REGIONS } from '../../../../core/config/site.config';
 import { ContentService } from '../../../../core/services/content.service';
+import { Reveal } from '../../../../shared/directives';
 
 @Component({
   selector: 'app-network-page',
-  imports: [RouterLink],
+  imports: [RouterLink, Reveal],
   templateUrl: './network.html',
   styleUrl: './network.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

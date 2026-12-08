@@ -3,10 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ContentService } from '../../../../core/services/content.service';
 import { Icon } from '../../../../shared/components';
+import { Reveal } from '../../../../shared/directives';
 
 @Component({
   selector: 'app-partners-page',
-  imports: [ReactiveFormsModule, Icon],
+  imports: [ReactiveFormsModule, Icon, Reveal],
   templateUrl: './partners.html',
   styleUrl: './partners.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

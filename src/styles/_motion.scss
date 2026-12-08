@@ -1,0 +1,76 @@
+// Animations partagées : apparitions au scroll, compteurs, entrée des en-têtes de page.
+// Tout est coupé si le visiteur a demandé moins d'animations dans son système.
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.8s var(--ease-out),
+    transform 0.8s var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+
+  &--fade {
+    transform: none;
+  }
+  &--scale {
+    transform: scale(0.96);
+  }
+  &.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Chiffres : largeur fixe par chiffre pour que le texte ne tremble pas pendant le comptage.
+.count-up {
+  font-variant-numeric: tabular-nums;
+}
+
+// Les barres de progression se remplissent au lieu d'apparaître d'un coup.
+.progress span {
+  transition: width 1.6s var(--ease-out);
+}
+
+// Entrée des en-têtes de page au chargement.
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-hero .container > *,
+.rise-in > * {
+  animation: rise-in 0.9s var(--ease-out) both;
+
+  @for $i from 2 through 6 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 90}ms;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Les cartes sont des composants : leur hôte est en ligne par défaut,
+// il doit être en bloc pour pouvoir glisser.
+:is(app-pole-card, app-news-card, app-event-row).reveal {
+  display: block;
+}

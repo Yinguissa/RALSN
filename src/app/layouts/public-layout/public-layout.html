@@ -1,15 +1,30 @@
-<div class="announce">
-  <div class="container announce__inner">
-    <p><strong>Lancement officiel</strong> le 21 janvier 2027. Les inscriptions sont ouvertes.</p>
-    <a routerLink="/evenements/lancement-officiel-2027">Réserver ma place</a>
+@if (!announceClosed()) {
+  <div class="announce">
+    <div class="container announce__inner">
+      <p>
+        <span class="announce__dot" aria-hidden="true"></span>
+        <span>
+          <strong>Lancement officiel</strong><span class="announce__date"> le 21 janvier 2027</span><span
+            class="announce__extra"
+            >. Les inscriptions sont ouvertes.</span
+          >
+        </span>
+      </p>
+      <div class="announce__actions">
+        <a routerLink="/evenements/lancement-officiel-2027">Réserver ma place</a>
+        <button type="button" class="announce__close" (click)="closeAnnounce()" aria-label="Masquer l'annonce">
+          <app-icon name="close" [size]="16" />
+        </button>
+      </div>
+    </div>
   </div>
-</div>
+}
 
-<header class="header">
+<header class="header" [class.is-scrolled]="scrolled()" [class.is-open]="menuOpen()">
   <div class="container header__inner">
-    <app-logo />
+    <app-logo [dark]="menuOpen()" />
 
-    <nav class="nav" [class.is-open]="menuOpen()" aria-label="Navigation principale">
+    <nav class="nav" aria-label="Navigation principale">
       <ul>
         @for (item of nav; track item.link) {
           <li>
@@ -17,67 +32,134 @@
           </li>
         }
       </ul>
-      <div class="nav__actions">
-        @if (auth.isLoggedIn()) {
-          <a class="btn btn--outline btn--sm" [routerLink]="auth.isAdmin() ? '/admin' : '/espace-membre'">
-            Mon espace
-          </a>
-        } @else {
-          <a class="btn btn--outline btn--sm" routerLink="/connexion">Connexion</a>
-        }
-        <a class="btn btn--dark btn--sm" routerLink="/adhesion">Devenir membre</a>
-      </div>
     </nav>
 
+    <div class="header__actions">
+      @if (auth.isLoggedIn()) {
+        <a class="header__login" [routerLink]="auth.isAdmin() ? '/admin' : '/espace-membre'">Mon espace</a>
+      } @else {
+        <a class="header__login" routerLink="/connexion">Connexion</a>
+      }
+      <a class="btn btn--brand btn--sm" routerLink="/adhesion">Devenir membre</a>
+    </div>
+
     <button
-      class="icon-btn burger"
+      class="burger"
       type="button"
       (click)="menuOpen.set(!menuOpen())"
       [attr.aria-expanded]="menuOpen()"
-      aria-label="Ouvrir le menu"
+      aria-controls="menu-mobile"
+      [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'"
     >
-      <app-icon [name]="menuOpen() ? 'close' : 'menu'" />
+      <span></span><span></span><span></span>
     </button>
   </div>
+
+  <span class="header__progress" [style.transform]="'scaleX(' + progress() + ')'" aria-hidden="true"></span>
+
+  <!-- Menu plein écran sur mobile et tablette -->
+  <div class="drawer" id="menu-mobile" [class.is-open]="menuOpen()" [attr.aria-hidden]="!menuOpen()" [attr.inert]="menuOpen() ? null : ''">
+    <nav class="drawer__nav" aria-label="Navigation mobile">
+      @for (item of nav; track item.link; let i = $index) {
+        <a [routerLink]="item.link" routerLinkActive="is-active" [style.--i]="i">
+          <small>0{{ i + 1 }}</small>{{ item.label }}
+        </a>
+      }
+    </nav>
+    <div class="drawer__actions">
+      <a class="btn btn--laurel btn--block" routerLink="/adhesion">Devenir membre</a>
+      @if (auth.isLoggedIn()) {
+        <a class="btn btn--ghost-light btn--block" [routerLink]="auth.isAdmin() ? '/admin' : '/espace-membre'">Mon espace</a>
+      } @else {
+        <a class="btn btn--ghost-light btn--block" routerLink="/connexion">Connexion</a>
+      }
+    </div>
+    <p class="drawer__contact">
+      <a [href]="'mailto:' + site.email">{{ site.email }}</a>
+    </p>
+  </div>
 </header>
+
 
 <main>
   <router-outlet />
 </main>
 
 <footer class="footer">
-  <div class="container">
-    <div class="footer__grid">
+  <svg class="footer__rays" viewBox="-220 -220 440 440" aria-hidden="true">
+    <circle r="62" />
+    @for (angle of rays; track angle) {
+      <line x1="0" y1="-78" x2="0" [attr.y2]="$even ? -210 : -150" [attr.transform]="'rotate(' + angle + ')'" />
+    }
+  </svg>
+
+  <div class="container footer__body">
+    <div class="footer__lead" appReveal>
       <div>
-        <app-logo [compact]="true" />
-        <p class="footer__name">{{ site.name }}</p>
-        <p class="small muted">
-          Siège : {{ site.headquarters }}<br />
-          <a [href]="'mailto:' + site.email">{{ site.email }}</a><br />
-          {{ site.phone }}
-        </p>
+        <span class="footer__kicker">Rejoindre le réseau</span>
+        <h2>Votre pays a sa place autour de la table.</h2>
       </div>
-      <div>
+      <div class="footer__meter">
+        <p class="footer__count">
+          <strong [appCountUp]="figures()?.countries"></strong>
+          <span>pays engagés sur {{ site.memberGoal }}</span>
+        </p>
+        <div class="progress progress--laurel">
+          <span [style.width.%]="((figures()?.countries ?? 0) / site.memberGoal) * 100"></span>
+        </div>
+        <div class="row">
+          <a class="btn btn--laurel" routerLink="/adhesion">Devenir membre</a>
+          <a class="btn btn--ghost-light" routerLink="/partenaires">Devenir partenaire</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer__grid">
+      <div class="footer__brand" appReveal>
+        <app-logo [dark]="true" />
+        <p class="footer__name">{{ site.name }}</p>
+        <ul class="footer__contact">
+          <li><app-icon name="pin" [size]="16" />{{ site.headquarters }}</li>
+          <li><app-icon name="mail" [size]="16" /><a [href]="'mailto:' + site.email">{{ site.email }}</a></li>
+          <li><app-icon name="phone" [size]="16" />{{ site.phone }}</li>
+        </ul>
+        <div class="footer__socials">
+          @for (s of socials; track s.label) {
+            <a [href]="s.href" target="_blank" rel="noopener">{{ s.label }}</a>
+          }
+        </div>
+      </div>
+
+      <div class="footer__col" appReveal [revealDelay]="80">
         <h4>Le réseau</h4>
         <a routerLink="/le-reseau">Qui sommes-nous</a>
         <a routerLink="/le-reseau" fragment="bureau">Le bureau</a>
         <a routerLink="/le-reseau" fragment="fonctionnement">Fonctionnement</a>
+        <a routerLink="/poles">Les pôles</a>
         <a routerLink="/ressources">Statuts</a>
       </div>
-      <div>
+      <div class="footer__col" appReveal [revealDelay]="160">
         <h4>Participer</h4>
         <a routerLink="/adhesion">Devenir membre</a>
         <a routerLink="/adhesion/suivi">Suivre ma demande</a>
-        <a routerLink="/partenaires">Devenir partenaire</a>
+        <a routerLink="/evenements">Événements</a>
         <a routerLink="/j-y-serai">J'y serai</a>
       </div>
-      <div>
-        <h4>Espace membre</h4>
-        <a routerLink="/connexion">Connexion</a>
-        <a routerLink="/contact">Contact</a>
-        <a routerLink="/mentions-legales">Mentions légales</a>
+      <div class="footer__col" appReveal [revealDelay]="240">
+        <h4>Contact</h4>
+        <a routerLink="/connexion">Espace membre</a>
+        <a routerLink="/partenaires">Partenaires</a>
+        <a routerLink="/contact">Nous écrire</a>
+        <a routerLink="/actualites">Actualités</a>
       </div>
     </div>
-    <p class="footer__copy">&copy; {{ year }} {{ site.shortName }}. Tous droits réservés.</p>
+
+    <div class="footer__bottom">
+      <p>&copy; {{ year }} {{ site.shortName }}. Tous droits réservés.</p>
+      <div class="footer__bottom-links">
+        <a routerLink="/mentions-legales">Mentions légales</a>
+        <button type="button" (click)="backToTop()">Retour en haut</button>
+      </div>
+    </div>
   </div>
 </footer>

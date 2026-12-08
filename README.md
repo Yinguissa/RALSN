@@ -36,6 +36,7 @@ src/
     _components.scss      Boutons, cartes, champs, badges, tableaux...
     _backoffice.scss      Éléments communs espace membre et back-office
     _shell.scss           Gabarit à barre latérale
+    _motion.scss          Animations partagées (apparitions, compteurs, entrées de page)
   app/
     app.routes.ts         Routes principales (chargement à la demande)
     app.config.ts         Configuration (routeur, langue française)
@@ -47,6 +48,7 @@ src/
       guards/             Protection des espaces membre et admin
     shared/
       components/         Icône, logo, badge de statut, compte à rebours, QR
+      directives/         Animations : apparition au scroll (appReveal), compteurs (appCountUp)
       pipes/              Petits utilitaires d'affichage
     layouts/              Gabarits : public, connexion, membre, admin
     features/

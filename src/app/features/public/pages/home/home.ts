@@ -6,12 +6,13 @@ import { SITE } from '../../../../core/config/site.config';
 import { ContentService } from '../../../../core/services/content.service';
 import { EventsService } from '../../../../core/services/events.service';
 import { Countdown, Icon, QrBadge } from '../../../../shared/components';
+import { CountUp, Reveal } from '../../../../shared/directives';
 import { NewsCard } from '../../components/news-card';
 import { PoleCard } from '../../components/pole-card';
 
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink, DatePipe, Countdown, Icon, QrBadge, PoleCard, NewsCard],
+  imports: [RouterLink, DatePipe, Countdown, Icon, QrBadge, PoleCard, NewsCard, CountUp, Reveal],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +30,17 @@ export class HomePage {
   protected readonly goalPercent = computed(() =>
     Math.round(((this.figures()?.countries ?? 0) / SITE.memberGoal) * 100),
   );
+
+  /** Chiffres clés affichés sous le bandeau d'accueil, animés à l'apparition. */
+  protected readonly figureItems = computed(() => {
+    const f = this.figures();
+    return [
+      { value: f?.countries, label: 'pays représentés' },
+      { value: f?.members, label: 'membres actifs' },
+      { value: f?.subRegions, label: 'sous-régions' },
+      { value: f?.boardSeats, label: 'postes au bureau' },
+    ];
+  });
 
   protected readonly commitments = [
     { title: 'Partager', text: 'Les réussites et les échecs de chaque pays, pour gagner du temps.' },

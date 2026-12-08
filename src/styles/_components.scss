@@ -70,8 +70,15 @@
   cursor: pointer;
   white-space: nowrap;
   transition:
-    background-color 0.15s,
-    border-color 0.15s;
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--ease-out),
+    box-shadow 0.2s;
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
 
   &:disabled {
     opacity: 0.45;
@@ -121,6 +128,23 @@
     color: var(--danger);
     &:hover:not(:disabled) {
       background: var(--danger-soft);
+    }
+  }
+  // Vert profond et or : les appels à l'action de la navigation et du pied de page.
+  &--brand {
+    background: var(--forest);
+    color: var(--white);
+    &:hover:not(:disabled) {
+      background: var(--laurel);
+      color: var(--forest-deep);
+      box-shadow: 0 8px 20px -10px rgba(201, 164, 58, 0.9);
+    }
+  }
+  &--laurel {
+    background: var(--laurel);
+    color: var(--forest-deep);
+    &:hover:not(:disabled) {
+      background: var(--laurel-light);
     }
   }
   &--sm {
