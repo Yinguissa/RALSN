@@ -1,0 +1,223 @@
+@if (teaser() && !open()) {
+  <div class="teaser" role="status">
+    <button type="button" class="teaser__body" (click)="show()">
+      <span class="teaser__avatar"><img src="images/logo-ralsn.png" alt="" /></span>
+      <span>{{ 'assistant.teaser' | t }}</span>
+    </button>
+    <button type="button" class="teaser__close" (click)="hideTeaser()" [attr.aria-label]="'assistant.teaserClose' | t">
+      <app-icon name="close" [size]="14" />
+    </button>
+  </div>
+}
+
+<button
+  #launcher
+  type="button"
+  class="launcher"
+  [class.is-open]="open()"
+  (click)="toggle()"
+  [attr.aria-expanded]="open()"
+  aria-controls="assistant-panel"
+  [attr.aria-label]="(open() ? 'assistant.close' : 'assistant.open') | t"
+>
+  <span class="launcher__icon launcher__icon--chat"><app-icon name="chat" [size]="26" /></span>
+  <span class="launcher__icon launcher__icon--close"><app-icon name="close" [size]="24" /></span>
+  @if (!open() && chat.isEmpty()) {
+    <span class="launcher__dot" aria-hidden="true"></span>
+  }
+</button>
+
+<section
+  id="assistant-panel"
+  class="panel"
+  [class.is-open]="open()"
+  role="dialog"
+  aria-labelledby="assistant-title"
+  [attr.aria-hidden]="!open()"
+  [attr.inert]="open() ? null : ''"
+>
+  <header class="panel__head">
+    <svg class="panel__rays" viewBox="-100 -100 200 200" aria-hidden="true">
+      @for (a of [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300, 315, 330, 345]; track a) {
+        <line x1="0" y1="-30" x2="0" y2="-100" [attr.transform]="'rotate(' + a + ')'" />
+      }
+    </svg>
+    <span class="panel__avatar">
+      <img src="images/logo-ralsn.png" alt="" />
+      <span class="panel__online" aria-hidden="true"></span>
+    </span>
+    <div class="panel__who">
+      <h2 id="assistant-title">{{ 'assistant.title' | t }}</h2>
+      <p>{{ 'assistant.status' | t }}</p>
+    </div>
+    <div class="panel__tools">
+      @if (!chat.isEmpty()) {
+        <button type="button" class="panel__tool" (click)="reset()" [title]="'assistant.reset' | t" [attr.aria-label]="'assistant.reset' | t">
+          <app-icon name="refresh" [size]="18" />
+        </button>
+      }
+      <button type="button" class="panel__tool" (click)="close()" [title]="'assistant.close' | t" [attr.aria-label]="'assistant.close' | t">
+        <app-icon name="minus" [size]="20" />
+      </button>
+    </div>
+  </header>
+
+  <div class="panel__body" #body>
+    <div class="msg msg--bot">
+      <div class="bubble">
+        <p>{{ 'assistant.welcome' | t: { name: site.shortName } }}</p>
+        <p class="bubble__soft">{{ 'assistant.welcomeHint' | t }}</p>
+      </div>
+    </div>
+
+    @if (chat.isEmpty()) {
+      <div class="starters">
+        <p class="starters__label">{{ 'assistant.suggested' | t }}</p>
+        @for (s of starters(); track s) {
+          <button type="button" class="starter" (click)="send(s)">
+            <span>{{ s }}</span>
+            <app-icon name="arrow" [size]="16" />
+          </button>
+        }
+      </div>
+    }
+
+    <div class="log" aria-live="polite" aria-relevant="additions">
+      @for (m of chat.messages(); track m.id) {
+        @if (m.from === 'user') {
+          <div class="msg msg--user" [title]="time(m.at)">
+            <div class="bubble">{{ m.text }}</div>
+          </div>
+        } @else if (m.reply; as r) {
+          <div class="msg msg--bot" [class.is-miss]="!r.matched">
+            <div class="bubble" [title]="time(m.at)">
+              @for (p of r.paragraphs; track $index) {
+                <p>{{ p }}</p>
+              }
+              @if (r.bullets?.length) {
+                <ul>
+                  @for (b of r.bullets; track $index) {
+                    <li>{{ b }}</li>
+                  }
+                </ul>
+              }
+            </div>
+
+            @if (r.cards?.length) {
+              <div class="cards">
+                @for (c of r.cards; track $index) {
+                  <a class="rcard" [routerLink]="c.url" (click)="followed()">
+                    <span class="rcard__icon"><app-icon [name]="c.icon" [size]="18" /></span>
+                    <span class="rcard__text">
+                      <strong>{{ c.title }}</strong>
+                      <small>{{ c.meta }}</small>
+                    </span>
+                    @if (c.tag) {
+                      <span class="rcard__tag">{{ c.tag }}</span>
+                    }
+                    <app-icon class="rcard__go" name="arrow" [size]="16" />
+                  </a>
+                }
+              </div>
+            }
+
+            @if (r.links?.length) {
+              <div class="links">
+                @for (l of r.links; track $index) {
+                  @if (l.external) {
+                    <a class="rlink" [class.rlink--primary]="l.primary" [href]="l.url">
+                      {{ l.label }}
+                      <app-icon name="external" [size]="14" />
+                    </a>
+                  } @else {
+                    <a
+                      class="rlink"
+                      [class.rlink--primary]="l.primary"
+                      [routerLink]="l.url"
+                      [fragment]="l.fragment"
+                      [queryParams]="l.queryParams"
+                      (click)="followed()"
+                    >
+                      {{ l.label }}
+                      <app-icon name="arrow" [size]="14" />
+                    </a>
+                  }
+                }
+              </div>
+            }
+
+            <div class="rate">
+              @if (m.feedback) {
+                <span class="rate__thanks">{{ 'assistant.thanks' | t }}</span>
+              } @else {
+                <span>{{ 'assistant.useful' | t }}</span>
+              }
+              <button
+                type="button"
+                class="rate__btn"
+                [class.is-on]="m.feedback === 'up'"
+                (click)="chat.rate(m.id, 'up')"
+                [attr.aria-pressed]="m.feedback === 'up'"
+                [attr.aria-label]="'assistant.yes' | t"
+              >
+                <app-icon name="thumb-up" [size]="15" />
+              </button>
+              <button
+                type="button"
+                class="rate__btn"
+                [class.is-on]="m.feedback === 'down'"
+                (click)="chat.rate(m.id, 'down')"
+                [attr.aria-pressed]="m.feedback === 'down'"
+                [attr.aria-label]="'assistant.no' | t"
+              >
+                <app-icon name="thumb-down" [size]="15" />
+              </button>
+            </div>
+
+            @if (m.id === lastBotId() && r.suggestions?.length && !chat.typing()) {
+              <div class="chips">
+                @for (s of r.suggestions; track s) {
+                  <button type="button" class="chip-q" (click)="send(s)">{{ s }}</button>
+                }
+              </div>
+            }
+          </div>
+        }
+      }
+
+      @if (chat.typing()) {
+        <div class="msg msg--bot">
+          <div class="bubble typing" [attr.aria-label]="'assistant.typing' | t" role="status">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <form class="composer" (submit)="$event.preventDefault(); send()">
+    <textarea
+      #field
+      rows="1"
+      [attr.maxlength]="max"
+      [placeholder]="'assistant.placeholder' | t"
+      [attr.aria-label]="'assistant.placeholder' | t"
+      (input)="onInput($event)"
+      (keydown.enter)="onEnter($event)"
+    ></textarea>
+    <button
+      type="submit"
+      class="composer__send"
+      [disabled]="!draft().trim() || chat.typing()"
+      [attr.aria-label]="'assistant.send' | t"
+    >
+      <app-icon name="send" [size]="20" />
+    </button>
+  </form>
+  <p class="panel__note">
+    {{ 'assistant.disclaimer' | t }}
+    @if (draft().length > max * 0.8) {
+      <span class="panel__count">{{ draft().length }}/{{ max }}</span>
+    }
+  </p>
+</section>

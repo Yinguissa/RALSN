@@ -39,6 +39,14 @@ const PATHS: Record<string, string> = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   linkedin: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V16M8 7.5v.1M12 16v-3.2c0-1.4 1-2.3 2.2-2.3s2 .9 2 2.3V16M12 10.5V16"/>',
+  chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17h0A2.5 2.5 0 0 1 4 14.5v-8Z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/>',
+  send: '<path d="M5 12h13M13 6l6 6-6 6"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
+  'thumb-up': '<path d="M7.5 10.5V20H5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1h2.5Z"/><path d="M7.5 10.5 11 4a2 2 0 0 1 2.6 2.4L12.8 9.5H18a2 2 0 0 1 2 2.3l-1.1 6.5A2 2 0 0 1 16.9 20H7.5"/>',
+  'thumb-down': '<path d="M7.5 13.5V4H5a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1h2.5Z"/><path d="M7.5 13.5 11 20a2 2 0 0 0 2.6-2.4l-.8-3.1H18a2 2 0 0 0 2-2.3l-1.1-6.5A2 2 0 0 0 16.9 4H7.5"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+  minus: '<path d="M6 12h12"/>',
   qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',
 };
 

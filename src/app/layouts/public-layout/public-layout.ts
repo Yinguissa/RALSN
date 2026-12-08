@@ -9,7 +9,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { ContentService } from '../../core/services/content.service';
 import { I18nService, TranslatePipe } from '../../core/i18n';
 import { AppearanceService } from '../../core/services/appearance.service';
-import { Icon, LangSwitch, Logo } from '../../shared/components';
+import { Assistant, Icon, LangSwitch, Logo } from '../../shared/components';
 import { CountUp, Reveal } from '../../shared/directives';
 
 const ANNOUNCE_KEY = 'ralsn.announce.closed';
@@ -18,7 +18,7 @@ const ANNOUNCE_KEY = 'ralsn.announce.closed';
 // Gabarit du site public : bandeau, en-tête, contenu, pied de page.
 @Component({
   selector: 'app-public-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, Icon, LangSwitch, CountUp, Reveal, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, Icon, Assistant, LangSwitch, CountUp, Reveal, TranslatePipe],
   templateUrl: './public-layout.html',
   styleUrl: './public-layout.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

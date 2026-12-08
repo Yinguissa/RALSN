@@ -9,7 +9,8 @@ html {
   scroll-behavior: smooth;
 }
 
-body.no-scroll {
+body.no-scroll,
+body.no-scroll-assistant {
   overflow: hidden;
 }
 

@@ -125,6 +125,26 @@ export const FR = {
   'page.contact.eyebrow': 'Contact',
   'page.contact.title': 'Écrire au secrétariat',
   'page.contact.lead': "Une question sur le réseau, l'adhésion ou un partenariat ? Réponse sous cinq jours ouvrés.",
+
+  // Assistant
+  'assistant.open': "Poser une question à l'assistant",
+  'assistant.close': "Fermer l'assistant",
+  'assistant.title': 'Assistant RALSN',
+  'assistant.status': 'En ligne · réponses tirées du site',
+  'assistant.reset': 'Nouvelle conversation',
+  'assistant.welcome': 'Bonjour ! Je réponds à vos questions sur le {name} : adhésion, pôles, événements, bureau, documents.',
+  'assistant.welcomeHint': 'Choisissez une question ou écrivez la vôtre.',
+  'assistant.suggested': 'Questions fréquentes',
+  'assistant.placeholder': 'Écrivez votre question...',
+  'assistant.send': 'Envoyer',
+  'assistant.typing': "L'assistant écrit...",
+  'assistant.useful': 'Réponse utile ?',
+  'assistant.thanks': 'Merci pour votre retour.',
+  'assistant.yes': 'Oui, utile',
+  'assistant.no': 'Non, pas utile',
+  'assistant.disclaimer': 'Réponses automatiques tirées du site. Pour une demande précise, écrivez au secrétariat.',
+  'assistant.teaser': 'Une question sur le réseau ? Je vous réponds tout de suite.',
+  'assistant.teaserClose': "Masquer l'invitation",
 };
 
 export type TranslationKey = keyof typeof FR;

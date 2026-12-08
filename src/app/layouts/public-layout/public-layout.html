@@ -89,6 +89,8 @@
   <router-outlet />
 </main>
 
+<app-assistant [hidden]="menuOpen()" />
+
 <footer class="footer">
   @if (look().footer.showRays) {
     <svg class="footer__rays" viewBox="-220 -220 440 440" aria-hidden="true">
