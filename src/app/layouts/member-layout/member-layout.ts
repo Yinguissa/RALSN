@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -6,19 +6,21 @@ import { AuthService } from '../../core/services/auth.service';
 import { NotificationsService } from '../../core/services/notifications.service';
 import { Icon, Logo } from '../../shared/components';
 import { InitialsPipe } from '../../shared/pipes/initials.pipe';
+import { SidebarState } from '../shell/sidebar-state';
 
-// Gabarit de l'espace membre : barre latérale bleu nuit, accent vert.
+// Gabarit à barre latérale verte et or, repliable (styles dans src/styles/_shell.scss).
 @Component({
   selector: 'app-member-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, Icon, InitialsPipe],
   templateUrl: './member-layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'sidebar.mobileOpen.set(false)' },
 })
 export class MemberLayout {
   protected readonly auth = inject(AuthService);
   protected readonly notifications = inject(NotificationsService);
   private readonly router = inject(Router);
-  protected readonly open = signal(false);
+  protected readonly sidebar = inject(SidebarState);
 
   protected readonly nav = [
     { label: 'Tableau de bord', link: '/espace-membre', icon: 'home', exact: true },
@@ -37,7 +39,7 @@ export class MemberLayout {
         filter((e) => e instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.open.set(false));
+      .subscribe(() => this.sidebar.mobileOpen.set(false));
   }
 
   logout() {

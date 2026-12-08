@@ -4,14 +4,15 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NewsItem } from '../../../../core/models';
 import { ContentService } from '../../../../core/services/content.service';
-import { Icon } from '../../../../shared/components';
+import { Icon, Pagination } from '../../../../shared/components';
+import { Pager } from '../../../../shared/utils';
 
 type Tab = 'actualites' | 'ressources' | 'poles' | 'chiffres';
 
 // Gestion des contenus publiés sur le site.
 @Component({
   selector: 'app-contents-page',
-  imports: [DatePipe, FormsModule, Icon],
+  imports: [DatePipe, FormsModule, Icon, Pagination],
   templateUrl: './contents.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -20,7 +21,9 @@ export class ContentsPage {
   private readonly loadedNews = toSignal(this.content.news(), { initialValue: [] });
   private readonly drafts = signal<NewsItem[]>([]);
   protected readonly news = computed(() => [...this.drafts(), ...this.loadedNews()]);
+  protected readonly newsPager = new Pager(this.news, 8);
   protected readonly resources = toSignal(this.content.resources(), { initialValue: [] });
+  protected readonly resourcesPager = new Pager(this.resources, 8);
   protected readonly poles = toSignal(this.content.poles(), { initialValue: [] });
   protected readonly figures = toSignal(this.content.keyFigures());
 

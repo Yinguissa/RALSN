@@ -3,10 +3,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ContentService } from '../../../../core/services/content.service';
 import { NewsCard } from '../../components/news-card';
 import { TranslatePipe } from '../../../../core/i18n';
+import { Pagination, Skeleton } from '../../../../shared/components';
+import { Pager } from '../../../../shared/utils';
 
 @Component({
   selector: 'app-news-page',
-  imports: [NewsCard, TranslatePipe],
+  imports: [NewsCard, TranslatePipe, Pagination, Skeleton],
   template: `
     <section class="page-hero">
       <div class="container">
@@ -22,21 +24,29 @@ import { TranslatePipe } from '../../../../core/i18n';
             <button type="button" class="chip" [class.is-active]="category() === c" (click)="category.set(c)">{{ c }}</button>
           }
         </div>
-        <div class="grid grid--3">
-          @for (item of filtered(); track item.slug) {
-            <app-news-card [item]="item" />
-          }
-        </div>
+        @if (!loaded()) {
+          <app-skeleton variant="cards" [count]="3" />
+        } @else {
+          <div class="grid grid--3" #top>
+            @for (item of pager.items(); track item.slug) {
+              <app-news-card [item]="item" />
+            }
+          </div>
+          <app-pagination [pager]="pager" [translated]="true" [anchor]="top" />
+        }
       </div>
     </section>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewsPage {
-  private readonly news = toSignal(inject(ContentService).news(), { initialValue: [] });
+  private readonly loadedNews = toSignal(inject(ContentService).news());
+  private readonly news = computed(() => this.loadedNews() ?? []);
+  protected readonly loaded = computed(() => this.loadedNews() !== undefined);
   protected readonly category = signal('Toutes');
   protected readonly categories = computed(() => ['Toutes', ...new Set(this.news().map((n) => n.category))]);
   protected readonly filtered = computed(() =>
     this.category() === 'Toutes' ? this.news() : this.news().filter((n) => n.category === this.category()),
   );
+  protected readonly pager = new Pager(this.filtered, 6);
 }

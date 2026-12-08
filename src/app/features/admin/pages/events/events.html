@@ -44,7 +44,7 @@
     <table class="table">
       <thead><tr><th>Événement</th><th>Date</th><th>Lieu</th><th>Inscrits</th><th></th></tr></thead>
       <tbody>
-        @for (e of events(); track e.slug) {
+        @for (e of pager.items(); track e.slug) {
           <tr>
             <td><div class="strong">{{ e.title }}</div><div class="small muted">{{ e.type }}{{ e.membersOnly ? ', membres' : '' }}</div></td>
             <td>{{ e.date | date: 'd MMM y' }}</td>
@@ -65,6 +65,7 @@
       </tbody>
     </table>
   </div>
+  <app-pagination [pager]="pager" />
 </div>
 
 @if (checkinFor(); as e) {

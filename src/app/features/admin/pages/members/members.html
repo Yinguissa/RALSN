@@ -13,21 +13,21 @@
   <label class="search">
     <app-icon name="search" [size]="18" />
     <span class="sr-only">Rechercher</span>
-    <input type="search" placeholder="Nom, pays, e-mail" [value]="query()" (input)="query.set($any($event.target).value)" />
+    <input type="search" placeholder="Nom, pays, e-mail" [value]="search.text()" (input)="search.set($any($event.target).value)" />
   </label>
-  <select [value]="region()" (change)="region.set($any($event.target).value)" aria-label="Sous-région">
+  <select [value]="region()" (change)="search.filter(region, $event)" aria-label="Sous-région">
     <option value="">Sous-région</option>
     @for (r of regions; track r) {
       <option [value]="r">{{ r }}</option>
     }
   </select>
-  <select [value]="category()" (change)="category.set($any($event.target).value)" aria-label="Catégorie">
+  <select [value]="category()" (change)="search.filter(category, $event)" aria-label="Catégorie">
     <option value="">Catégorie</option>
     @for (c of categoryIds; track c) {
       <option [value]="c">{{ categories[c] }}</option>
     }
   </select>
-  <select [value]="fee()" (change)="fee.set($any($event.target).value)" aria-label="Cotisation">
+  <select [value]="fee()" (change)="search.filter(fee, $event)" aria-label="Cotisation">
     <option value="">Cotisation</option>
     <option value="a-jour">À jour</option>
     <option value="en-retard">En retard</option>
@@ -35,14 +35,17 @@
   </select>
 </div>
 
-<div class="bo-card">
+<div class="bo-card" #top>
+  @if (search.pending()) {
+    <app-skeleton [count]="8" />
+  } @else {
   <div class="table-wrap">
     <table class="table">
       <thead>
         <tr><th>Membre</th><th>Pays</th><th>Catégorie</th><th>Cotisation</th><th>Statut</th><th></th></tr>
       </thead>
       <tbody>
-        @for (m of results(); track m.id) {
+        @for (m of pager.items(); track m.id) {
           <tr [style.opacity]="m.status === 'suspendu' ? 0.55 : 1">
             <td>
               <div class="row" style="flex-wrap: nowrap">
@@ -71,4 +74,6 @@
       </tbody>
     </table>
   </div>
+  <app-pagination [pager]="pager" [anchor]="top" />
+  }
 </div>

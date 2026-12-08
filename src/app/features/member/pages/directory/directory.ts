@@ -5,12 +5,13 @@ import { Member } from '../../../../core/models';
 import { CATEGORY_LABELS } from '../../../../core/models/labels';
 import { ContentService } from '../../../../core/services/content.service';
 import { MembersService } from '../../../../core/services/members.service';
-import { Icon } from '../../../../shared/components';
+import { Icon, Pagination, Skeleton } from '../../../../shared/components';
+import { Pager, Search } from '../../../../shared/utils';
 import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
 
 @Component({
   selector: 'app-directory-page',
-  imports: [Icon, InitialsPipe],
+  imports: [Icon, InitialsPipe, Pagination, Skeleton],
   templateUrl: './directory.html',
   styleUrl: './directory.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,13 +22,13 @@ export class DirectoryPage {
   protected readonly regions = SUB_REGIONS;
   protected readonly categories = CATEGORY_LABELS;
 
-  protected readonly query = signal('');
+  protected readonly search = new Search();
   protected readonly region = signal('');
   protected readonly pole = signal('');
   protected readonly selected = signal<Member | null>(null);
 
   protected readonly results = computed(() => {
-    const q = this.query().trim().toLowerCase();
+    const q = this.search.query();
     return this.members().filter(
       (m) =>
         m.status === 'actif' &&
@@ -36,13 +37,14 @@ export class DirectoryPage {
         (!this.pole() || m.poles.includes(this.pole())),
     );
   });
+  protected readonly pager = new Pager(this.results, 9);
 
   protected poleName(slug: string) {
     return this.poles().find((p) => p.slug === slug)?.short ?? slug;
   }
 
   protected reset() {
-    this.query.set('');
+    this.search.clear();
     this.region.set('');
     this.pole.set('');
   }

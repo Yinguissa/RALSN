@@ -12,24 +12,27 @@
       <label class="search">
         <app-icon name="search" [size]="18" />
         <span class="sr-only">Rechercher</span>
-        <input type="search" placeholder="Rechercher un document" [value]="query()" (input)="query.set($any($event.target).value)" />
+        <input type="search" placeholder="Rechercher un document" [value]="search.text()" (input)="search.set($any($event.target).value)" />
       </label>
-      <select [value]="category()" (change)="category.set($any($event.target).value)" aria-label="Catégorie">
+      <select [value]="category()" (change)="search.filter(category, $event)" aria-label="Catégorie">
         <option value="">Toutes les catégories</option>
         @for (c of categories; track c) {
           <option [value]="c">{{ c }}</option>
         }
       </select>
-      <select [value]="access()" (change)="access.set($any($event.target).value)" aria-label="Accès">
+      <select [value]="access()" (change)="search.filter(access, $event)" aria-label="Accès">
         <option value="">Tous les accès</option>
         <option value="public">Publics</option>
         <option value="membres">Réservés aux membres</option>
       </select>
     </div>
 
-    <div class="card">
+    <div class="card" #top>
+      @if (search.pending()) {
+        <app-skeleton [count]="5" />
+      } @else {
       <ul class="list">
-        @for (r of results(); track r.id) {
+        @for (r of pager.items(); track r.id) {
           <li>
             <span class="file-icon" [class.is-xls]="r.type === 'XLS'" [class.is-doc]="r.type === 'DOC'">{{ r.type }}</span>
             <div class="list-body">
@@ -55,6 +58,8 @@
           </li>
         }
       </ul>
+      <app-pagination [pager]="pager" [translated]="true" [anchor]="top" />
+      }
     </div>
   </div>
 </section>

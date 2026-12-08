@@ -1,6 +1,11 @@
 @use 'tokens' as *;
 
-// Gabarit à barre latérale : espace membre (sombre) et back-office (clair).
+// Gabarit à barre latérale : espace membre et back-office.
+// Même vert et or que la navigation du site public. La barre se replie sur grand écran
+// (bouton en haut) et devient un tiroir sur mobile.
+
+$sidebar-w: 276px;
+$sidebar-w-collapsed: 84px;
 
 .shell {
   min-height: 100vh;
@@ -8,7 +13,12 @@
 
   @include from($bp-lg) {
     display: grid;
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: $sidebar-w minmax(0, 1fr);
+    transition: grid-template-columns 0.4s var(--ease-out);
+
+    &.is-collapsed {
+      grid-template-columns: $sidebar-w-collapsed minmax(0, 1fr);
+    }
   }
 
   &--admin {
@@ -16,29 +26,24 @@
   }
 }
 
+// Barre du haut (mobile et tablette)
+
 .shell-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  background: var(--ink);
   position: sticky;
   top: 0;
   z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--forest-deep);
+  color: var(--white);
+  box-shadow: inset 0 -2px 0 var(--laurel);
 
-  .shell--admin & {
-    background: var(--white);
-    border-bottom: 1px solid var(--line-cool);
-  }
-  .icon-btn {
-    background: transparent;
-    border-color: rgba(255, 255, 255, 0.25);
-    color: var(--white);
-    .shell--admin & {
-      border-color: var(--line-cool);
-      color: var(--ink);
-    }
+  &__title {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 0.95rem;
   }
 
   @include from($bp-lg) {
@@ -46,57 +51,146 @@
   }
 }
 
-.sidebar {
-  display: none;
-  flex-direction: column;
-  gap: 24px;
-  padding: 24px 16px;
-  background: var(--ink);
+.shell-burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-left: auto;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: transparent;
   color: var(--white);
-
-  .shell--admin & {
-    background: var(--white);
-    color: var(--ink);
-    border-right: 1px solid var(--line-cool);
+  cursor: pointer;
+  &:hover {
+    border-color: var(--laurel);
   }
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 69;
+  border: 0;
+  background: rgba(7, 40, 24, 0.55);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
 
   &.is-open {
-    display: flex;
-    position: fixed;
-    inset: 64px 0 0;
-    z-index: 60;
-    overflow-y: auto;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  @include from($bp-lg) {
+    display: none;
+  }
+}
+
+// Barre latérale
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(300px, 86vw);
+  padding: 20px 14px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: rgba(255, 255, 255, 0.78);
+  background:
+    radial-gradient(140% 50% at 0% 0%, rgba(47, 143, 58, 0.3), transparent 60%),
+    linear-gradient(180deg, var(--forest), var(--forest-deep));
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
+  transform: translateX(-105%);
+  transition: transform 0.4s var(--ease-out);
+
+  &.is-open {
+    transform: none;
   }
 
   @include from($bp-lg) {
-    display: flex;
     position: sticky;
-    top: 0;
+    width: auto;
     height: 100vh;
-    overflow-y: auto;
+    transform: none;
+    transition: padding 0.4s var(--ease-out);
+  }
 
-    &.is-open {
-      position: sticky;
-      inset: auto;
-    }
+  // Filet or sur le bord droit, comme sous la navigation du site.
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 2px;
+    height: 120px;
+    background: linear-gradient(180deg, var(--laurel), transparent);
   }
 
   &__brand {
-    padding: 0 8px;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 4px 0 6px;
   }
+
+  &__toggle,
+  &__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+
+    &:hover {
+      border-color: var(--laurel);
+      background: rgba(201, 164, 58, 0.14);
+      color: var(--white);
+    }
+  }
+  &__toggle {
+    display: none;
+    @include from($bp-lg) {
+      display: inline-flex;
+    }
+  }
+  &__close {
+    @include from($bp-lg) {
+      display: none;
+    }
+  }
+
   &__label {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    align-self: flex-start;
+    margin: 0 6px 6px;
     padding: 4px 10px;
     border-radius: var(--radius-pill);
-    background: var(--gold-soft);
-    color: var(--status-new-fg);
+    background: rgba(201, 164, 58, 0.16);
+    color: var(--laurel-light);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
 
   nav {
@@ -106,83 +200,187 @@
     flex: 1;
   }
   nav a {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 11px 12px;
-    border-radius: var(--radius);
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
     font-size: 0.92rem;
     font-weight: 500;
     text-decoration: none;
-    color: rgba(255, 255, 255, 0.75);
+    white-space: nowrap;
+    color: inherit;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
 
+    app-icon {
+      flex: none;
+      transition: color 0.2s;
+    }
     &:hover {
       color: var(--white);
-      background: var(--ink-soft);
-    }
-    &.is-active {
-      color: var(--white);
-      background: var(--ink-line);
+      background: rgba(255, 255, 255, 0.06);
     }
 
-    .shell--admin & {
-      color: var(--muted);
-      &:hover {
-        color: var(--ink);
-        background: var(--admin-bg);
+    // Lien actif : fond clair et filet or à gauche.
+    &.is-active {
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.1);
+      font-weight: 600;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: -14px;
+        top: 10px;
+        bottom: 10px;
+        width: 3px;
+        border-radius: 0 3px 3px 0;
+        background: var(--laurel);
       }
-      &.is-active {
-        color: var(--white);
-        background: var(--ink);
+      app-icon {
+        color: var(--laurel-light);
       }
     }
   }
+
+  &__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.2s;
+  }
+
   .count {
-    margin-left: auto;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 6px;
-    border-radius: var(--radius-pill);
-    background: var(--green-bright);
-    color: var(--ink);
-    font-size: 0.72rem;
-    font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
-    .shell--admin & {
-      background: var(--gold);
-    }
+    min-width: 22px;
+    height: 22px;
+    margin-left: auto;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    background: var(--laurel);
+    color: var(--forest-deep);
+    font-size: 0.72rem;
+    font-weight: 700;
   }
 
   &__foot {
-    border-top: 1px solid var(--ink-line);
-    padding-top: 16px;
     display: flex;
     align-items: center;
     gap: 10px;
+    padding: 14px 6px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
     font-size: 0.82rem;
 
-    .shell--admin & {
-      border-color: var(--line-cool);
+    .avatar {
+      flex: none;
+      background: var(--laurel);
+      color: var(--forest-deep);
+    }
+    button {
+      flex: none;
+      margin-left: auto;
+      padding: 8px;
+      border: 0;
+      border-radius: 10px;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      &:hover {
+        color: var(--white);
+        background: rgba(255, 255, 255, 0.08);
+      }
+    }
+  }
+  &__who {
+    min-width: 0;
+    strong,
+    span {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
     strong {
-      display: block;
+      color: var(--white);
     }
     span {
       opacity: 0.7;
     }
-    button {
-      margin-left: auto;
-      background: none;
-      border: 0;
-      cursor: pointer;
-      color: inherit;
-      opacity: 0.75;
-      padding: 8px;
-      &:hover {
+  }
+}
+
+// Barre repliée (grand écran) : seulement les icônes, avec une bulle au survol.
+
+@include from($bp-lg) {
+  .shell.is-collapsed .sidebar {
+    padding-left: 12px;
+    padding-right: 12px;
+    overflow: visible;
+
+    .sidebar__brand {
+      flex-direction: column;
+      gap: 14px;
+      padding: 0;
+    }
+    .sidebar__label,
+    .sidebar__text,
+    .sidebar__who {
+      display: none;
+    }
+    nav a {
+      justify-content: center;
+      padding: 0;
+
+      &.is-active::before {
+        left: -12px;
+      }
+      .count {
+        position: absolute;
+        top: 4px;
+        right: 6px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        font-size: 0.62rem;
+      }
+
+      &::after {
+        content: attr(data-tip);
+        position: absolute;
+        left: calc(100% + 14px);
+        top: 50%;
+        z-index: 10;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: var(--ink);
+        color: var(--white);
+        font-size: 0.8rem;
+        font-weight: 500;
+        white-space: nowrap;
+        box-shadow: 0 8px 20px -8px rgba(13, 27, 42, 0.5);
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-6px, -50%);
+        transition:
+          opacity 0.2s,
+          transform 0.2s var(--ease-out);
+      }
+      &:hover::after,
+      &:focus-visible::after {
         opacity: 1;
+        transform: translate(0, -50%);
+      }
+    }
+    .sidebar__foot {
+      flex-direction: column;
+      padding: 14px 0 0;
+      button {
+        margin: 0;
       }
     }
   }

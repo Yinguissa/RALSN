@@ -5,7 +5,8 @@ import { MembershipRequest } from '../../../../core/models';
 import { CATEGORY_LABELS } from '../../../../core/models/labels';
 import { ContentService } from '../../../../core/services/content.service';
 import { MembershipService } from '../../../../core/services/membership.service';
-import { Icon, StatusBadge } from '../../../../shared/components';
+import { Icon, StatusBadge, Pagination } from '../../../../shared/components';
+import { Pager } from '../../../../shared/utils';
 import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
 
 type Tab = 'a-traiter' | 'validee' | 'refusee' | 'toutes';
@@ -14,7 +15,7 @@ type Dialog = 'complement' | 'refus' | null;
 // Examen des demandes d'adhésion par le bureau.
 @Component({
   selector: 'app-requests-page',
-  imports: [DatePipe, StatusBadge, Icon, InitialsPipe],
+  imports: [DatePipe, StatusBadge, Icon, InitialsPipe, Pagination],
   templateUrl: './requests.html',
   styleUrl: './requests.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,6 +63,7 @@ export class RequestsPage implements OnInit {
       }
     }),
   );
+  protected readonly pager = new Pager(this.list, 8);
 
   protected readonly selected = computed<MembershipRequest | undefined>(
     () => this.service.requests().find((r) => r.reference === this.selectedRef()) ?? this.list()[0],

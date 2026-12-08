@@ -22,7 +22,7 @@
   <div class="bo-card">
     <h3 style="font-size: 1.05rem">À relancer</h3>
     <ul class="list">
-      @for (m of unpaid(); track m.id) {
+      @for (m of unpaidPager.items(); track m.id) {
         <li>
           <div class="list-body">
             <strong>{{ m.firstName }} {{ m.lastName }}</strong>
@@ -34,6 +34,7 @@
         <li class="small muted">Tous les membres sont à jour.</li>
       }
     </ul>
+    <app-pagination [pager]="unpaidPager" />
   </div>
 
   <div class="bo-card">
@@ -42,7 +43,7 @@
       <table class="table">
         <thead><tr><th>Membre</th><th>Moyen</th><th>Date</th><th>Statut</th></tr></thead>
         <tbody>
-          @for (p of payments(); track p.id) {
+          @for (p of paymentsPager.items(); track p.id) {
             <tr>
               <td class="strong">{{ p.memberName }}<div class="small muted">{{ p.year }}</div></td>
               <td>{{ p.method }}</td>
@@ -53,5 +54,6 @@
         </tbody>
       </table>
     </div>
+    <app-pagination [pager]="paymentsPager" />
   </div>
 </div>

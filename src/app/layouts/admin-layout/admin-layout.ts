@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -7,19 +7,21 @@ import { AuthService } from '../../core/services/auth.service';
 import { MembershipService } from '../../core/services/membership.service';
 import { Icon, Logo } from '../../shared/components';
 import { InitialsPipe } from '../../shared/pipes/initials.pipe';
+import { SidebarState } from '../shell/sidebar-state';
 
-// Gabarit du back-office : barre latérale blanche, accent or.
+// Gabarit à barre latérale verte et or, repliable (styles dans src/styles/_shell.scss).
 @Component({
   selector: 'app-admin-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, Icon, InitialsPipe],
   templateUrl: './admin-layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'sidebar.mobileOpen.set(false)' },
 })
 export class AdminLayout {
   protected readonly auth = inject(AuthService);
   protected readonly membership = inject(MembershipService);
   private readonly router = inject(Router);
-  protected readonly open = signal(false);
+  protected readonly sidebar = inject(SidebarState);
   protected readonly roles = ROLE_LABELS;
 
   private readonly allNav = [
@@ -46,7 +48,7 @@ export class AdminLayout {
         filter((e) => e instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.open.set(false));
+      .subscribe(() => this.sidebar.mobileOpen.set(false));
   }
 
   logout() {

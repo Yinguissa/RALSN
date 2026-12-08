@@ -46,21 +46,21 @@
       <label class="search">
         <app-icon name="search" [size]="18" />
         <span class="sr-only">Rechercher</span>
-        <input type="search" placeholder="Utilisateur, action, référence, IP" [value]="query()" (input)="query.set($any($event.target).value)" />
+        <input type="search" placeholder="Utilisateur, action, référence, IP" [value]="search.text()" (input)="search.set($any($event.target).value)" />
       </label>
-      <select [value]="category()" (change)="category.set($any($event.target).value)" aria-label="Catégorie">
+      <select [value]="category()" (change)="search.filter(category, $event)" aria-label="Catégorie">
         <option value="">Toutes les catégories</option>
         @for (c of categoryIds; track c) {
           <option [value]="c">{{ categories[c] }}</option>
         }
       </select>
-      <select [value]="status()" (change)="status.set($any($event.target).value)" aria-label="Résultat">
+      <select [value]="status()" (change)="search.filter(status, $event)" aria-label="Résultat">
         <option value="">Tous les résultats</option>
         <option value="ok">Réussi</option>
         <option value="refus">Refusé</option>
         <option value="erreur">Erreur</option>
       </select>
-      <select [value]="period()" (change)="period.set($any($event.target).value)" aria-label="Période">
+      <select [value]="period()" (change)="search.filter(period, $event)" aria-label="Période">
         <option value="24h">24 heures</option>
         <option value="7j">7 jours</option>
         <option value="30j">30 jours</option>
@@ -68,14 +68,17 @@
       </select>
     </div>
 
-    <div class="bo-card">
+    <div class="bo-card" #journalTop>
+      @if (search.pending()) {
+        <app-skeleton [count]="8" />
+      } @else {
       <div class="table-wrap">
         <table class="table audit-table">
           <thead>
             <tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Catégorie</th><th>Résultat</th></tr>
           </thead>
           <tbody>
-            @for (e of entries(); track e.id) {
+            @for (e of entriesPager.items(); track e.id) {
               <tr class="is-clickable" tabindex="0" (click)="selected.set(e)" (keydown.enter)="selected.set(e)">
                 <td class="nowrap">{{ e.at | date: 'd MMM, HH:mm' }}</td>
                 <td>
@@ -104,6 +107,8 @@
           </tbody>
         </table>
       </div>
+      <app-pagination [pager]="entriesPager" [anchor]="journalTop" />
+      }
     </div>
   }
 
@@ -112,16 +117,16 @@
       <label class="search">
         <app-icon name="search" [size]="18" />
         <span class="sr-only">Rechercher</span>
-        <input type="search" placeholder="Point d'accès ou utilisateur" [value]="apiQuery()" (input)="apiQuery.set($any($event.target).value)" />
+        <input type="search" placeholder="Point d'accès ou utilisateur" [value]="apiSearch.text()" (input)="apiSearch.set($any($event.target).value)" />
       </label>
-      <select [value]="apiMethod()" (change)="apiMethod.set($any($event.target).value)" aria-label="Méthode">
+      <select [value]="apiMethod()" (change)="apiSearch.filter(apiMethod, $event)" aria-label="Méthode">
         <option value="">Toutes les méthodes</option>
         <option>GET</option>
         <option>POST</option>
         <option>PATCH</option>
         <option>DELETE</option>
       </select>
-      <select [value]="apiCode()" (change)="apiCode.set($any($event.target).value)" aria-label="Code de réponse">
+      <select [value]="apiCode()" (change)="apiSearch.filter(apiCode, $event)" aria-label="Code de réponse">
         <option value="">Tous les codes</option>
         <option value="2">Succès (2xx)</option>
         <option value="4">Refus (4xx)</option>
@@ -129,18 +134,21 @@
       </select>
     </div>
 
-    <div class="bo-card">
+    <div class="bo-card" #apiTop>
       <p class="small muted api-hint">
         <span class="live-dot"></span>
         En direct : chaque écran ouvert ajoute ses appels ici. Une fois le backend branché, ce sont les vrais appels.
       </p>
+      @if (apiSearch.pending()) {
+        <app-skeleton [count]="8" />
+      } @else {
       <div class="table-wrap">
         <table class="table">
           <thead>
             <tr><th>Heure</th><th>Méthode</th><th>Point d'accès</th><th>Code</th><th>Durée</th><th>Utilisateur</th></tr>
           </thead>
           <tbody>
-            @for (c of calls(); track c.id) {
+            @for (c of callsPager.items(); track c.id) {
               <tr [class.is-new]="c.id.startsWith('live-')">
                 <td class="nowrap">{{ c.at | date: 'd MMM, HH:mm:ss' }}</td>
                 <td><span class="method method--{{ c.method.toLowerCase() }}">{{ c.method }}</span></td>
@@ -155,6 +163,8 @@
           </tbody>
         </table>
       </div>
+      <app-pagination [pager]="callsPager" [anchor]="apiTop" />
+      }
     </div>
   }
 

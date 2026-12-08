@@ -4,12 +4,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EventItem } from '../../../../core/models';
 import { EventsService } from '../../../../core/services/events.service';
-import { Icon } from '../../../../shared/components';
+import { Icon, Pagination } from '../../../../shared/components';
+import { Pager } from '../../../../shared/utils';
 
 // Gestion des événements : liste, création, inscrits et pointage.
 @Component({
   selector: 'app-admin-events-page',
-  imports: [DatePipe, ReactiveFormsModule, Icon],
+  imports: [DatePipe, ReactiveFormsModule, Icon, Pagination],
   templateUrl: './events.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -19,6 +20,7 @@ export class AdminEventsPage {
   protected readonly events = computed(() =>
     [...this.created(), ...this.loaded()].sort((a, b) => b.date.localeCompare(a.date)),
   );
+  protected readonly pager = new Pager(this.events, 8);
   protected readonly showForm = signal(false);
   protected readonly checkinFor = signal<EventItem | null>(null);
   protected readonly checked = signal<Set<number>>(new Set());

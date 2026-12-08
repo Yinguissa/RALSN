@@ -4,11 +4,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { injectCurrentMember } from '../../../../core/services/current-member';
 import { EventsService } from '../../../../core/services/events.service';
-import { QrBadge } from '../../../../shared/components';
+import { QrBadge, Pagination } from '../../../../shared/components';
+import { Pager } from '../../../../shared/utils';
 
 @Component({
   selector: 'app-my-events-page',
-  imports: [DatePipe, RouterLink, QrBadge],
+  imports: [DatePipe, RouterLink, QrBadge, Pagination],
   template: `
     <header class="bo-page-head">
       <div>
@@ -44,7 +45,7 @@ import { QrBadge } from '../../../../shared/components';
     <h2 style="font-size: 1.1rem">À venir</h2>
     <div class="bo-card">
       <ul class="list">
-        @for (e of others(); track e.slug) {
+        @for (e of pager.items(); track e.slug) {
           <li>
             <span class="date-box date-box--light"><small>{{ e.date | date: 'MMM' }}</small><strong>{{ e.date | date: 'd' }}</strong></span>
             <div class="list-body">
@@ -57,6 +58,7 @@ import { QrBadge } from '../../../../shared/components';
           <li class="small muted">Vous êtes inscrit à tous les événements à venir.</li>
         }
       </ul>
+      <app-pagination [pager]="pager" />
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,4 +69,5 @@ export class MyEventsPage {
   private readonly upcoming = toSignal(this.events.upcoming(), { initialValue: [] });
   protected readonly mine = computed(() => this.upcoming().filter((e) => this.events.registrations().includes(e.slug)));
   protected readonly others = computed(() => this.upcoming().filter((e) => !this.events.registrations().includes(e.slug)));
+  protected readonly pager = new Pager(this.others, 6);
 }

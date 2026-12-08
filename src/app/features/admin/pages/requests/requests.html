@@ -11,8 +11,9 @@
 </div>
 
 <div class="layout">
+  <div class="req-col">
   <ul class="req-list bo-card">
-    @for (r of list(); track r.reference) {
+    @for (r of pager.items(); track r.reference) {
       <li>
         <button type="button" [class.is-selected]="selected()?.reference === r.reference" (click)="select(r)">
           <div class="row" style="justify-content: space-between; flex-wrap: nowrap">
@@ -31,6 +32,8 @@
       <li class="empty"><strong>Rien à traiter</strong>Toutes les demandes sont à jour.</li>
     }
   </ul>
+  <app-pagination [pager]="pager" />
+  </div>
 
   @if (selected(); as r) {
     <section class="bo-card detail">

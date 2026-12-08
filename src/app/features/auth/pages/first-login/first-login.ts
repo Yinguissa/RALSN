@@ -11,7 +11,7 @@ import { AuthService } from '../../../../core/services/auth.service';
     <h1 style="font-size: 2rem">Créer mon mot de passe</h1>
     @if (done()) {
       <div class="alert" style="margin: 24px 0">Votre mot de passe est enregistré. Bienvenue dans le réseau.</div>
-      <a class="btn btn--primary btn--block" routerLink="/connexion">Me connecter</a>
+      <a class="btn btn--brand btn--block" routerLink="/connexion">Me connecter</a>
     } @else {
       <p class="muted">Votre demande a été validée par le bureau. Choisissez un mot de passe pour accéder à votre espace.</p>
       <form (ngSubmit)="submit()" style="margin-top: 24px">
@@ -31,7 +31,7 @@ import { AuthService } from '../../../../core/services/auth.service';
             <span class="error">Les deux mots de passe sont différents.</span>
           }
         </div>
-        <button class="btn btn--dark btn--block" type="submit" [disabled]="!valid()">Enregistrer</button>
+        <button class="btn btn--brand btn--block" type="submit" [disabled]="!valid()">Enregistrer</button>
       </form>
     }
   `,

@@ -47,6 +47,6 @@ export class I18nService {
 
 function initialLang(): Lang {
   const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved === 'fr' || saved === 'en') return saved;
-  return navigator.language?.startsWith('en') ? 'en' : 'fr';
+  // Le français est la langue par défaut ; l'anglais se choisit avec le sélecteur.
+  return saved === 'en' ? 'en' : 'fr';
 }

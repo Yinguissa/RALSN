@@ -3,7 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { AuditCategory, AuditEntry, AuditStatus } from '../../../../core/models';
 import { AUDIT_CATEGORY_LABELS, AUDIT_STATUS_LABELS, ROLE_LABELS } from '../../../../core/models/labels';
 import { AuditService } from '../../../../core/services/audit.service';
-import { Icon } from '../../../../shared/components';
+import { Icon, Pagination, Skeleton } from '../../../../shared/components';
+import { Pager, Search } from '../../../../shared/utils';
 import { CountUp } from '../../../../shared/directives';
 
 type Tab = 'journal' | 'api' | 'sante';
@@ -15,7 +16,7 @@ const PERIODS = { '24h': DAY, '7j': 7 * DAY, '30j': 30 * DAY } as const;
 // Trois vues : journal d'activité, appels API, santé de l'API par point d'accès.
 @Component({
   selector: 'app-audit-page',
-  imports: [DatePipe, DecimalPipe, Icon, CountUp],
+  imports: [DatePipe, DecimalPipe, Icon, CountUp, Pagination, Skeleton],
   templateUrl: './audit.html',
   styleUrl: './audit.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,20 +37,20 @@ export class AuditPage {
   protected readonly tab = signal<Tab>('journal');
 
   // Filtres du journal
-  protected readonly query = signal('');
+  protected readonly search = new Search();
   protected readonly category = signal<AuditCategory | ''>('');
   protected readonly status = signal<AuditStatus | ''>('');
   protected readonly period = signal<keyof typeof PERIODS | ''>('7j');
 
   // Filtres des appels API
-  protected readonly apiQuery = signal('');
+  protected readonly apiSearch = new Search();
   protected readonly apiMethod = signal('');
   protected readonly apiCode = signal<'' | '2' | '4' | '5'>('');
 
   protected readonly selected = signal<AuditEntry | null>(null);
 
   protected readonly entries = computed(() => {
-    const q = this.query().trim().toLowerCase();
+    const q = this.search.query();
     const since = this.period() ? Date.now() - PERIODS[this.period() as keyof typeof PERIODS] : 0;
     return this.audit.entries().filter(
       (e) =>
@@ -61,7 +62,7 @@ export class AuditPage {
   });
 
   protected readonly calls = computed(() => {
-    const q = this.apiQuery().trim().toLowerCase();
+    const q = this.apiSearch.query();
     return this.audit.apiCalls().filter(
       (c) =>
         (!q || `${c.path} ${c.actor}`.toLowerCase().includes(q)) &&
@@ -69,6 +70,9 @@ export class AuditPage {
         (!this.apiCode() || String(c.status).startsWith(this.apiCode())),
     );
   });
+
+  protected readonly entriesPager = new Pager(this.entries, 10);
+  protected readonly callsPager = new Pager(this.calls, 12);
 
   /** Appels faits depuis l'ouverture de cette page dans ce navigateur. */
   protected readonly liveCount = computed(() => this.audit.apiCalls().filter((c) => c.id.startsWith('live-')).length);
@@ -120,7 +124,7 @@ export class AuditPage {
   }
 
   protected resetFilters(): void {
-    this.query.set('');
+    this.search.clear();
     this.category.set('');
     this.status.set('');
     this.period.set('');

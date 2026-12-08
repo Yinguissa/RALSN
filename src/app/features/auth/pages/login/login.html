@@ -1,4 +1,4 @@
-<h1 style="font-size: 2rem">Connexion</h1>
+<h1 style="font-size: 2.2rem">Connexion</h1>
 <p class="muted">Accédez à votre espace avec votre e-mail professionnel.</p>
 
 @if (error()) {
@@ -21,7 +21,7 @@
       Afficher le mot de passe
     </label>
   </div>
-  <button class="btn btn--dark btn--block" type="submit" [disabled]="loading()">
+  <button class="btn btn--brand btn--block" type="submit" [disabled]="loading()">
     {{ loading() ? 'Connexion...' : 'Se connecter' }}
   </button>
 </form>
@@ -38,7 +38,7 @@
   {{ loading() ? 'Connexion...' : 'Continuer avec Google' }}
 </button>
 
-<div class="card card--cream" style="margin-top: 24px; padding: 18px">
+<div class="card card--flat" style="margin-top: 24px; padding: 18px; box-shadow: inset 3px 0 0 var(--laurel)">
   <p class="small" style="margin: 0 0 6px"><strong>Première connexion ?</strong></p>
   <p class="small muted" style="margin: 0">
     Une fois votre demande validée, vous recevez un e-mail avec un lien pour créer votre mot de passe.
@@ -51,10 +51,10 @@
   <div class="row">
     <button class="chip" type="button" (click)="fill('membre@ralsn.org')">Membre</button>
     <button class="chip" type="button" (click)="fill('admin@ralsn.org')">Bureau</button>
+    <button class="chip" type="button" (click)="fill('auditeur@ralsn.org')">Auditeur</button>
   </div>
 </div>
 
 <p class="small muted" style="margin-top: 28px">
   Pas encore membre ? <a class="link" routerLink="/adhesion">Demander mon adhésion</a>
 </p>
-<p class="small"><a class="link" routerLink="/">Retour au site</a></p>

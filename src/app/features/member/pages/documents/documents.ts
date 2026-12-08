@@ -2,11 +2,12 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ContentService } from '../../../../core/services/content.service';
-import { Icon } from '../../../../shared/components';
+import { Icon, Pagination, Skeleton } from '../../../../shared/components';
+import { Pager, Search } from '../../../../shared/utils';
 
 @Component({
   selector: 'app-documents-page',
-  imports: [DatePipe, Icon],
+  imports: [DatePipe, Icon, Pagination, Skeleton],
   template: `
     <header class="bo-page-head">
       <div>
@@ -19,9 +20,9 @@ import { Icon } from '../../../../shared/components';
       <label class="search">
         <app-icon name="search" [size]="18" />
         <span class="sr-only">Rechercher</span>
-        <input type="search" placeholder="Rechercher un document" [value]="query()" (input)="query.set($any($event.target).value)" />
+        <input type="search" placeholder="Rechercher un document" [value]="search.text()" (input)="search.set($any($event.target).value)" />
       </label>
-      <select [value]="category()" (change)="category.set($any($event.target).value)" aria-label="Catégorie">
+      <select [value]="category()" (change)="search.filter(category, $event)" aria-label="Catégorie">
         <option value="">Toutes les catégories</option>
         @for (c of categories; track c) {
           <option [value]="c">{{ c }}</option>
@@ -29,14 +30,17 @@ import { Icon } from '../../../../shared/components';
       </select>
     </div>
 
-    <div class="bo-card">
+    <div class="bo-card" #top>
+      @if (search.pending()) {
+        <app-skeleton [count]="6" />
+      } @else {
       <div class="table-wrap">
         <table class="table">
           <thead>
             <tr><th>Document</th><th>Catégorie</th><th>Date</th><th>Accès</th><th></th></tr>
           </thead>
           <tbody>
-            @for (d of results(); track d.id) {
+            @for (d of pager.items(); track d.id) {
               <tr>
                 <td>
                   <div class="row" style="flex-wrap: nowrap">
@@ -57,19 +61,22 @@ import { Icon } from '../../../../shared/components';
           </tbody>
         </table>
       </div>
+      <app-pagination [pager]="pager" [anchor]="top" />
+      }
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocumentsPage {
   private readonly all = toSignal(inject(ContentService).resources(), { initialValue: [] });
-  protected readonly query = signal('');
+  protected readonly search = new Search();
   protected readonly category = signal('');
   protected readonly categories = ['Statuts', 'Compte rendu', 'Guide', 'Étude', 'Stratégie'];
   protected readonly results = computed(() => {
-    const q = this.query().trim().toLowerCase();
+    const q = this.search.query();
     return this.all().filter(
       (d) => (!q || d.title.toLowerCase().includes(q)) && (!this.category() || d.category === this.category()),
     );
   });
+  protected readonly pager = new Pager(this.results, 8);
 }

@@ -38,7 +38,7 @@
         <table class="table">
           <thead><tr><th>Titre</th><th>Rubrique</th><th>Date</th><th></th></tr></thead>
           <tbody>
-            @for (n of news(); track n.slug) {
+            @for (n of newsPager.items(); track n.slug) {
               <tr>
                 <td class="strong">{{ n.title }}</td>
                 <td>{{ n.category }}</td>
@@ -49,6 +49,7 @@
           </tbody>
         </table>
       </div>
+      <app-pagination [pager]="newsPager" />
     </div>
   }
   @case ('ressources') {
@@ -61,7 +62,7 @@
         <table class="table">
           <thead><tr><th>Document</th><th>Catégorie</th><th>Accès</th><th>Date</th></tr></thead>
           <tbody>
-            @for (r of resources(); track r.id) {
+            @for (r of resourcesPager.items(); track r.id) {
               <tr>
                 <td class="strong">{{ r.title }}</td>
                 <td>{{ r.category }}</td>
@@ -72,6 +73,7 @@
           </tbody>
         </table>
       </div>
+      <app-pagination [pager]="resourcesPager" />
     </div>
   }
   @case ('poles') {

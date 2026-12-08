@@ -24,8 +24,8 @@
       </select>
     </div>
 
-    <div class="stack">
-      @for (event of events(); track event.slug) {
+    <div class="stack" #top>
+      @for (event of pager.items(); track event.slug) {
         <app-event-row [event]="event" />
       } @empty {
         <div class="card empty">
@@ -34,5 +34,6 @@
         </div>
       }
     </div>
+    <app-pagination [pager]="pager" [translated]="true" [anchor]="top" />
   </div>
 </section>

@@ -250,8 +250,8 @@
     border-color: var(--ink);
   }
   &.is-active {
-    background: var(--ink);
-    border-color: var(--ink);
+    background: var(--forest);
+    border-color: var(--forest);
     color: var(--white);
   }
 }
@@ -315,7 +315,8 @@
 
     &:focus {
       outline: none;
-      border-color: var(--green);
+      border-color: var(--forest);
+      box-shadow: 0 0 0 4px var(--laurel-soft);
     }
   }
 
@@ -340,6 +341,14 @@
   &.has-error textarea {
     border-color: var(--danger);
   }
+}
+
+// Une case à cocher dans un champ garde sa taille normale.
+.field .check input {
+  width: 20px;
+  min-height: 0;
+  height: 20px;
+  padding: 0;
 }
 
 .field-row {
@@ -387,7 +396,8 @@
     font: inherit;
     &:focus {
       outline: none;
-      border-color: var(--green);
+      border-color: var(--forest);
+      box-shadow: 0 0 0 4px var(--laurel-soft);
     }
   }
 }

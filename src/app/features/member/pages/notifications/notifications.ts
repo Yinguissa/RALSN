@@ -1,10 +1,12 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NotificationsService } from '../../../../core/services/notifications.service';
+import { Pagination } from '../../../../shared/components';
+import { Pager } from '../../../../shared/utils';
 
 @Component({
   selector: 'app-notifications-page',
-  imports: [DatePipe],
+  imports: [DatePipe, Pagination],
   template: `
     <header class="bo-page-head">
       <div>
@@ -17,7 +19,7 @@ import { NotificationsService } from '../../../../core/services/notifications.se
     </header>
     <div class="bo-card">
       <ul class="list">
-        @for (n of service.items(); track n.id) {
+        @for (n of pager.items(); track n.id) {
           <li>
             <span class="unread" [class.is-on]="!n.read"></span>
             <div class="list-body">
@@ -27,6 +29,7 @@ import { NotificationsService } from '../../../../core/services/notifications.se
           </li>
         }
       </ul>
+      <app-pagination [pager]="pager" />
     </div>
   `,
   styles: `
@@ -45,4 +48,5 @@ import { NotificationsService } from '../../../../core/services/notifications.se
 })
 export class NotificationsPage {
   protected readonly service = inject(NotificationsService);
+  protected readonly pager = new Pager(this.service.items, 8);
 }

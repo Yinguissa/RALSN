@@ -4,12 +4,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ContentService } from '../../../../core/services/content.service';
-import { Icon } from '../../../../shared/components';
+import { Icon, Pagination, Skeleton } from '../../../../shared/components';
+import { Pager, Search } from '../../../../shared/utils';
 import { TranslatePipe } from '../../../../core/i18n';
 
 @Component({
   selector: 'app-resources-page',
-  imports: [RouterLink, DatePipe, Icon, TranslatePipe],
+  imports: [RouterLink, DatePipe, Icon, TranslatePipe, Pagination, Skeleton],
   templateUrl: './resources.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -17,13 +18,13 @@ export class ResourcesPage {
   protected readonly auth = inject(AuthService);
   private readonly all = toSignal(inject(ContentService).resources(), { initialValue: [] });
 
-  protected readonly query = signal('');
+  protected readonly search = new Search();
   protected readonly category = signal('');
   protected readonly access = signal('');
   protected readonly categories = ['Statuts', 'Compte rendu', 'Guide', 'Étude', 'Stratégie'];
 
   protected readonly results = computed(() => {
-    const q = this.query().trim().toLowerCase();
+    const q = this.search.query();
     return this.all().filter(
       (r) =>
         (!q || r.title.toLowerCase().includes(q)) &&
@@ -31,9 +32,10 @@ export class ResourcesPage {
         (!this.access() || r.access === this.access()),
     );
   });
+  protected readonly pager = new Pager(this.results, 8);
 
   protected reset() {
-    this.query.set('');
+    this.search.clear();
     this.category.set('');
     this.access.set('');
   }

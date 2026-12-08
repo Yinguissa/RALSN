@@ -1,16 +1,39 @@
-<div class="shell shell--admin">
+<div class="shell shell--admin" [class.is-collapsed]="sidebar.collapsed()">
   <div class="shell-topbar">
-    <app-logo [compact]="true" link="/admin" />
-    <button class="icon-btn" type="button" (click)="open.set(!open())" aria-label="Menu">
-      <app-icon [name]="open() ? 'close' : 'menu'" />
+    <app-logo [dark]="true" [compact]="true" link="/admin" />
+    <span class="shell-topbar__title">Back-office</span>
+    <button class="shell-burger" type="button" (click)="sidebar.mobileOpen.set(true)" aria-label="Ouvrir le menu" aria-controls="admin-sidebar">
+      <app-icon name="menu" [size]="20" />
     </button>
   </div>
 
-  <aside class="sidebar" [class.is-open]="open()">
+  <button
+    class="sidebar-backdrop"
+    type="button"
+    [class.is-open]="sidebar.mobileOpen()"
+    (click)="sidebar.mobileOpen.set(false)"
+    aria-label="Fermer le menu"
+    tabindex="-1"
+  ></button>
+
+  <aside class="sidebar" id="admin-sidebar" [class.is-open]="sidebar.mobileOpen()">
     <div class="sidebar__brand">
-      <app-logo link="/admin" />
-      <span class="sidebar__label">Back-office du bureau</span>
+      <app-logo [dark]="true" [compact]="sidebar.collapsed()" link="/admin" />
+      <button
+        class="sidebar__toggle"
+        type="button"
+        (click)="sidebar.toggleCollapsed()"
+        [attr.aria-label]="sidebar.collapsed() ? 'Déplier le menu' : 'Replier le menu'"
+        [attr.aria-expanded]="!sidebar.collapsed()"
+        [title]="sidebar.collapsed() ? 'Déplier le menu' : 'Replier le menu'"
+      >
+        <app-icon name="sidebar" [size]="18" />
+      </button>
+      <button class="sidebar__close" type="button" (click)="sidebar.mobileOpen.set(false)" aria-label="Fermer le menu">
+        <app-icon name="close" [size]="18" />
+      </button>
     </div>
+    <span class="sidebar__label">Back-office du bureau</span>
 
     <nav aria-label="Back-office">
       @for (item of nav(); track item.link) {
@@ -18,26 +41,27 @@
           [routerLink]="item.link"
           routerLinkActive="is-active"
           [routerLinkActiveOptions]="{ exact: !!item.exact }"
+          [attr.data-tip]="item.label"
         >
           <app-icon [name]="item.icon" [size]="18" />
-          {{ item.label }}
+          <span class="sidebar__text">{{ item.label }}</span>
           @if (item.badge && membership.pendingCount()) {
             <span class="count">{{ membership.pendingCount() }}</span>
           }
         </a>
       }
-      <a routerLink="/">
+      <a routerLink="/" data-tip="Voir le site">
         <app-icon name="globe" [size]="18" />
-        Voir le site
+        <span class="sidebar__text">Voir le site</span>
       </a>
     </nav>
 
     @if (auth.user(); as user) {
       <div class="sidebar__foot">
         <span class="avatar avatar--sm">{{ user.firstName | initials: user.lastName }}</span>
-        <div>
+        <div class="sidebar__who">
           <strong>{{ user.firstName }} {{ user.lastName }}</strong>
-          <span>Rôle : {{ roles[user.role] }}</span>
+          <span>{{ roles[user.role] }}</span>
         </div>
         <button type="button" (click)="logout()" aria-label="Se déconnecter" title="Se déconnecter">
           <app-icon name="logout" [size]="18" />

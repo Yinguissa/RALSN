@@ -9,15 +9,15 @@
   <label class="search">
     <app-icon name="search" [size]="18" />
     <span class="sr-only">Rechercher</span>
-    <input type="search" placeholder="Nom, pays, organisation" [value]="query()" (input)="query.set($any($event.target).value)" />
+    <input type="search" placeholder="Nom, pays, organisation" [value]="search.text()" (input)="search.set($any($event.target).value)" />
   </label>
-  <select [value]="region()" (change)="region.set($any($event.target).value)" aria-label="Sous-région">
+  <select [value]="region()" (change)="search.filter(region, $event)" aria-label="Sous-région">
     <option value="">Toutes les sous-régions</option>
     @for (r of regions; track r) {
       <option [value]="r">{{ r }}</option>
     }
   </select>
-  <select [value]="pole()" (change)="pole.set($any($event.target).value)" aria-label="Pôle">
+  <select [value]="pole()" (change)="search.filter(pole, $event)" aria-label="Pôle">
     <option value="">Tous les pôles</option>
     @for (p of poles(); track p.slug) {
       <option [value]="p.slug">{{ p.short }}</option>
@@ -25,8 +25,11 @@
   </select>
 </div>
 
-<div class="cards">
-  @for (m of results(); track m.id) {
+@if (search.pending()) {
+  <app-skeleton variant="cards" [count]="6" />
+} @else {
+<div class="cards" #top>
+  @for (m of pager.items(); track m.id) {
     <button class="person" type="button" (click)="selected.set(m)">
       <span class="avatar" [style.background]="m.color">{{ m.firstName | initials: m.lastName }}</span>
       <strong>{{ m.firstName }} {{ m.lastName }}</strong>
@@ -45,6 +48,8 @@
     </div>
   }
 </div>
+<app-pagination [pager]="pager" [anchor]="top" />
+}
 
 @if (selected(); as m) {
   <div class="modal-backdrop" (click)="selected.set(null)">

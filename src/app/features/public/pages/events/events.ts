@@ -5,10 +5,12 @@ import { EventRow } from '../../components/event-row';
 import { TranslatePipe } from '../../../../core/i18n';
 
 type Tab = 'avenir' | 'passes' | 'tous';
+import { Pagination } from '../../../../shared/components';
+import { Pager } from '../../../../shared/utils';
 
 @Component({
   selector: 'app-events-page',
-  imports: [EventRow, TranslatePipe],
+  imports: [EventRow, TranslatePipe, Pagination],
   templateUrl: './events.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -35,4 +37,5 @@ export class EventsPage {
       })
       .sort((a, b) => (this.tab() === 'passes' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
   });
+  protected readonly pager = new Pager(this.events, 6);
 }
