@@ -12,8 +12,9 @@ import { TranslatePipe } from '../../core/i18n';
       <span class="mark"><img src="images/logo-ralsn.png" alt="" width="400" height="302" /></span>
       @if (!compact()) {
         <span class="text">
-          <span class="short">{{ site.shortName }}</span>
-          <span class="name">{{ 'logo.line1' | t }}<br />{{ 'logo.line2' | t }}</span>
+          <span>{{ 'logo.line1' | t }}</span>
+          <span>{{ 'logo.line2' | t }}</span>
+          <span>{{ 'logo.line3' | t }} <b>({{ site.shortName }})</b></span>
         </span>
       }
     </a>
@@ -40,28 +41,26 @@ import { TranslatePipe } from '../../core/i18n';
         width: auto;
       }
     }
+    // Nom complet sur trois lignes, sans retour à la ligne imprévu.
     .text {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-    }
-    .short {
       font-family: var(--font-title);
+      font-size: 0.68rem;
       font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: 0.04em;
-      line-height: 1;
+      line-height: 1.18;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
     }
-    .name {
-      font-size: 0.72rem;
-      line-height: 1.2;
-      font-weight: 600;
-      color: var(--muted);
+    b {
+      color: var(--green-text);
+      letter-spacing: 0.05em;
     }
     .on-dark {
       color: var(--white);
-      .name {
-        color: rgba(255, 255, 255, 0.75);
+      b {
+        color: var(--laurel-light);
       }
     }
   `,

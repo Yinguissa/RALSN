@@ -206,6 +206,15 @@
         right: 8px !important;
       }
     }
+    // Avec le nom complet du réseau dans le logo : encore un peu plus serré juste au-dessus de 1200 px.
+    @media (max-width: 1279px) {
+      padding: 10px 6px;
+      font-size: 0.85rem;
+      &::after {
+        left: 6px !important;
+        right: 6px !important;
+      }
+    }
 
     // Filet or qui se déploie depuis le centre.
     &::after {

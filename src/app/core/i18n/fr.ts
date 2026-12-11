@@ -20,8 +20,10 @@ export const FR = {
   'nav.main': 'Navigation principale',
   'nav.hideAnnounce': "Masquer l'annonce",
   'lang.label': 'Langue',
-  'logo.line1': 'Leaders de la',
-  'logo.line2': 'santé numérique',
+  // Nom complet du logo, en trois lignes équilibrées pour tenir dans l'en-tête.
+  'logo.line1': 'Réseau Africain des',
+  'logo.line2': 'Leaders de Santé',
+  'logo.line3': 'Numérique',
   'logo.home': 'accueil',
   'count.days': 'jours',
   'count.hours': 'heures',
