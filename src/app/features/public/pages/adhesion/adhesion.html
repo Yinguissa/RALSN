@@ -146,7 +146,7 @@
           }
           @case (2) {
             <form [formGroup]="membershipForm" (ngSubmit)="submit()">
-              <h2 class="step-title">Catégorie et pôles</h2>
+              <h2 class="step-title">Catégorie et commissions</h2>
               <p class="small muted">{{ organization.controls.country.value }}, {{ subRegion() }}</p>
 
               <fieldset class="field">
@@ -164,7 +164,7 @@
               </fieldset>
 
               <fieldset class="field">
-                <legend class="field-label">Pôles qui vous intéressent</legend>
+                <legend class="field-label">Commissions qui vous intéressent</legend>
                 <div class="chips">
                   @for (p of poles(); track p.slug) {
                     <button

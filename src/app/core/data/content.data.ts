@@ -40,7 +40,7 @@ export const NEWS: NewsItem[] = [
     category: 'Compétences',
     excerpt: 'Six pays se portent volontaires pour partager leur expérience de déploiement.',
     body: [
-      'Le pôle Renforcement des compétences met en relation des pays avancés et des pays qui démarrent.',
+      'La commission Renforcement des compétences met en relation des pays avancés et des pays qui démarrent.',
       'Chaque binôme organise un échange par trimestre.',
     ],
     tone: 'gold',
@@ -80,7 +80,7 @@ export const PARTNERS: Partner[] = [
 ];
 
 export const NOTIFICATIONS: NotificationItem[] = [
-  { id: 'n1', text: 'Nouveau document dans le pôle Gouvernance : Modèle de feuille de route pays.', date: '2026-12-03', read: false },
+  { id: 'n1', text: 'Nouveau document dans la commission Gouvernance : Modèle de feuille de route pays.', date: '2026-12-03', read: false },
   { id: 'n2', text: 'Votre inscription au lancement officiel est confirmée.', date: '2026-12-02', read: false },
   { id: 'n3', text: 'Rappel : cotisation 2027 à régler avant le 31 janvier.', date: '2026-12-01', read: true },
   { id: 'n4', text: 'Bienvenue dans le réseau. Complétez votre profil pour apparaître dans l’annuaire.', date: '2026-11-21', read: true },

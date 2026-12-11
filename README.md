@@ -70,7 +70,8 @@ avec son fichier `.ts`, son `.html` et, si besoin, son `.scss`.
 | --- | --- | --- |
 | Public | `/` | Accueil |
 | Public | `/le-reseau` | Présentation, histoire, bureau, fonctionnement |
-| Public | `/poles`, `/poles/:slug` | Pôles de travail |
+| Public | `/commissions`, `/commissions/:slug` | Commissions thématiques (les anciennes adresses `/poles` redirigent ici) |
+| Public | `/galerie`, `/galerie/:slug` | Galerie : albums photo et visionneuse |
 | Public | `/evenements`, `/evenements/:slug` | Agenda, inscription, ajout à l'agenda |
 | Public | `/actualites`, `/actualites/:slug` | Actualités et partage |
 | Public | `/ressources` | Documents avec recherche et filtres |
@@ -92,6 +93,14 @@ avec son fichier `.ts`, son `.html` et, si besoin, son `.scss`.
 4. Supprimer le dossier `core/data`.
 
 Les modèles de `core/models/index.ts` décrivent les données attendues.
+
+## Photos (galerie et commissions)
+
+- Commissions : `public/images/commissions/<slug>.jpg` (16/9), ex. `gouvernance.jpg`.
+- Galerie : `public/images/galerie/<album>/01.jpg`, `02.jpg`... Les albums sont décrits dans
+  `src/app/core/data/gallery.data.ts` (titre, date, lieu, résumé, nombre de photos).
+- Tant qu'un fichier manque, un visuel aux couleurs du réseau s'affiche à sa place.
+- Dans le code, les commissions gardent le nom technique `Pole` / `poles` (modèle, service, API `GET /api/poles`).
 
 ## Personnaliser
 

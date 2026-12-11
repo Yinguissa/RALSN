@@ -168,6 +168,10 @@
 
 // Navigation bureau
 
+.header app-logo {
+  flex-shrink: 0;
+}
+
 .nav {
   display: none;
 
@@ -188,9 +192,20 @@
     padding: 10px 12px;
     font-size: 0.92rem;
     font-weight: 500;
+    white-space: nowrap;
     text-decoration: none;
     color: var(--ink);
     transition: color 0.2s;
+
+    // Sept liens : on resserre un peu entre 1200 et 1360 px.
+    @media (max-width: 1359px) {
+      padding: 10px 8px;
+      font-size: 0.88rem;
+      &::after {
+        left: 8px !important;
+        right: 8px !important;
+      }
+    }
 
     // Filet or qui se déploie depuis le centre.
     &::after {

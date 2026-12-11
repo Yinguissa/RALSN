@@ -31,7 +31,7 @@ export class ContentsPage {
   protected readonly tabs: { id: Tab; label: string }[] = [
     { id: 'actualites', label: 'Actualités' },
     { id: 'ressources', label: 'Ressources' },
-    { id: 'poles', label: 'Pôles' },
+    { id: 'poles', label: 'Commissions' },
     { id: 'chiffres', label: 'Chiffres clés' },
   ];
 

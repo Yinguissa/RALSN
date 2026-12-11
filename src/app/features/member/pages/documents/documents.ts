@@ -12,7 +12,7 @@ import { Pager, Search } from '../../../../shared/utils';
     <header class="bo-page-head">
       <div>
         <h1>Documents</h1>
-        <p>Comptes rendus, études et modèles partagés par le bureau et les pôles.</p>
+        <p>Comptes rendus, études et modèles partagés par le bureau et les commissions.</p>
       </div>
     </header>
 

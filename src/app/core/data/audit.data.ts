@@ -22,7 +22,7 @@ const SEED: Seed[] = [
   { minutesAgo: 2_900, actor: 'president@ralsn.org', role: 'super-admin', category: 'apparence', action: 'Apparence du site modifiée', target: "Bandeau d'annonce", status: 'ok', ip: '154.73.21.9' },
   { minutesAgo: 4_300, actor: 'admin@ralsn.org', role: 'bureau', category: 'adhesion', action: 'Complément demandé', target: 'RL-2026-0131', status: 'ok', ip: '197.149.12.40', details: { Pièce: 'Lettre de nomination' } },
   { minutesAgo: 5_800, actor: 'visiteur', role: 'visiteur', category: 'connexion', action: 'Échec de connexion', target: 'admin@ralsn.org', status: 'refus', ip: '185.220.101.4', details: { Motif: 'Compte bloqué 15 minutes', Tentative: '5 sur 5' } },
-  { minutesAgo: 8_600, actor: 'donnees@ralsn.org', role: 'responsable-pole', category: 'contenu', action: 'Document ajouté', target: 'Pôle Données : grille d’interopérabilité', status: 'ok', ip: '41.207.18.250' },
+  { minutesAgo: 8_600, actor: 'donnees@ralsn.org', role: 'responsable-pole', category: 'contenu', action: 'Document ajouté', target: 'Commission Données : grille d’interopérabilité', status: 'ok', ip: '41.207.18.250' },
   { minutesAgo: 12_000, actor: 'president@ralsn.org', role: 'super-admin', category: 'acces', action: 'Utilisateur invité', target: 'auditeur@ralsn.org', status: 'ok', ip: '154.73.21.9', details: { Rôle: 'Auditeur' } },
 ];
 

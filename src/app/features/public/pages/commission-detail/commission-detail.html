@@ -1,0 +1,97 @@
+@if (commission(); as c) {
+  <section class="page-hero c-hero">
+    <app-cover class="c-hero__bg" [src]="c.image" [eager]="true" />
+    <div class="container c-hero__inner">
+      <ol class="breadcrumb">
+        <li><a routerLink="/">{{ 'crumb.home' | t }}</a></li>
+        <li><a routerLink="/commissions">{{ 'nav.commissions' | t }}</a></li>
+        <li aria-current="page">{{ c.short }}</li>
+      </ol>
+      <span class="c-hero__number">{{ 'page.commission.label' | t: { n: number() } }}</span>
+      <h1>{{ c.name }}</h1>
+      <p class="lead">{{ c.mission }}</p>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container aside-layout">
+      <div>
+        <h2>{{ 'page.commission.topics' | t }}</h2>
+        <ul class="topics">
+          @for (t of c.themes; track t; let i = $index) {
+            <li appReveal [revealDelay]="i * 60">
+              <span class="topics__check"><app-icon name="check" [size]="16" /></span>
+              {{ t }}
+            </li>
+          }
+        </ul>
+
+        <h2>{{ 'page.commission.productions' | t }}</h2>
+        @if (c.productions.length) {
+          <ul class="list">
+            @for (p of c.productions; track p) {
+              <li>
+                <span class="file-icon">PDF</span>
+                <div class="list-body">
+                  <strong>{{ p }}</strong>
+                  <span>{{ 'page.commission.membersOnly' | t }}</span>
+                </div>
+                <app-icon name="lock" [size]="18" />
+              </li>
+            }
+          </ul>
+          <p class="small muted" style="margin-top: 16px">{{ 'page.commission.productionsNote' | t }}</p>
+        } @else {
+          <div class="empty card card--cream">
+            <p style="margin: 0">{{ 'page.commission.productionsNote' | t }}</p>
+          </div>
+        }
+      </div>
+
+      <aside class="stack c-aside">
+        <div class="card">
+          <span class="c-aside__label">{{ 'page.commission.lead' | t }}</span>
+          <div class="c-lead">
+            <span class="avatar"><app-icon name="user" [size]="18" /></span>
+            <p>{{ c.lead }}</p>
+          </div>
+          <div class="c-count">
+            <app-icon name="users" [size]="18" />
+            {{ 'page.commission.members' | t: { n: c.membersCount } }}
+          </div>
+        </div>
+
+        <div class="card card--dark c-join">
+          <h3>{{ 'page.commission.join' | t }}</h3>
+          <p>{{ 'page.commission.joinText' | t }}</p>
+          <a class="btn btn--laurel btn--block" routerLink="/adhesion" [queryParams]="{ pole: c.slug }">{{ 'nav.join' | t }}</a>
+          <a class="btn btn--ghost-light btn--block" routerLink="/connexion">{{ 'page.commission.hasAccount' | t }}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="section-head">
+        <h2>{{ 'page.commission.others' | t }}</h2>
+        <a class="link" routerLink="/commissions">{{ 'page.commission.all' | t }}</a>
+      </div>
+      <div class="others">
+        @for (o of others(); track o.slug) {
+          <a class="others__item" [routerLink]="['/commissions', o.slug]">
+            <app-icon [name]="o.icon" [size]="20" />
+            <span>{{ o.name }}</span>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+} @else if (commission() === null) {
+  <section class="section">
+    <div class="container empty">
+      <strong>{{ 'page.commission.notFound' | t }}</strong>
+      <a class="link" routerLink="/commissions">{{ 'page.commission.all' | t }}</a>
+    </div>
+  </section>
+}

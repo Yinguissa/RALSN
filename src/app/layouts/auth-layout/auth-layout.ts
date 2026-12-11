@@ -250,7 +250,7 @@ export class AuthLayout {
   protected readonly rays = Array.from({ length: 48 }, (_, i) => i * 7.5);
   protected readonly benefits = [
     'Annuaire des responsables du continent',
-    'Documents réservés et pôles de travail',
+    'Documents réservés et commissions thématiques',
     'Inscriptions prioritaires aux événements',
   ];
 }

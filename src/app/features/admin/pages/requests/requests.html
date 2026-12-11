@@ -60,7 +60,7 @@
         <div><dt>Annuaire</dt><dd>{{ r.directoryConsent ? "Accepte d'y figurer" : 'Refuse' }}</dd></div>
       </dl>
 
-      <p class="small muted" style="margin: 20px 0 8px">Pôles choisis</p>
+      <p class="small muted" style="margin: 20px 0 8px">Commissions choisies</p>
       <div class="chips">
         @for (p of r.poles; track p) {
           <span class="tag tag--dark">{{ poleName(p) }}</span>

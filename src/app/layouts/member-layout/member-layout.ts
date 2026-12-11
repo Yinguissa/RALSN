@@ -25,7 +25,7 @@ export class MemberLayout {
   protected readonly nav = [
     { label: 'Tableau de bord', link: '/espace-membre', icon: 'home', exact: true },
     { label: 'Annuaire', link: '/espace-membre/annuaire', icon: 'users' },
-    { label: 'Mes pôles', link: '/espace-membre/poles', icon: 'layers' },
+    { label: 'Mes commissions', link: '/espace-membre/poles', icon: 'layers' },
     { label: 'Documents', link: '/espace-membre/documents', icon: 'folder' },
     { label: 'Événements', link: '/espace-membre/evenements', icon: 'calendar' },
     { label: 'Cotisation', link: '/espace-membre/cotisation', icon: 'card' },

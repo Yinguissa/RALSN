@@ -2,9 +2,10 @@ import { Injectable } from '@angular/core';
 import { map } from 'rxjs';
 import { ACTIVITIES, BOARD, KEY_FIGURES, NEWS, PARTNERS, RESOURCES } from '../data/content.data';
 import { POLES } from '../data/poles.data';
+import { ALBUMS } from '../data/gallery.data';
 import { mockResponse } from './mock-api';
 
-// Contenus éditoriaux : pôles, actualités, ressources, bureau, partenaires.
+// Contenus éditoriaux : commissions (pôles), galerie, actualités, ressources, bureau, partenaires.
 @Injectable({ providedIn: 'root' })
 export class ContentService {
   keyFigures() {
@@ -17,6 +18,14 @@ export class ContentService {
 
   pole(slug: string) {
     return this.poles().pipe(map((list) => list.find((p) => p.slug === slug) ?? null));
+  }
+
+  albums() {
+    return mockResponse(ALBUMS, 120, 'GET /api/gallery');
+  }
+
+  album(slug: string) {
+    return this.albums().pipe(map((list) => list.find((a) => a.slug === slug) ?? null));
   }
 
   news() {

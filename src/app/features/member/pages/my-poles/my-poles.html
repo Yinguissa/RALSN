@@ -1,7 +1,7 @@
 <header class="bo-page-head">
   <div>
-    <h1>Mes pôles</h1>
-    <p>Échangez avec les membres de vos pôles, partagez des documents et suivez les réunions.</p>
+    <h1>Mes commissions</h1>
+    <p>Échangez avec les membres de vos commissions, partagez des documents et suivez les réunions.</p>
   </div>
 </header>
 
@@ -49,7 +49,7 @@
         <button class="btn btn--outline btn--sm" type="button" style="margin-top: 14px">Rejoindre la réunion</button>
       </div>
       <div class="bo-card">
-        <h3 style="font-size: 1rem">Documents du pôle</h3>
+        <h3 style="font-size: 1rem">Documents de la commission</h3>
         <ul class="list">
           @for (d of pole.productions; track d) {
             <li><span class="file-icon">PDF</span><div class="list-body"><strong>{{ d }}</strong></div></li>
@@ -62,13 +62,13 @@
   </div>
 } @else {
   <div class="bo-card empty">
-    <strong>Vous n'avez rejoint aucun pôle</strong>
-    Choisissez un pôle ci-dessous pour commencer.
+    <strong>Vous n'avez rejoint aucune commission</strong>
+    Choisissez une commission ci-dessous pour commencer.
   </div>
 }
 
 @if (others().length) {
-  <h2 style="font-size: 1.2rem; margin: 40px 0 16px">Autres pôles</h2>
+  <h2 style="font-size: 1.2rem; margin: 40px 0 16px">Autres commissions</h2>
   <div class="bo-grid bo-grid--3">
     @for (p of others(); track p.slug) {
       <div class="bo-card row" style="justify-content: space-between">

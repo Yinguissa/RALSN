@@ -1,0 +1,82 @@
+@if (album(); as a) {
+  <section class="page-hero">
+    <div class="container">
+      <ol class="breadcrumb">
+        <li><a routerLink="/">{{ 'crumb.home' | t }}</a></li>
+        <li><a routerLink="/galerie">{{ 'nav.gallery' | t }}</a></li>
+        <li aria-current="page">{{ a.title }}</li>
+      </ol>
+      <h1>{{ a.title }}</h1>
+      @if (a.summary) {
+        <p class="lead">{{ a.summary }}</p>
+      }
+    </div>
+  </section>
+
+  <section class="section section--white album-section">
+    <div class="container">
+      <dl class="album-infos">
+        <div>
+          <dt>{{ 'page.album.date' | t }}</dt>
+          <dd>{{ a.date | date: 'd MMMM y' : undefined : i18n.locale() }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'page.album.place' | t }}</dt>
+          <dd>{{ a.place }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'page.album.photos' | t }}</dt>
+          <dd>{{ a.photos.length }}</dd>
+        </div>
+      </dl>
+
+      <div class="photos">
+        @for (p of a.photos; track p.src; let i = $index) {
+          <button
+            type="button"
+            class="photos__item"
+            [class.photos__item--wide]="i % 5 === 0"
+            (click)="open(i)"
+            [attr.aria-label]="'page.album.open' | t: { n: i + 1 }"
+            appReveal="fade"
+            [revealDelay]="(i % 6) * 50"
+          >
+            <app-cover [src]="p.src" [alt]="p.alt" icon="image" [iconSize]="32" [tone]="tones[i % tones.length]" />
+          </button>
+        }
+      </div>
+
+      <a class="link back" routerLink="/galerie">← {{ 'page.album.back' | t }}</a>
+    </div>
+  </section>
+
+  @if (photo(); as p) {
+    <div class="lightbox" role="dialog" aria-modal="true" [attr.aria-label]="p.alt" (click)="close()" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
+      <div class="lightbox__bar" (click)="$event.stopPropagation()">
+        <span>{{ (current() ?? 0) + 1 }} / {{ a.photos.length }}</span>
+        <button type="button" class="lightbox__btn" (click)="close()" [attr.aria-label]="'page.album.close' | t">
+          <app-icon name="close" [size]="20" />
+        </button>
+      </div>
+      @if (a.photos.length > 1) {
+        <button type="button" class="lightbox__btn lightbox__nav lightbox__nav--prev" (click)="step(-1); $event.stopPropagation()" [attr.aria-label]="'page.album.prev' | t">
+          <app-icon name="arrow" [size]="22" />
+        </button>
+        <button type="button" class="lightbox__btn lightbox__nav lightbox__nav--next" (click)="step(1); $event.stopPropagation()" [attr.aria-label]="'page.album.next' | t">
+          <app-icon name="arrow" [size]="22" />
+        </button>
+      }
+      <figure class="lightbox__figure" (click)="$event.stopPropagation()">
+        <app-cover [src]="p.src" [alt]="p.alt" icon="image" [iconSize]="56" [eager]="true" [tone]="tones[(current() ?? 0) % tones.length]" />
+        <figcaption>{{ p.alt }}</figcaption>
+      </figure>
+    </div>
+  }
+} @else if (album() === null) {
+  <section class="section">
+    <div class="container empty">
+      <strong>{{ 'page.album.notFound' | t }}</strong>
+      <a class="link" routerLink="/galerie">{{ 'page.album.back' | t }}</a>
+    </div>
+  </section>
+}

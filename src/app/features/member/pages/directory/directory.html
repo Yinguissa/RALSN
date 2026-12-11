@@ -17,8 +17,8 @@
       <option [value]="r">{{ r }}</option>
     }
   </select>
-  <select [value]="pole()" (change)="search.filter(pole, $event)" aria-label="Pôle">
-    <option value="">Tous les pôles</option>
+  <select [value]="pole()" (change)="search.filter(pole, $event)" aria-label="Commission">
+    <option value="">Toutes les commissions</option>
     @for (p of poles(); track p.slug) {
       <option [value]="p.slug">{{ p.short }}</option>
     }

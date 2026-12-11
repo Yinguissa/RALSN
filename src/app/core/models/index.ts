@@ -47,6 +47,26 @@ export interface Pole {
   lead: string;
   membersCount: number;
   productions: string[];
+  /** Photo d'illustration (16/9). Sans fichier, un visuel aux couleurs du réseau s'affiche. */
+  image?: string;
+}
+
+/** Photo d'un album de la galerie. */
+export interface GalleryPhoto {
+  src: string;
+  alt: string;
+}
+
+/** Album de la galerie : une réunion, un atelier, un événement. */
+export interface GalleryAlbum {
+  slug: string;
+  title: string;
+  date: string;
+  place: string;
+  summary?: string;
+  photos: GalleryPhoto[];
+  /** Index de la photo de couverture dans photos (0 par défaut). */
+  cover?: number;
 }
 
 export interface EventItem {

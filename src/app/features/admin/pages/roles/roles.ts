@@ -20,7 +20,7 @@ export class RolesPage {
   protected readonly rights = [
     { role: 'Super admin', text: 'Tous les droits, gestion des comptes et des rôles.' },
     { role: 'Bureau', text: 'Adhésions, membres, cotisations, événements et contenus.' },
-    { role: 'Responsable de pôle', text: 'Documents et réunions de son pôle.' },
+    { role: 'Responsable de commission', text: 'Documents et réunions de sa commission.' },
     { role: 'Éditeur', text: 'Actualités, ressources publiques et galerie.' },
     { role: 'Auditeur', text: 'Lecture du journal d’audit et des appels API, sans rien modifier.' },
   ];
@@ -29,7 +29,7 @@ export class RolesPage {
     { name: 'Président', email: 'president@ralsn.org', role: 'super-admin' },
     { name: 'Secrétariat général', email: 'admin@ralsn.org', role: 'bureau' },
     { name: 'Trésorerie', email: 'tresorerie@ralsn.org', role: 'bureau' },
-    { name: 'Responsable pôle Données', email: 'donnees@ralsn.org', role: 'responsable-pole' },
+    { name: 'Responsable commission Données', email: 'donnees@ralsn.org', role: 'responsable-pole' },
     { name: 'Communication', email: 'communication@ralsn.org', role: 'editeur' },
     { name: 'Commissaire aux comptes', email: 'auditeur@ralsn.org', role: 'auditeur' },
   ]);

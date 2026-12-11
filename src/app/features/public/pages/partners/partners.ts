@@ -22,7 +22,7 @@ export class PartnersPage {
   protected readonly tiers = [
     { name: 'Bronze', price: '[MONTANT] USD / an', items: ['Logo sur le site', 'Invitation à l’assemblée générale', 'Mention dans la lettre trimestrielle'] },
     { name: 'Argent', price: '[MONTANT] USD / an', items: ['Avantages Bronze', 'Prise de parole lors d’un webinaire', 'Stand lors du forum annuel'], featured: true },
-    { name: 'Or', price: '[MONTANT] USD / an', items: ['Avantages Argent', 'Partenaire d’un pôle de travail', 'Rencontre annuelle avec le bureau'] },
+    { name: 'Or', price: '[MONTANT] USD / an', items: ['Avantages Argent', 'Partenaire d’une commission', 'Rencontre annuelle avec le bureau'] },
   ];
 
   protected readonly form = inject(FormBuilder).nonNullable.group({

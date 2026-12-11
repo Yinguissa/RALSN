@@ -7,7 +7,7 @@ import { Icon } from '../../../shared/components';
   selector: 'app-pole-card',
   imports: [RouterLink, Icon],
   template: `
-    <a class="pole" [class.pole--light]="light()" [routerLink]="['/poles', pole().slug]">
+    <a class="pole" [class.pole--light]="light()" [routerLink]="['/commissions', pole().slug]">
       <app-icon [name]="pole().icon" [size]="22" />
       <h3>{{ pole().name }}</h3>
       <p>{{ pole().membersCount }} membres</p>

@@ -56,7 +56,7 @@ export const EVENTS: EventItem[] = [
       { time: '15:10', label: 'Trois retours d’expérience' },
       { time: '16:00', label: 'Questions et réponses' },
     ],
-    speakers: ['Pôle Échange des données de santé'],
+    speakers: ['Commission Échange des données de santé'],
     seats: 500,
     registered: 87,
     membersOnly: false,

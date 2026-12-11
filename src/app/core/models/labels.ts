@@ -36,7 +36,7 @@ export const ROLE_LABELS = {
   membre: 'Membre',
   'super-admin': 'Super admin',
   bureau: 'Bureau',
-  'responsable-pole': 'Responsable de pôle',
+  'responsable-pole': 'Responsable de commission',
   editeur: 'Éditeur',
   auditeur: 'Auditeur',
 } as const;

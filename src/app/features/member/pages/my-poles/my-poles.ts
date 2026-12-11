@@ -5,7 +5,7 @@ import { injectCurrentMember } from '../../../../core/services/current-member';
 import { MembersService } from '../../../../core/services/members.service';
 import { Icon } from '../../../../shared/components';
 
-// Pôles du membre : fil d'échanges, documents et réunions.
+// Commissions du membre : fil d'échanges, documents et réunions.
 @Component({
   selector: 'app-my-poles-page',
   imports: [Icon],

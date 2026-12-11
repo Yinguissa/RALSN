@@ -8,7 +8,7 @@ import { AssistantCard, AssistantReply } from './assistant.models';
 
 // Moteur de réponses de l'assistant, sans serveur ni IA externe.
 // Il reconnaît le sujet de la question puis répond avec les données du site
-// (pôles, événements, actualités, ressources, bureau...). Les réponses suivent
+// (commissions, événements, actualités, ressources, bureau...). Les réponses suivent
 // donc automatiquement toute modification de ces données.
 // Avec le backend, ce fichier sera remplacé par l'appel POST /api/assistant.
 
@@ -147,7 +147,7 @@ function poleCard(p: Pole, ctx: Ctx): AssistantCard {
   return {
     title: p.name,
     meta: ctx.L(`${p.membersCount} membres · ${p.themes.slice(0, 2).join(', ')}`, `${p.membersCount} members · ${p.themes.slice(0, 2).join(', ')}`),
-    url: `/poles/${p.slug}`,
+    url: `/commissions/${p.slug}`,
     icon: p.icon,
   };
 }
@@ -164,8 +164,8 @@ const INTENTS: Intent[] = [
       matched: true,
       paragraphs: [
         L(
-          `Bonjour ! Je suis l'assistant du ${SITE.shortName}. Je réponds à partir des contenus du site : adhésion, pôles, événements, bureau, documents.`,
-          `Hello! I'm the ${SITE.shortName} assistant. I answer from the website content: membership, working groups, events, board, documents.`,
+          `Bonjour ! Je suis l'assistant du ${SITE.shortName}. Je réponds à partir des contenus du site : adhésion, commissions, événements, galerie, bureau, documents.`,
+          `Hello! I'm the ${SITE.shortName} assistant. I answer from the website content: membership, committees, events, gallery, board, documents.`,
         ),
         L('Que voulez-vous savoir ?', 'What would you like to know?'),
       ],
@@ -209,11 +209,11 @@ const INTENTS: Intent[] = [
         bullets: [
           L(`${KEY_FIGURES.countries} pays représentés sur ${SITE.memberGoal}`, `${KEY_FIGURES.countries} countries represented out of ${SITE.memberGoal}`),
           L(`${KEY_FIGURES.members} membres actifs`, `${KEY_FIGURES.members} active members`),
-          L(`${POLES.length} pôles de travail`, `${POLES.length} working groups`),
+          L(`${POLES.length} commissions thématiques`, `${POLES.length} committees`),
           L(`${KEY_FIGURES.boardSeats} postes au bureau`, `${KEY_FIGURES.boardSeats} board seats`),
         ],
         links: [{ label: L('Découvrir le réseau', 'About the network'), url: '/le-reseau', primary: true }],
-        suggestions: [L('Quels sont les pôles ?', 'What are the working groups?'), L('Qui compose le bureau ?', 'Who sits on the board?'), L('Comment adhérer ?', 'How do I join?')],
+        suggestions: [L('Quelles sont les commissions ?', 'What are the committees?'), L('Qui compose le bureau ?', 'Who sits on the board?'), L('Comment adhérer ?', 'How do I join?')],
       };
     },
   },
@@ -249,7 +249,7 @@ const INTENTS: Intent[] = [
       bullets: [
         L('Identité et contact', 'Identity and contact details'),
         L('Votre organisation (ministère, agence, institution...)', 'Your organisation (ministry, agency, institution...)'),
-        L('Catégorie de membre et pôles qui vous intéressent', 'Membership category and working groups of interest'),
+        L('Catégorie de membre et commissions qui vous intéressent', 'Membership category and committees of interest'),
       ],
       links: [
         { label: L('Demander mon adhésion', 'Apply now'), url: '/adhesion', primary: true },
@@ -413,9 +413,25 @@ const INTENTS: Intent[] = [
     }),
   },
   {
+    id: 'galerie',
+    keywords: ['galerie', 'photos', 'album', 'albums', 'images', 'gallery', 'pictures'],
+    build: ({ L }) => ({
+      topic: 'galerie',
+      matched: true,
+      paragraphs: [
+        L(
+          'La galerie rassemble les photos des assemblées, sessions du bureau, ateliers et rencontres du réseau, classées par album.',
+          'The gallery gathers photos from general assemblies, board sessions, workshops and network meetings, sorted by album.',
+        ),
+      ],
+      links: [{ label: L('Voir la galerie', 'See the gallery'), url: '/galerie', primary: true }],
+      suggestions: [L('Les prochains événements', 'Upcoming events')],
+    }),
+  },
+  {
     id: 'poles',
     keywords: [
-      'pole', 'poles', 'commission', 'commissions', 'groupe de travail', 'groupes de travail', 'thematique', 'thematiques', 'working group', 'working groups',
+      'pole', 'poles', 'commission', 'commissions', 'groupe de travail', 'groupes de travail', 'thematique', 'thematiques', 'working group', 'working groups', 'committee', 'committees',
       ...POLES.flatMap((p) => [p.short, ...p.themes]),
       'interoperabilite', 'formation', 'formations', 'mentorat', 'donnees', 'gouvernance', 'partenariat',
     ],
@@ -426,14 +442,14 @@ const INTENTS: Intent[] = [
         return {
           topic: 'pole',
           matched: true,
-          paragraphs: [`${L('Pôle', 'Working group')} ${specific.name}.`, specific.mission],
+          paragraphs: [`${L('Commission', 'Committee')} ${specific.name}.`, specific.mission],
           bullets: specific.themes,
           cards: [poleCard(specific, ctx)],
           links: [
-            { label: L('Voir le pôle', 'See the working group'), url: `/poles/${specific.slug}`, primary: true },
-            { label: L('Rejoindre ce pôle', 'Join this group'), url: '/adhesion' },
+            { label: L('Voir la commission', 'See the committee'), url: `/commissions/${specific.slug}`, primary: true },
+            { label: L('Rejoindre la commission', 'Join this committee'), url: '/adhesion' },
           ],
-          suggestions: [L('Tous les pôles', 'All working groups'), L('Comment adhérer ?', 'How do I join?')],
+          suggestions: [L('Toutes les commissions', 'All committees'), L('Comment adhérer ?', 'How do I join?')],
         };
       }
       return {
@@ -441,13 +457,13 @@ const INTENTS: Intent[] = [
         matched: true,
         paragraphs: [
           L(
-            `Le réseau compte ${POLES.length} pôles de travail. Chaque membre en rejoint un ou plusieurs pour partager des documents et préparer des notes entre pays.`,
-            `The network has ${POLES.length} working groups. Each member joins one or more to share documents and prepare notes across countries.`,
+            `Le réseau compte ${POLES.length} commissions thématiques. Chaque membre en rejoint une ou plusieurs pour partager des documents et préparer des notes entre pays.`,
+            `The network has ${POLES.length} committees. Each member joins one or more to share documents and prepare notes across countries.`,
           ),
         ],
         cards: POLES.map((p) => poleCard(p, ctx)),
-        links: [{ label: L('Voir les pôles', 'See working groups'), url: '/poles', primary: true }],
-        suggestions: [L('Pôle échange des données', 'Data exchange group'), L('Pôle renforcement des compétences', 'Capacity building group')],
+        links: [{ label: L('Voir les commissions', 'See the committees'), url: '/commissions', primary: true }],
+        suggestions: [L('Commission échange des données', 'Data exchange committee'), L('Commission renforcement des compétences', 'Capacity building committee')],
       };
     },
   },
@@ -474,7 +490,7 @@ const INTENTS: Intent[] = [
           return L(`${g} : ${n} poste${n > 1 ? 's' : ''}`, `${g}: ${n} seat${n > 1 ? 's' : ''}`);
         }),
         links: [{ label: L('Voir le bureau', 'See the board'), url: '/le-reseau', fragment: 'bureau', primary: true }],
-        suggestions: [L('Fonctionnement du réseau', 'How the network works'), L('Quels sont les pôles ?', 'What are the working groups?')],
+        suggestions: [L('Fonctionnement du réseau', 'How the network works'), L('Quelles sont les commissions ?', 'What are the committees?')],
       };
     },
   },
@@ -518,7 +534,7 @@ const INTENTS: Intent[] = [
         L('Pour soutenir le réseau, remplissez le formulaire de la page Partenaires.', 'To support the network, fill in the form on the Partners page.'),
       ].filter(Boolean),
       links: [{ label: L('Devenir partenaire', 'Become a partner'), url: '/partenaires', primary: true }],
-      suggestions: [L('Pôle partenariats', 'Partnerships group'), L('Contacter le secrétariat', 'Contact the secretariat')],
+      suggestions: [L('Commission partenariats', 'Partnerships committee'), L('Contacter le secrétariat', 'Contact the secretariat')],
     }),
   },
   {
@@ -592,8 +608,8 @@ const INTENTS: Intent[] = [
       matched: true,
       paragraphs: [
         L(
-          "L'espace membre donne accès à l'annuaire, aux documents réservés, aux pôles et aux inscriptions. Connectez-vous avec votre e-mail ou votre compte Google.",
-          'The member area gives access to the directory, reserved documents, working groups and registrations. Log in with your email or Google account.',
+          "L'espace membre donne accès à l'annuaire, aux documents réservés, aux commissions et aux inscriptions. Connectez-vous avec votre e-mail ou votre compte Google.",
+          'The member area gives access to the directory, reserved documents, committees and registrations. Log in with your email or Google account.',
         ),
         L(
           "Première connexion : utilisez le lien reçu par e-mail après la validation de votre demande pour créer votre mot de passe.",
@@ -626,14 +642,14 @@ function starters(lang: Lang, url: string): string[] {
   if (url.startsWith('/adhesion')) {
     return [L('Quelles catégories de membres ?', 'What membership categories?'), L('Combien coûte la cotisation ?', 'How much is the fee?'), L('Combien de temps pour la validation ?', 'How long does approval take?'), L('Suivre ma demande', 'Track my application')];
   }
-  if (url.startsWith('/poles')) {
-    return [L('Quels sont les pôles ?', 'What are the working groups?'), L('Pôle échange des données', 'Data exchange group'), L('Comment rejoindre un pôle ?', 'How do I join a group?'), L('Comment adhérer ?', 'How do I join?')];
+  if (url.startsWith('/commissions')) {
+    return [L('Quelles sont les commissions ?', 'What are the committees?'), L('Commission échange des données', 'Data exchange committee'), L('Comment rejoindre une commission ?', 'How do I join a committee?'), L('Comment adhérer ?', 'How do I join?')];
   }
   if (url.startsWith('/ressources')) {
     return [L('Les statuts', 'The bylaws'), L('La note conceptuelle', 'The concept note'), L('Documents réservés aux membres', 'Members-only documents'), L('Comment me connecter ?', 'How do I log in?')];
   }
   if (url.startsWith('/partenaires')) {
-    return [L('Devenir partenaire', 'Become a partner'), L('Pôle partenariats', 'Partnerships group'), L('Contacter le secrétariat', 'Contact the secretariat')];
+    return [L('Devenir partenaire', 'Become a partner'), L('Commission partenariats', 'Partnerships committee'), L('Contacter le secrétariat', 'Contact the secretariat')];
   }
   return [L('Comment adhérer ?', 'How do I join?'), L('Prochains événements', 'Upcoming events'), L('Qui compose le bureau ?', 'Who sits on the board?'), L('Contacter le secrétariat', 'Contact the secretariat')];
 }
@@ -683,7 +699,7 @@ function compose(question: string, lang: Lang, now: number): AssistantReply {
   const top = scored.find((s) => s.score >= 1.5 && !(s.intent.id === 'salutation' && scored.some((o) => o !== s && o.score >= 1.5)));
   if (top) return top.intent.build(ctx);
 
-  // Aucun sujet : un pôle, un événement ou un document cité par son nom ?
+  // Aucun sujet : une commission, un événement ou un document cité par son nom ?
   for (const id of ['poles', 'evenements', 'ressources']) {
     const reply = INTENTS.find((i) => i.id === id)!.build(ctx);
     if (reply.topic !== id) return reply;

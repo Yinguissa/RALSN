@@ -1,8 +1,12 @@
 import { Pole } from '../models';
 
+// Commissions thématiques du réseau (appelées « pôles » dans le code).
+// Photos : déposer public/images/commissions/<slug>.jpg (format 16/9).
+
 export const POLES: Pole[] = [
   {
     slug: 'gouvernance',
+    image: '/images/commissions/gouvernance.jpg',
     name: 'Gouvernance électronique de la santé',
     short: 'Gouvernance',
     icon: 'shield',
@@ -15,6 +19,7 @@ export const POLES: Pole[] = [
   },
   {
     slug: 'donnees',
+    image: '/images/commissions/donnees.jpg',
     name: 'Échange des données de santé',
     short: 'Données',
     icon: 'share',
@@ -27,6 +32,7 @@ export const POLES: Pole[] = [
   },
   {
     slug: 'competences',
+    image: '/images/commissions/competences.jpg',
     name: 'Renforcement des compétences',
     short: 'Compétences',
     icon: 'graduation',
@@ -39,6 +45,7 @@ export const POLES: Pole[] = [
   },
   {
     slug: 'partenariats',
+    image: '/images/commissions/partenariats.jpg',
     name: 'Partenariats et alignement',
     short: 'Partenariats',
     icon: 'handshake',
@@ -51,6 +58,7 @@ export const POLES: Pole[] = [
   },
   {
     slug: 'communication',
+    image: '/images/commissions/communication.jpg',
     name: 'Communication et visibilité',
     short: 'Communication',
     icon: 'megaphone',
@@ -62,6 +70,7 @@ export const POLES: Pole[] = [
   },
   {
     slug: 'anciens',
+    image: '/images/commissions/anciens.jpg',
     name: 'Communauté des anciens directeurs',
     short: 'Anciens',
     icon: 'users',

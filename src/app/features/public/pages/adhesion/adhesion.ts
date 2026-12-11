@@ -21,7 +21,7 @@ export class AdhesionPage implements OnInit {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly membership = inject(MembershipService);
 
-  /** Pôle présélectionné depuis une page pôle (?pole=...). */
+  /** Commission présélectionnée depuis une page commission (?pole=...). */
   readonly pole = input<string>();
 
   protected readonly poles = toSignal(inject(ContentService).poles(), { initialValue: [] });
