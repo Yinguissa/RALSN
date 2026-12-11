@@ -1,121 +1,250 @@
-<header class="bo-page-head">
-  <div>
-    <p style="margin: 0 0 4px">{{ today | date: 'EEEE d MMMM' }}</p>
-    <h1>Bonjour {{ member().firstName }}</h1>
-  </div>
-  <div class="row">
-    <a class="icon-btn" routerLink="notifications" aria-label="Notifications">
-      <app-icon name="bell" [size]="18" />
-      @if (notifications.unread()) {
-        <span class="dot"></span>
-      }
-    </a>
-    <a class="btn btn--dark btn--sm" routerLink="annuaire">
-      <app-icon name="search" [size]="16" />
-      Chercher un membre
-    </a>
-  </div>
-</header>
+<!-- Bandeau d'accueil -->
+<section class="d-hero" appReveal="fade">
+  <svg class="d-hero__rays" viewBox="-220 -220 440 440" aria-hidden="true">
+    <circle r="64" />
+    @for (a of rays; track a) {
+      <line x1="0" y1="-82" x2="0" [attr.y2]="$even ? -210 : -150" [attr.transform]="'rotate(' + a + ')'" />
+    }
+  </svg>
 
-<div class="bo-grid bo-grid--3">
-  <div class="member-card on-dark">
-    <div class="row" style="justify-content: space-between">
-      <span class="small" style="opacity: 0.7">CARTE DE MEMBRE 2027</span>
-      <span class="tag" [class.tag--green]="member().feeStatus === 'a-jour'" [class.tag--gold]="member().feeStatus !== 'a-jour'">
-        {{ fees[member().feeStatus] }}
-      </span>
-    </div>
-    <div>
-      <h2>{{ member().firstName }} {{ member().lastName }}</h2>
-      <p>{{ categories[member().category] }}, n° {{ member().number }}</p>
-      <p>{{ member().country }}</p>
-    </div>
-    <div class="row" style="justify-content: space-between">
-      <span class="small" style="opacity: 0.7">Renouvellement le 31 décembre</span>
-      @if (member().feeStatus !== 'a-jour') {
-        <a class="btn btn--light btn--sm" routerLink="cotisation">Payer 2027</a>
-      } @else {
-        <a class="btn btn--ghost-light btn--sm" routerLink="cotisation">Mes reçus</a>
+  <div class="d-hero__text">
+    <span class="d-hero__date">{{ today | date: 'EEEE d MMMM y' }}</span>
+    <h1>{{ greeting() }} {{ member().firstName }}</h1>
+    <p>
+      Bienvenue dans votre espace membre du RALSN. Membre depuis le {{ member().joinedAt | date: 'd MMMM y' }}.
+      @if (unreadTotal()) {
+        <strong>{{ unreadTotal() }} nouveau{{ unreadTotal() > 1 ? 'x' : '' }} message{{ unreadTotal() > 1 ? 's' : '' }}</strong> vous attend{{ unreadTotal() > 1 ? 'ent' : '' }} dans vos commissions.
       }
+    </p>
+    <div class="d-hero__actions">
+      <a class="btn btn--laurel" routerLink="commissions">
+        <app-icon name="layers" [size]="17" />
+        Mes commissions
+        @if (unreadTotal()) {
+          <span class="d-hero__count">{{ unreadTotal() }}</span>
+        }
+      </a>
+      <a class="btn btn--ghost-light" routerLink="annuaire"><app-icon name="users" [size]="17" />Annuaire</a>
+      <a class="btn btn--ghost-light" routerLink="documents"><app-icon name="folder" [size]="17" />Documents</a>
     </div>
   </div>
 
-  <div class="bo-card">
-    <div class="card-head">
-      <h3>Mes prochains événements</h3>
-      <a class="link" routerLink="evenements">Agenda</a>
+  <!-- Carte de membre numérique -->
+  <div class="d-card" appReveal="scale" [revealDelay]="120">
+    <div class="d-card__top">
+      <span class="d-card__mark"><img src="images/logo-ralsn.png" alt="" /></span>
+      <span class="d-card__year">Carte de membre {{ today.getFullYear() + (today.getMonth() === 11 ? 1 : 0) }}</span>
     </div>
-    <div class="stack" style="gap: 10px">
-      @for (e of nextEvents(); track e.slug) {
-        <div class="ev">
-          <span class="date-box" [class.date-box--light]="!events.registrations().includes(e.slug)">
-            <small>{{ e.date | date: 'MMM' }}</small>
-            <strong>{{ e.date | date: 'd' }}</strong>
+    <div class="d-card__id">
+      <app-member-avatar [member]="member()" [size]="54" />
+      <div>
+        <strong>{{ member().firstName }} {{ member().lastName }}</strong>
+        <span>{{ categories[member().category] }}</span>
+      </div>
+    </div>
+    <div class="d-card__bottom">
+      <dl>
+        <div><dt>N°</dt><dd>{{ member().number }}</dd></div>
+        <div><dt>Pays</dt><dd>{{ member().country }}</dd></div>
+        <div>
+          <dt>Cotisation</dt>
+          <dd><span class="d-card__fee" [class.is-late]="member().feeStatus !== 'a-jour'">{{ fees[member().feeStatus] }}</span></dd>
+        </div>
+      </dl>
+      <span class="d-card__qr"><app-qr-badge [value]="'RALSN-' + member().number" [size]="64" /></span>
+    </div>
+  </div>
+</section>
+
+<!-- Chiffres du réseau -->
+<section class="d-stats">
+  @for (s of [
+    { icon: 'users', value: stats().members, label: 'Membres actifs', note: 'dans le réseau' },
+    { icon: 'globe', value: stats().countries, label: 'Pays représentés', note: 'sur 55 États' },
+    { icon: 'layers', value: stats().commissions, label: 'Commissions', note: member().poles.length + ' rejointes' },
+    { icon: 'calendar', value: stats().events, label: 'Événements à venir', note: events.registrations().length + (events.registrations().length > 1 ? ' inscriptions' : ' inscription') }
+  ]; track s.label; let i = $index) {
+    <div class="d-stat" appReveal [revealDelay]="i * 70">
+      <span class="d-stat__icon"><app-icon [name]="s.icon" [size]="20" /></span>
+      <strong [appCountUp]="s.value" [countDuration]="1200"></strong>
+      <span class="d-stat__label">{{ s.label }}</span>
+      <small>{{ s.note }}</small>
+    </div>
+  }
+</section>
+
+<div class="d-grid">
+  <div class="d-col">
+    <!-- Mes commissions -->
+    <section class="m-card" appReveal>
+      <div class="m-card__head">
+        <h2>Mes commissions</h2>
+        <a class="btn btn--outline btn--sm" routerLink="commissions">Gérer</a>
+      </div>
+      @for (c of myCommissions(); track c.slug) {
+        <a class="d-com" [routerLink]="['commissions', c.slug]">
+          <span class="d-com__icon"><app-icon [name]="c.icon" [size]="20" /></span>
+          <span class="d-com__body">
+            <strong>{{ c.name }}</strong>
+            <small>
+              {{ c.count }} membres
+              @if (c.next) {
+                · Prochaine réunion le {{ c.next.at | date: 'd MMM, HH:mm' }}
+              }
+            </small>
           </span>
-          <div class="list-body">
-            <strong>{{ e.title }}</strong>
-            <span>{{ e.place }}, {{ e.time }}</span>
-          </div>
-          @if (events.registrations().includes(e.slug)) {
-            <span class="link">Confirmé</span>
-          } @else {
-            <button class="btn btn--dark btn--sm" type="button" (click)="events.register(e.slug).subscribe()">S'inscrire</button>
+          @if (c.unread) {
+            <span class="d-com__new">{{ c.unread }} nouveau{{ c.unread > 1 ? 'x' : '' }}</span>
           }
+          <span class="d-com__open">Ouvrir l’espace <app-icon name="arrow" [size]="15" /></span>
+        </a>
+      } @empty {
+        <div class="d-empty">
+          <app-icon name="layers" [size]="28" />
+          <p>Vous n’avez encore rejoint aucune commission.</p>
+          <a class="btn btn--brand btn--sm" routerLink="commissions">Choisir une commission</a>
         </div>
       }
-    </div>
-  </div>
+    </section>
 
-  <div class="badge-card">
-    <span class="small" style="font-weight: 700">VOTRE BADGE D'ENTRÉE</span>
-    @if (badgeEvent(); as e) {
-      <div class="row" style="align-items: flex-end; flex-wrap: nowrap">
-        <app-qr-badge [value]="member().number + e.slug" [size]="96" />
-        <p class="small" style="margin: 0">Présentez ce code à l'accueil : {{ e.title }}. Il fonctionne aussi hors connexion dans l'application.</p>
-      </div>
-    } @else {
-      <p class="small">Inscrivez-vous à un événement pour obtenir votre badge.</p>
-    }
-  </div>
-</div>
-
-<div class="bo-grid bo-grid--2" style="margin-top: 16px">
-  <div class="bo-card">
-    <div class="card-head">
-      <h3>Dans mes commissions</h3>
-      <a class="link" routerLink="poles">Tout voir</a>
-    </div>
-    <ul class="list">
-      @for (a of activities(); track $index) {
-        <li>
-          <span class="avatar avatar--sm" [style.background]="a.color">{{ a.initials }}</span>
-          <div class="list-body">
-            <strong style="font-weight: 500"><b>{{ a.who }}</b> {{ a.text }}</strong>
-            <span>{{ a.pole }}, {{ a.when }}</span>
-          </div>
-        </li>
-      }
-    </ul>
-  </div>
-
-  <div class="bo-card">
-    <div class="card-head">
-      <h3>Documents récents</h3>
-      <a class="link" routerLink="documents">Bibliothèque</a>
-    </div>
-    <ul class="list">
-      @for (d of recentDocs(); track d.id; let first = $first) {
-        <li>
-          <span class="file-icon" [class.is-xls]="d.type === 'XLS'" [class.is-doc]="d.type === 'DOC'">{{ d.type }}</span>
-          <div class="list-body">
-            <strong>{{ d.title }}</strong>
-            <span>{{ d.category }}, {{ d.size }}</span>
-          </div>
-          @if (first) {
-            <span class="tag tag--dark">Nouveau</span>
+    <!-- Fil des commissions -->
+    @if (feed().length) {
+      <section class="m-card" appReveal>
+        <div class="m-card__head">
+          <h2>Dernières discussions</h2>
+          <span class="small muted">Dans vos commissions</span>
+        </div>
+        <ul class="d-feed">
+          @for (f of feed(); track f.id) {
+            <li>
+              <app-member-avatar [member]="f.author" [size]="40" />
+              <div>
+                <p class="d-feed__meta">
+                  <strong>{{ f.author?.firstName }} {{ f.author?.lastName }}</strong>
+                  <span>{{ f.at | ago }}</span>
+                  @if (f.unread) {
+                    <span class="m-pill m-pill--green">Nouveau</span>
+                  }
+                </p>
+                <p class="d-feed__text">{{ f.text }}</p>
+                <a class="d-feed__where" [routerLink]="['commissions', f.pole?.slug]">
+                  <app-icon [name]="f.pole?.icon ?? 'layers'" [size]="14" />{{ f.pole?.short }}
+                </a>
+              </div>
+            </li>
           }
-        </li>
-      }
-    </ul>
+        </ul>
+      </section>
+    }
+
+    <!-- Événements -->
+    <section class="m-card" appReveal>
+      <div class="m-card__head">
+        <h2>Prochains événements</h2>
+        <a class="btn btn--outline btn--sm" routerLink="/evenements">Tout l’agenda</a>
+      </div>
+      <ul class="d-events">
+        @for (e of nextEvents(); track e.slug) {
+          <li>
+            <span class="d-events__date">
+              <small>{{ e.date | date: 'MMM' }}</small>
+              <strong>{{ e.date | date: 'd' }}</strong>
+            </span>
+            <div class="d-events__body">
+              <a [routerLink]="['/evenements', e.slug]">{{ e.title }}</a>
+              <span><app-icon [name]="e.online ? 'globe' : 'pin'" [size]="14" />{{ e.place }} · {{ e.time }}</span>
+            </div>
+            @if (events.registrations().includes(e.slug)) {
+              <span class="m-pill m-pill--green"><app-icon name="check" [size]="13" />Inscrit</span>
+            } @else {
+              <button class="btn btn--brand btn--sm" type="button" (click)="events.register(e.slug).subscribe()">S’inscrire</button>
+            }
+          </li>
+        }
+      </ul>
+    </section>
   </div>
+
+  <aside class="d-col">
+    <!-- Profil -->
+    @if (score() < 100) {
+      <section class="m-card d-profile" appReveal>
+        <div class="d-profile__top">
+          <svg class="d-ring" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="26" />
+            <circle cx="32" cy="32" r="26" class="d-ring__bar" [attr.stroke-dasharray]="ring" [attr.stroke-dashoffset]="ring * (1 - score() / 100)" />
+          </svg>
+          <strong class="d-ring__value">{{ score() }}%</strong>
+          <div>
+            <h3>Complétez votre profil</h3>
+            <p>Un profil complet aide les autres membres à vous trouver.</p>
+          </div>
+        </div>
+        <ul class="d-steps">
+          @for (s of steps(); track s.key) {
+            <li [class.is-done]="s.done">
+              <span class="d-steps__check"><app-icon [name]="s.done ? 'check' : 'plus'" [size]="13" /></span>
+              @if (s.done) {
+                <span>{{ s.label }}</span>
+              } @else {
+                <a routerLink="profil" [fragment]="s.anchor">{{ s.label }}</a>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <!-- Badge -->
+    @if (badgeEvent(); as e) {
+      <section class="m-card d-badge" appReveal>
+        <span class="m-pill m-pill--gold">Badge d’entrée</span>
+        <div class="d-badge__row">
+          <app-qr-badge [value]="member().number + e.slug" [size]="84" />
+          <div>
+            <strong>{{ e.title }}</strong>
+            <small>{{ e.date | date: 'EEEE d MMMM' }}</small>
+            <a class="link" routerLink="evenements">Voir mes badges</a>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Documents -->
+    <section class="m-card" appReveal>
+      <div class="m-card__head">
+        <h3>Documents réservés</h3>
+        <a class="link" routerLink="documents">Tout voir</a>
+      </div>
+      <ul class="d-docs">
+        @for (d of recentDocs(); track d.id; let first = $first) {
+          <li>
+            <a [routerLink]="'documents'" [queryParams]="{ doc: d.id }">
+              <span class="file-icon" [class.is-xls]="d.type === 'XLS'" [class.is-doc]="d.type === 'DOC'">{{ d.type }}</span>
+              <span>
+                <strong>{{ d.title }}</strong>
+                <small>{{ d.category }} · {{ d.date | date: 'd MMM' }}</small>
+              </span>
+              @if (first) {
+                <span class="m-pill m-pill--dark">Nouveau</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- Annuaire -->
+    <section class="m-card d-dir" appReveal>
+      <div class="d-dir__faces">
+        @for (f of faces(); track f.id) {
+          <app-member-avatar [member]="f" [size]="40" />
+        }
+        <span class="d-dir__more">+{{ stats().members - faces().length - 1 }}</span>
+      </div>
+      <h3>Explorer l’annuaire</h3>
+      <p>{{ stats().members }} responsables de santé numérique dans {{ stats().countries }} pays. Trouvez le bon interlocuteur en quelques secondes.</p>
+      <a class="btn btn--brand btn--block" routerLink="annuaire">Ouvrir l’annuaire</a>
+    </section>
+  </aside>
 </div>

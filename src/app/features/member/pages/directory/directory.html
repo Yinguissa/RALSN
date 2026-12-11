@@ -1,89 +1,126 @@
-<header class="bo-page-head">
+<app-watermark [member]="me()" />
+
+<header class="m-head">
   <div>
+    <span class="m-head__kicker"><app-icon name="users" [size]="15" />Le réseau</span>
     <h1>Annuaire des membres</h1>
-    <p>{{ results().length }} membres trouvés</p>
+    <p>{{ listed().length }} responsables de santé numérique dans {{ countries() }} pays. Trouvez un collègue par nom, pays, organisation ou commission.</p>
   </div>
+  <span class="m-confidential"><app-icon name="lock" [size]="14" />Confidentiel, réservé aux membres</span>
 </header>
 
-<div class="toolbar">
-  <label class="search">
-    <app-icon name="search" [size]="18" />
+<div class="dir-tools">
+  <label class="m-input dir-tools__search">
+    <app-icon name="search" [size]="19" />
     <span class="sr-only">Rechercher</span>
-    <input type="search" placeholder="Nom, pays, organisation" [value]="search.text()" (input)="search.set($any($event.target).value)" />
+    <input type="search" placeholder="Nom, organisation, fonction, pays…" [value]="search.text()" (input)="search.set($any($event.target).value)" />
   </label>
-  <select [value]="region()" (change)="search.filter(region, $event)" aria-label="Sous-région">
+  <select class="dir-select" [value]="region()" (change)="search.filter(region, $event)" aria-label="Sous-région">
     <option value="">Toutes les sous-régions</option>
     @for (r of regions; track r) {
       <option [value]="r">{{ r }}</option>
     }
   </select>
-  <select [value]="pole()" (change)="search.filter(pole, $event)" aria-label="Commission">
+  <select class="dir-select" [value]="pole()" (change)="search.filter(pole, $event)" aria-label="Commission">
     <option value="">Toutes les commissions</option>
     @for (p of poles(); track p.slug) {
       <option [value]="p.slug">{{ p.short }}</option>
     }
   </select>
+  <div class="dir-view" role="group" aria-label="Affichage">
+    <button type="button" [class.is-active]="view() === 'grid'" (click)="view.set('grid')" aria-label="Cartes"><app-icon name="grid" [size]="18" /></button>
+    <button type="button" [class.is-active]="view() === 'list'" (click)="view.set('list')" aria-label="Liste"><app-icon name="list" [size]="18" /></button>
+  </div>
 </div>
+
+<p class="dir-count">
+  <strong>{{ results().length }}</strong> membre{{ results().length > 1 ? 's' : '' }}
+  @if (filtered()) {
+    · <button type="button" class="link" (click)="reset()">Effacer les filtres</button>
+  }
+</p>
 
 @if (search.pending()) {
   <app-skeleton variant="cards" [count]="6" />
 } @else {
-<div class="cards" #top>
-  @for (m of pager.items(); track m.id) {
-    <button class="person" type="button" (click)="selected.set(m)">
-      <span class="avatar" [style.background]="m.color">{{ m.firstName | initials: m.lastName }}</span>
-      <strong>{{ m.firstName }} {{ m.lastName }}</strong>
-      <span class="muted small">{{ m.title }}</span>
-      <span class="small"><app-icon name="pin" [size]="14" /> {{ m.country }}</span>
-      <div class="chips">
-        @for (p of m.poles; track p) {
-          <span class="tag">{{ poleName(p) }}</span>
-        }
+  <div #top [class]="view() === 'grid' ? 'dir-grid' : 'dir-list'">
+    @for (m of pager.items(); track m.id) {
+      <article class="person" [class.is-me]="m.id === me().id">
+        <button type="button" class="person__main" (click)="open(m)">
+          <app-member-avatar [member]="m" [size]="view() === 'grid' ? 64 : 48" />
+          <span class="person__id">
+            <strong>{{ m.firstName }} {{ m.lastName.toUpperCase() }}</strong>
+            <span class="person__title">{{ m.title }}</span>
+            <span class="person__org">{{ m.organization }}<span class="person__dot">·</span><app-icon name="pin" [size]="13" />{{ m.city ? m.city + ', ' : '' }}{{ m.country }}</span>
+          </span>
+        </button>
+        <div class="person__tags">
+          @for (p of m.poles; track p) {
+            <span>{{ poleName(p) }}</span>
+          }
+        </div>
+        <div class="person__actions">
+          <a [href]="'mailto:' + m.email" aria-label="Écrire un e-mail" title="Écrire"><app-icon name="mail" [size]="17" /></a>
+          @if (linkedin(m); as li) {
+            <a [href]="li" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><app-icon name="linkedin" [size]="17" /></a>
+          }
+          <button type="button" class="person__more" (click)="open(m)">Voir le profil</button>
+        </div>
+      </article>
+    } @empty {
+      <div class="m-card empty" style="grid-column: 1 / -1">
+        <strong>Aucun membre ne correspond</strong>
+        <button class="link" type="button" (click)="reset()">Effacer les filtres</button>
       </div>
-    </button>
-  } @empty {
-    <div class="bo-card empty" style="grid-column: 1 / -1">
-      <strong>Aucun membre ne correspond</strong>
-      <button class="link" type="button" (click)="reset()">Effacer les filtres</button>
-    </div>
-  }
-</div>
-<app-pagination [pager]="pager" [anchor]="top" />
+    }
+  </div>
+  <app-pagination [pager]="pager" [anchor]="top" />
 }
 
+<!-- Fiche du membre -->
 @if (selected(); as m) {
-  <div class="modal-backdrop" (click)="selected.set(null)">
-    <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="m.firstName + ' ' + m.lastName" (click)="$event.stopPropagation()">
-      <div class="modal-head">
-        <div class="row" style="flex-wrap: nowrap">
-          <span class="avatar avatar--lg" [style.background]="m.color">{{ m.firstName | initials: m.lastName }}</span>
-          <div>
-            <h2 style="font-size: 1.4rem; margin: 0">{{ m.firstName }} {{ m.lastName }}</h2>
-            <p class="muted small" style="margin: 0">{{ m.title }}</p>
-          </div>
-        </div>
-        <button class="icon-btn" type="button" (click)="selected.set(null)" aria-label="Fermer"><app-icon name="close" [size]="18" /></button>
+  <div class="drawer-backdrop" (click)="close()"></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" [attr.aria-label]="m.firstName + ' ' + m.lastName">
+    <div class="drawer-panel__cover">
+      <button class="drawer-panel__close" type="button" (click)="close()" aria-label="Fermer"><app-icon name="close" [size]="18" /></button>
+    </div>
+    <div class="drawer-panel__body">
+      <app-member-avatar class="drawer-panel__avatar" [member]="m" [size]="96" />
+      <h2>{{ m.firstName }} {{ m.lastName.toUpperCase() }}</h2>
+      <p class="drawer-panel__title">{{ m.title }}</p>
+      <p class="drawer-panel__org"><app-icon name="pin" [size]="14" />{{ m.organization }}, {{ m.city ? m.city + ', ' : '' }}{{ m.country }}</p>
+
+      <div class="drawer-panel__actions">
+        <a class="btn btn--brand btn--sm" [href]="'mailto:' + m.email"><app-icon name="mail" [size]="16" />Écrire</a>
+        @if (linkedin(m); as li) {
+          <a class="btn btn--outline btn--sm" [href]="li" target="_blank" rel="noopener"><app-icon name="linkedin" [size]="16" />LinkedIn</a>
+        }
       </div>
+
       @if (m.bio) {
+        <h3>Présentation</h3>
         <p>{{ m.bio }}</p>
       }
-      <dl class="facts" style="margin: 0 0 20px">
-        <div><dt>Organisation</dt><dd>{{ m.organization }}</dd></div>
-        <div><dt>Pays</dt><dd>{{ m.country }}</dd></div>
-        <div><dt>Sous-région</dt><dd>{{ m.subRegion }}</dd></div>
+
+      @if (m.poles.length) {
+        <h3>Commissions</h3>
+        <div class="person__tags">
+          @for (p of m.poles; track p) {
+            <span>{{ poleName(p) }}</span>
+          }
+        </div>
+      }
+
+      <h3>Informations</h3>
+      <dl class="drawer-panel__facts">
         <div><dt>Catégorie</dt><dd>{{ categories[m.category] }}</dd></div>
-        <div><dt>Membre depuis</dt><dd>{{ m.joinedAt }}</dd></div>
-        <div><dt>N°</dt><dd>{{ m.number }}</dd></div>
+        <div><dt>Sous-région</dt><dd>{{ m.subRegion }}</dd></div>
+        <div><dt>Membre depuis</dt><dd>{{ m.joinedAt | date: 'd MMMM y' }}</dd></div>
+        <div><dt>E-mail</dt><dd>{{ m.email }}</dd></div>
+        @if (m.phone && !m.phone.includes('[')) {
+          <div><dt>Téléphone</dt><dd>{{ m.phone }}</dd></div>
+        }
       </dl>
-      <div class="row">
-        <a class="btn btn--dark btn--sm" [href]="'mailto:' + m.email"><app-icon name="mail" [size]="16" />Écrire</a>
-        @if (m.linkedin) {
-          <a class="btn btn--outline btn--sm" [href]="m.linkedin" target="_blank" rel="noopener"><app-icon name="linkedin" [size]="16" />LinkedIn</a>
-        }
-        @if (m.phone) {
-          <span class="small muted">{{ m.phone }}</span>
-        }
-      </div>
     </div>
-  </div>
+  </aside>
 }

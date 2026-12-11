@@ -11,7 +11,7 @@ import { Pager } from '../../../../shared/utils';
   selector: 'app-my-events-page',
   imports: [DatePipe, RouterLink, QrBadge, Pagination],
   template: `
-    <header class="bo-page-head">
+    <header class="m-head">
       <div>
         <h1>Mes événements</h1>
         <p>Vos inscriptions et vos badges d'entrée.</p>
@@ -22,7 +22,7 @@ import { Pager } from '../../../../shared/utils';
     <h2 style="font-size: 1.1rem">Mes inscriptions</h2>
     <div class="bo-grid bo-grid--2" style="margin-bottom: 36px">
       @for (e of mine(); track e.slug) {
-        <div class="bo-card row" style="flex-wrap: nowrap; align-items: flex-start">
+        <div class="m-card row" style="flex-wrap: nowrap; align-items: flex-start">
           <app-qr-badge [value]="member().number + e.slug" [size]="92" />
           <div style="flex: 1">
             <span class="tag">{{ e.type }}</span>
@@ -35,7 +35,7 @@ import { Pager } from '../../../../shared/utils';
           </div>
         </div>
       } @empty {
-        <div class="bo-card empty" style="grid-column: 1 / -1">
+        <div class="m-card empty" style="grid-column: 1 / -1">
           <strong>Aucune inscription</strong>
           Choisissez un événement ci-dessous.
         </div>
@@ -43,7 +43,7 @@ import { Pager } from '../../../../shared/utils';
     </div>
 
     <h2 style="font-size: 1.1rem">À venir</h2>
-    <div class="bo-card">
+    <div class="m-card">
       <ul class="list">
         @for (e of pager.items(); track e.slug) {
           <li>
@@ -52,7 +52,7 @@ import { Pager } from '../../../../shared/utils';
               <strong>{{ e.title }}</strong>
               <span>{{ e.place }}, {{ e.time }}</span>
             </div>
-            <button class="btn btn--dark btn--sm" type="button" (click)="events.register(e.slug).subscribe()">S'inscrire</button>
+            <button class="btn btn--brand btn--sm" type="button" (click)="events.register(e.slug).subscribe()">S'inscrire</button>
           </li>
         } @empty {
           <li class="small muted">Vous êtes inscrit à tous les événements à venir.</li>

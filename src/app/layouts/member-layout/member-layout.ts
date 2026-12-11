@@ -1,36 +1,70 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { CATEGORY_LABELS, FEE_LABELS } from '../../core/models/labels';
 import { AuthService } from '../../core/services/auth.service';
+import { CommissionSpaceService } from '../../core/services/commission-space.service';
+import { injectCurrentMember } from '../../core/services/current-member';
 import { NotificationsService } from '../../core/services/notifications.service';
 import { Icon, Logo } from '../../shared/components';
-import { InitialsPipe } from '../../shared/pipes/initials.pipe';
+import { CommandPalette } from '../../features/member/components/command-palette';
+import { MemberAvatar } from '../../features/member/components/member-avatar';
 import { SidebarState } from '../shell/sidebar-state';
 
-// Gabarit à barre latérale verte et or, repliable (styles dans src/styles/_shell.scss).
+interface NavItem {
+  label: string;
+  link: string;
+  icon: string;
+  exact?: boolean;
+  badge?: () => number;
+}
+
+// Espace membre : barre latérale verte et or avec la carte du membre, barre du haut
+// avec recherche rapide (Ctrl+K) et notifications. Styles : src/styles/_shell.scss et _member.scss.
 @Component({
   selector: 'app-member-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, Icon, InitialsPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, Logo, Icon, MemberAvatar, CommandPalette],
   templateUrl: './member-layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'sidebar.mobileOpen.set(false)' },
+  host: { '(document:keydown.escape)': 'sidebar.mobileOpen.set(false); bellOpen.set(false)' },
 })
 export class MemberLayout {
   protected readonly auth = inject(AuthService);
   protected readonly notifications = inject(NotificationsService);
+  private readonly space = inject(CommissionSpaceService);
   private readonly router = inject(Router);
   protected readonly sidebar = inject(SidebarState);
+  protected readonly member = injectCurrentMember();
+  protected readonly categories = CATEGORY_LABELS;
+  protected readonly fees = FEE_LABELS;
 
-  protected readonly nav = [
-    { label: 'Tableau de bord', link: '/espace-membre', icon: 'home', exact: true },
-    { label: 'Annuaire', link: '/espace-membre/annuaire', icon: 'users' },
-    { label: 'Mes commissions', link: '/espace-membre/poles', icon: 'layers' },
-    { label: 'Documents', link: '/espace-membre/documents', icon: 'folder' },
-    { label: 'Événements', link: '/espace-membre/evenements', icon: 'calendar' },
-    { label: 'Cotisation', link: '/espace-membre/cotisation', icon: 'card' },
-    { label: 'Notifications', link: '/espace-membre/notifications', icon: 'bell' },
-    { label: 'Mon profil', link: '/espace-membre/profil', icon: 'user' },
+  protected readonly paletteOpen = signal(false);
+  protected readonly bellOpen = signal(false);
+  protected readonly isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+
+  protected readonly unreadCommissions = computed(() => this.space.unreadFor(this.member().poles));
+
+  protected readonly groups: { title: string; items: NavItem[] }[] = [
+    {
+      title: 'Mon espace',
+      items: [
+        { label: 'Tableau de bord', link: '/espace-membre', icon: 'home', exact: true },
+        { label: 'Mon profil', link: '/espace-membre/profil', icon: 'user' },
+        { label: 'Notifications', link: '/espace-membre/notifications', icon: 'bell', badge: () => this.notifications.unread() },
+        { label: 'Cotisation', link: '/espace-membre/cotisation', icon: 'card' },
+      ],
+    },
+    {
+      title: 'Le réseau',
+      items: [
+        { label: 'Mes commissions', link: '/espace-membre/commissions', icon: 'layers', badge: () => this.unreadCommissions() },
+        { label: 'Annuaire des membres', link: '/espace-membre/annuaire', icon: 'users' },
+        { label: 'Documents réservés', link: '/espace-membre/documents', icon: 'folder' },
+        { label: 'Mes événements', link: '/espace-membre/evenements', icon: 'calendar' },
+      ],
+    },
   ];
 
   constructor() {
@@ -39,7 +73,10 @@ export class MemberLayout {
         filter((e) => e instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.sidebar.mobileOpen.set(false));
+      .subscribe(() => {
+        this.sidebar.mobileOpen.set(false);
+        this.bellOpen.set(false);
+      });
   }
 
   logout() {

@@ -1,0 +1,243 @@
+@if (pole(); as p) {
+  @if (joined()) {
+    <app-watermark [member]="member()" />
+  }
+
+  <a class="s-back" routerLink="/espace-membre/commissions"><app-icon name="arrow" [size]="16" />Mes commissions</a>
+
+  <!-- Bandeau de la commission -->
+  <section class="s-hero">
+    <span class="s-hero__num" aria-hidden="true">{{ number() }}</span>
+    <div class="s-hero__main">
+      <span class="s-hero__icon"><app-icon [name]="p.icon" [size]="28" /></span>
+      <div>
+        <span class="s-hero__kicker">Commission {{ number() }} · Espace réservé</span>
+        <h1>{{ p.name }}</h1>
+        <p>{{ p.mission }}</p>
+        <div class="s-hero__meta">
+          <span><app-icon name="users" [size]="15" />{{ members().length }} membres</span>
+          <span><app-icon name="user" [size]="15" />{{ p.lead }}</span>
+        </div>
+      </div>
+    </div>
+
+    @if (next(); as n) {
+      <div class="s-meet">
+        <span class="s-meet__label">Prochaine réunion</span>
+        <strong>{{ n.at | date: 'EEEE d MMMM' }}</strong>
+        <span>{{ n.at | date: 'HH:mm' }} GMT · {{ n.place }}</span>
+        <div class="s-meet__actions">
+          @if (n.online) {
+            <button type="button" class="btn btn--laurel btn--sm"><app-icon name="video" [size]="16" />Rejoindre</button>
+          }
+          <a class="btn btn--ghost-light btn--sm" [href]="ics(n)" [download]="p.slug + '-reunion.ics'"><app-icon name="calendar" [size]="16" />Agenda</a>
+        </div>
+      </div>
+    }
+  </section>
+
+  @if (!joined()) {
+    <div class="m-card s-locked">
+      <span class="s-locked__icon"><app-icon name="lock" [size]="26" /></span>
+      <h2>Espace réservé aux membres de la commission</h2>
+      <p>Rejoignez la commission pour lire les discussions, accéder aux documents partagés et participer aux réunions.</p>
+      <button type="button" class="btn btn--brand" (click)="join()"><app-icon name="plus" [size]="16" />Rejoindre la commission</button>
+    </div>
+  } @else {
+    <nav class="m-tabs s-tabs" aria-label="Sections de l’espace">
+      <button type="button" [class.is-active]="tab() === 'discussion'" (click)="tab.set('discussion')">
+        <app-icon name="chat" [size]="17" />Discussion
+        @if (unreadCount()) {
+          <span class="m-badge">{{ unreadCount() }}</span>
+        }
+      </button>
+      <button type="button" [class.is-active]="tab() === 'documents'" (click)="tab.set('documents')">
+        <app-icon name="folder" [size]="17" />Documents <small>{{ documents().length }}</small>
+      </button>
+      <button type="button" [class.is-active]="tab() === 'reunions'" (click)="tab.set('reunions')">
+        <app-icon name="calendar" [size]="17" />Réunions
+      </button>
+      <button type="button" [class.is-active]="tab() === 'membres'" (click)="tab.set('membres')">
+        <app-icon name="users" [size]="17" />Membres <small>{{ members().length }}</small>
+      </button>
+    </nav>
+
+    @switch (tab()) {
+      @case ('discussion') {
+        <div class="s-layout">
+          <div class="s-thread">
+            <form class="m-card s-compose" (submit)="$event.preventDefault(); publish()">
+              <app-member-avatar [member]="member()" [size]="42" />
+              <div class="s-compose__body">
+                <textarea
+                  rows="2"
+                  placeholder="Partagez une information, posez une question à la commission…"
+                  [value]="draft()"
+                  (input)="draft.set($any($event.target).value)"
+                  (keydown.control.enter)="publish()"
+                  (keydown.meta.enter)="publish()"
+                  aria-label="Votre message"
+                ></textarea>
+                <div class="s-compose__bar">
+                  <span class="small muted">Visible par les {{ members().length }} membres de la commission</span>
+                  <button class="btn btn--brand btn--sm" type="submit" [disabled]="!draft().trim()"><app-icon name="send" [size]="15" />Publier</button>
+                </div>
+              </div>
+            </form>
+
+            @for (m of messages(); track m.id) {
+              <article class="m-card s-msg" [class.is-pinned]="m.pinned" [class.is-fresh]="m.fresh">
+                @if (m.pinned) {
+                  <span class="s-msg__pin"><app-icon name="star" [size]="13" />Message épinglé</span>
+                }
+                <header class="s-msg__head">
+                  <app-member-avatar [member]="m.author" [size]="42" />
+                  <div>
+                    <strong>{{ m.author?.firstName }} {{ m.author?.lastName }}</strong>
+                    <span>{{ m.author?.title }} · {{ m.author?.country }}</span>
+                  </div>
+                  <time [attr.datetime]="m.at">{{ m.at | ago }}</time>
+                  @if (m.fresh) {
+                    <span class="m-pill m-pill--green">Nouveau</span>
+                  }
+                </header>
+                <p class="s-msg__text">{{ m.text }}</p>
+                <div class="s-msg__actions">
+                  <button type="button" [class.is-on]="m.liked" (click)="space.toggleLike(m.id, member().id)">
+                    <app-icon name="thumb-up" [size]="16" />{{ m.likes.length || '' }} J’approuve
+                  </button>
+                  <button type="button" (click)="replyTo.set(replyTo() === m.id ? '' : m.id); replyDraft.set('')">
+                    <app-icon name="reply" [size]="16" />Répondre
+                  </button>
+                </div>
+
+                @if (m.replies.length || replyTo() === m.id) {
+                  <div class="s-replies">
+                    @for (r of m.replies; track $index) {
+                      <div class="s-reply">
+                        <app-member-avatar [member]="r.author" [size]="30" />
+                        <div>
+                          <p><strong>{{ r.author?.firstName }} {{ r.author?.lastName }}</strong> <span>{{ r.at | ago }}</span></p>
+                          <p>{{ r.text }}</p>
+                        </div>
+                      </div>
+                    }
+                    @if (replyTo() === m.id) {
+                      <form class="s-reply s-reply--form" (submit)="$event.preventDefault(); sendReply(m.id)">
+                        <app-member-avatar [member]="member()" [size]="30" />
+                        <label class="m-input">
+                          <input placeholder="Votre réponse" [value]="replyDraft()" (input)="replyDraft.set($any($event.target).value)" aria-label="Votre réponse" />
+                          <button type="submit" class="s-send" [disabled]="!replyDraft().trim()" aria-label="Envoyer"><app-icon name="send" [size]="16" /></button>
+                        </label>
+                      </form>
+                    }
+                  </div>
+                }
+              </article>
+            } @empty {
+              <div class="m-card empty"><strong>Aucun message pour l’instant</strong>Lancez la discussion.</div>
+            }
+          </div>
+
+          <aside class="s-side">
+            <div class="m-card">
+              <h3>Thèmes de travail</h3>
+              <div class="s-themes">
+                @for (t of p.themes; track t) {
+                  <span>{{ t }}</span>
+                }
+              </div>
+            </div>
+            <div class="m-card">
+              <div class="m-card__head">
+                <h3>Membres</h3>
+                <button type="button" class="link" (click)="tab.set('membres')">Tout voir</button>
+              </div>
+              <div class="s-faces">
+                @for (f of members().slice(0, 8); track f.id) {
+                  <app-member-avatar [member]="f" [size]="38" [title]="f.firstName + ' ' + f.lastName" />
+                }
+              </div>
+            </div>
+            <div class="m-card s-tip">
+              <app-icon name="lock" [size]="18" />
+              <p>Les échanges de cet espace sont confidentiels. Chaque page porte un filigrane à votre nom.</p>
+            </div>
+          </aside>
+        </div>
+      }
+
+      @case ('documents') {
+        <div class="m-card">
+          <div class="m-card__head">
+            <h2>Documents partagés</h2>
+            <span class="m-confidential"><app-icon name="lock" [size]="14" />Réservé à la commission</span>
+          </div>
+          <ul class="s-docs">
+            @for (d of documents(); track d.id) {
+              <li>
+                <span class="file-icon" [class.is-xls]="d.type === 'XLS'" [class.is-doc]="d.type === 'DOC'">{{ d.type }}</span>
+                <div>
+                  <strong>{{ d.title }}</strong>
+                  <small>{{ d.category }} · {{ d.date | date: 'd MMMM y' }}</small>
+                </div>
+                <a class="btn btn--outline btn--sm" routerLink="/espace-membre/documents" [queryParams]="{ doc: d.id }"><app-icon name="eye" [size]="16" />Lire</a>
+              </li>
+            } @empty {
+              <li class="small muted">Le responsable n’a pas encore partagé de document.</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @case ('reunions') {
+        <div class="s-meetings">
+          @for (mt of meetings(); track mt.at) {
+            <div class="m-card s-meeting">
+              <span class="s-meeting__date">
+                <small>{{ mt.at | date: 'MMM' }}</small>
+                <strong>{{ mt.at | date: 'd' }}</strong>
+              </span>
+              <div>
+                <strong>{{ mt.title }}</strong>
+                <span>{{ mt.at | date: 'EEEE d MMMM, HH:mm' }} GMT · {{ mt.place }}</span>
+              </div>
+              <a class="btn btn--outline btn--sm" [href]="ics(mt)" [download]="p.slug + '-reunion.ics'"><app-icon name="calendar" [size]="16" />Ajouter</a>
+            </div>
+          }
+          <div class="m-card s-meeting s-meeting--past">
+            <span class="s-meeting__date"><small>nov.</small><strong>19</strong></span>
+            <div>
+              <strong>Réunion de lancement (assemblée constitutive)</strong>
+              <span>Compte rendu disponible dans les documents réservés</span>
+            </div>
+            <a class="btn btn--outline btn--sm" routerLink="/espace-membre/documents" [queryParams]="{ doc: 'r3' }">Compte rendu</a>
+          </div>
+        </div>
+      }
+
+      @case ('membres') {
+        <div class="s-members">
+          @for (f of members(); track f.id) {
+            <a class="m-card s-member" routerLink="/espace-membre/annuaire" [queryParams]="{ membre: f.id }">
+              <app-member-avatar [member]="f" [size]="52" />
+              <div>
+                <strong>{{ f.firstName }} {{ f.lastName }}</strong>
+                <span>{{ f.title }}</span>
+                <small><app-icon name="pin" [size]="13" />{{ f.country }}</small>
+              </div>
+              @if (f.id === member().id) {
+                <span class="m-pill m-pill--gold">Vous</span>
+              }
+            </a>
+          }
+        </div>
+      }
+    }
+  }
+} @else {
+  <div class="m-card empty">
+    <strong>Commission introuvable</strong>
+    <a class="link" routerLink="/espace-membre/commissions">Retour à mes commissions</a>
+  </div>
+}

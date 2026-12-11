@@ -1,4 +1,4 @@
-<header class="bo-page-head">
+<header class="m-head">
   <div>
     <h1>Cotisation</h1>
     <p>{{ categories[member().category] }}, cotisation annuelle [MONTANT] USD.</p>
@@ -10,7 +10,7 @@
 }
 
 <div class="bo-grid bo-grid--wide-left">
-  <div class="bo-card">
+  <div class="m-card">
     @if (paid2027()) {
       <div class="row">
         <span class="tag tag--green">À jour</span>
@@ -57,7 +57,7 @@
     }
   </div>
 
-  <div class="bo-card">
+  <div class="m-card">
     <h3 style="font-size: 1rem">Mes reçus</h3>
     <ul class="list">
       @for (p of history(); track p.id) {

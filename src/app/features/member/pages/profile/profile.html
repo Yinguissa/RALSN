@@ -1,55 +1,247 @@
-<header class="bo-page-head">
+<header class="m-head">
   <div>
+    <span class="m-head__kicker"><app-icon name="user" [size]="15" />Mon espace</span>
     <h1>Mon profil</h1>
-    <p>Ces informations apparaissent dans l'annuaire réservé aux membres.</p>
+    <p>Ces informations apparaissent dans l’annuaire réservé aux membres. Gardez-les à jour pour que vos collègues vous trouvent.</p>
   </div>
 </header>
 
-<div class="bo-grid bo-grid--wide-left">
-  <form class="bo-card" [formGroup]="form" (ngSubmit)="save()">
-    <div class="row" style="margin-bottom: 24px">
-      <span class="avatar avatar--lg" [style.background]="member().color">{{ member().firstName | initials: member().lastName }}</span>
-      <button class="btn btn--outline btn--sm" type="button">Changer la photo</button>
+<div class="pf">
+  <!-- Colonne de gauche : aperçu et sommaire -->
+  <aside class="pf-side">
+    <div class="pf-preview">
+      <div class="pf-preview__cover"></div>
+      <app-member-avatar class="pf-preview__avatar" [member]="preview()" [size]="84" />
+      <strong>{{ preview().firstName }} {{ preview().lastName.toUpperCase() }}</strong>
+      <span class="pf-preview__title">{{ preview().title }}</span>
+      <span class="pf-preview__org">{{ preview().organization }}, {{ preview().country }}</span>
+      <div class="pf-score">
+        <div class="pf-score__row"><span>Profil complété</span><strong>{{ score() }}%</strong></div>
+        <div class="progress"><span [style.width.%]="score()"></span></div>
+      </div>
+      <a class="link" routerLink="/espace-membre/annuaire" [queryParams]="{ membre: member().id }">Voir ma fiche dans l’annuaire</a>
     </div>
-    @if (saved()) {
-      <div class="alert" style="margin-bottom: 18px">Profil enregistré.</div>
-    }
-    <div class="field-row">
-      <div class="field"><label for="pf-first">Prénom</label><input id="pf-first" formControlName="firstName" /></div>
-      <div class="field"><label for="pf-last">Nom</label><input id="pf-last" formControlName="lastName" /></div>
-    </div>
-    <div class="field-row">
-      <div class="field"><label for="pf-title">Fonction</label><input id="pf-title" formControlName="title" /></div>
-      <div class="field"><label for="pf-org">Organisation</label><input id="pf-org" formControlName="organization" /></div>
-    </div>
-    <div class="field-row">
-      <div class="field"><label for="pf-phone">Téléphone</label><input id="pf-phone" type="tel" formControlName="phone" /></div>
-      <div class="field"><label for="pf-in">Profil LinkedIn</label><input id="pf-in" formControlName="linkedin" /></div>
-    </div>
-    <div class="field"><label for="pf-bio">Présentation courte</label><textarea id="pf-bio" formControlName="bio"></textarea></div>
-    <button class="btn btn--dark" type="submit">Enregistrer</button>
-  </form>
 
-  <div class="stack">
-    <div class="bo-card">
-      <h3 style="font-size: 1rem">Compte</h3>
-      <dl class="facts" style="grid-template-columns: 1fr">
-        <div><dt>E-mail</dt><dd>{{ member().email }}</dd></div>
-        <div><dt>Pays</dt><dd>{{ member().country }}, {{ member().subRegion }}</dd></div>
-        <div><dt>Numéro de membre</dt><dd>{{ member().number }}</dd></div>
-      </dl>
-    </div>
-    <div class="bo-card">
-      <h3 style="font-size: 1rem">Confidentialité</h3>
-      <label class="check">
-        <input type="checkbox" [checked]="visible()" (change)="visible.set(!visible())" />
-        Apparaître dans l'annuaire des membres
+    <nav class="pf-nav" aria-label="Sections du profil">
+      @for (s of sections; track s.id) {
+        <button type="button" (click)="go(s.id)"><app-icon [name]="s.icon" [size]="17" />{{ s.label }}</button>
+      }
+    </nav>
+  </aside>
+
+  <div class="pf-main">
+    <!-- Identité -->
+    <section class="m-card pf-sec" id="identite" [formGroup]="form">
+      <h2>Identité</h2>
+
+      <div class="pf-photo" [class.is-drag]="dragging()" (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+        <label class="pf-photo__pick">
+          <app-member-avatar [member]="preview()" [size]="112" />
+          <span class="pf-photo__cam"><app-icon name="camera" [size]="18" /></span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFile($event)" class="sr-only" />
+        </label>
+        <div>
+          <strong>Photo de profil</strong>
+          <p>Glissez une photo ici ou cliquez sur l’avatar. JPG, PNG ou WebP, 3 Mo maximum. Elle sera recadrée en carré.</p>
+          <div class="pf-photo__actions">
+            <label class="btn btn--outline btn--sm">
+              <app-icon name="image" [size]="16" />Choisir une photo
+              <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFile($event)" class="sr-only" />
+            </label>
+            @if (photo()) {
+              <button type="button" class="btn btn--danger btn--sm" (click)="removePhoto()">Retirer</button>
+            }
+          </div>
+          @if (photoError()) {
+            <p class="pf-error">{{ photoError() }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="pf-fields">
+        <div class="field" [class.is-invalid]="invalid('firstName')">
+          <label for="pf-first">Prénom <span>*</span></label>
+          <input id="pf-first" formControlName="firstName" autocomplete="given-name" />
+        </div>
+        <div class="field" [class.is-invalid]="invalid('lastName')">
+          <label for="pf-last">Nom <span>*</span></label>
+          <input id="pf-last" formControlName="lastName" autocomplete="family-name" />
+        </div>
+        <div class="field" [class.is-invalid]="invalid('title')">
+          <label for="pf-title">Fonction <span>*</span></label>
+          <input id="pf-title" formControlName="title" autocomplete="organization-title" />
+        </div>
+        <div class="field" [class.is-invalid]="invalid('organization')">
+          <label for="pf-org">Organisation <span>*</span></label>
+          <input id="pf-org" formControlName="organization" autocomplete="organization" />
+        </div>
+        <div class="field">
+          <label for="pf-country">Pays</label>
+          <input id="pf-country" [value]="member().country" disabled />
+          <small>Modifiable par le secrétariat du réseau.</small>
+        </div>
+        <div class="field">
+          <label for="pf-city">Ville</label>
+          <input id="pf-city" formControlName="city" placeholder="Ex. Conakry" autocomplete="address-level2" />
+        </div>
+        <div class="field pf-wide">
+          <label for="pf-bio">Présentation</label>
+          <textarea id="pf-bio" formControlName="bio" rows="5" [attr.maxlength]="bioMax" placeholder="Vos missions, vos projets en cours, ce que vous pouvez partager avec les autres pays…"></textarea>
+          <small class="pf-count" [class.is-near]="bioLength() > bioMax - 40">{{ bioLength() }} / {{ bioMax }}</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- Coordonnées -->
+    <section class="m-card pf-sec" id="coordonnees" [formGroup]="form">
+      <h2>Coordonnées</h2>
+      <div class="pf-fields">
+        <div class="field">
+          <label for="pf-mail">E-mail de connexion</label>
+          <input id="pf-mail" [value]="member().email" disabled />
+          <small>Pour le changer, écrivez au secrétariat.</small>
+        </div>
+        <div class="field">
+          <label for="pf-phone">Téléphone</label>
+          <input id="pf-phone" type="tel" formControlName="phone" placeholder="+224 6XX XX XX XX" autocomplete="tel" />
+        </div>
+        <div class="field pf-wide" [class.is-invalid]="invalid('linkedin')">
+          <label for="pf-in">Profil LinkedIn</label>
+          <input id="pf-in" formControlName="linkedin" placeholder="https://www.linkedin.com/in/…" />
+          @if (invalid('linkedin')) {
+            <small class="pf-error">Collez l’adresse de votre profil LinkedIn.</small>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Commissions -->
+    <section class="m-card pf-sec" id="commissions">
+      <div class="m-card__head">
+        <h2>Mes commissions</h2>
+        <a class="link" routerLink="/espace-membre/commissions">Gérer</a>
+      </div>
+      <p class="pf-hint">Cliquez pour rejoindre ou quitter une commission. Le changement est immédiat.</p>
+      <div class="pf-poles">
+        @for (p of poles(); track p.slug) {
+          <button type="button" [class.is-on]="member().poles.includes(p.slug)" (click)="togglePole(p.slug)" [attr.aria-pressed]="member().poles.includes(p.slug)">
+            <app-icon [name]="member().poles.includes(p.slug) ? 'check' : p.icon" [size]="16" />{{ p.short }}
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- Confidentialité -->
+    <section class="m-card pf-sec" id="confidentialite" [formGroup]="prefs">
+      <h2>Confidentialité</h2>
+      <label class="pf-switch">
+        <span>
+          <strong>Apparaître dans l’annuaire des membres</strong>
+          <small>Les autres membres peuvent voir votre fiche et vous contacter.</small>
+        </span>
+        <input type="checkbox" formControlName="listed" (change)="savePrefs()" />
+        <i aria-hidden="true"></i>
       </label>
-    </div>
-    <div class="bo-card">
-      <h3 style="font-size: 1rem">Sécurité</h3>
-      <p class="small muted">Dernière connexion aujourd'hui.</p>
-      <button class="btn btn--outline btn--sm" type="button">Changer mon mot de passe</button>
-    </div>
+      <label class="pf-switch">
+        <span>
+          <strong>Afficher mon téléphone</strong>
+          <small>Visible uniquement par les membres connectés.</small>
+        </span>
+        <input type="checkbox" formControlName="showPhone" (change)="savePrefs()" />
+        <i aria-hidden="true"></i>
+      </label>
+      <label class="pf-switch">
+        <span>
+          <strong>Résumé hebdomadaire par e-mail</strong>
+          <small>Les nouveaux messages de vos commissions et les documents ajoutés.</small>
+        </span>
+        <input type="checkbox" formControlName="digest" (change)="savePrefs()" />
+        <i aria-hidden="true"></i>
+      </label>
+    </section>
+
+    <!-- Mot de passe -->
+    <section class="m-card pf-sec" id="securite" [formGroup]="password">
+      <div class="m-card__head">
+        <h2>Mot de passe</h2>
+        <span class="small muted">Modifié le {{ account.lastPasswordChange() | date: 'd MMMM y' }}</span>
+      </div>
+      <form class="pf-fields" (submit)="$event.preventDefault(); changePassword()">
+        <div class="field pf-wide">
+          <label for="pf-cur">Mot de passe actuel</label>
+          <input id="pf-cur" [type]="showPassword() ? 'text' : 'password'" formControlName="current" autocomplete="current-password" />
+        </div>
+        <div class="field">
+          <label for="pf-new">Nouveau mot de passe</label>
+          <div class="pf-pass">
+            <input id="pf-new" [type]="showPassword() ? 'text' : 'password'" formControlName="next" autocomplete="new-password" />
+            <button type="button" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Masquer' : 'Afficher'">
+              <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+            </button>
+          </div>
+          <div class="pf-strength" [attr.data-level]="strength()">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <small>Au moins 10 caractères. {{ strengthLabel() }}.</small>
+        </div>
+        <div class="field" [class.is-invalid]="mismatch()">
+          <label for="pf-conf">Confirmation</label>
+          <input id="pf-conf" [type]="showPassword() ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password" />
+          @if (mismatch()) {
+            <small class="pf-error">Les deux mots de passe ne sont pas identiques.</small>
+          }
+        </div>
+        @if (passwordError()) {
+          <p class="pf-error pf-wide">{{ passwordError() }}</p>
+        }
+        <div class="pf-wide">
+          <button class="btn btn--brand" type="submit" [disabled]="savingPassword()">
+            <app-icon name="key" [size]="16" />{{ savingPassword() ? 'Modification…' : 'Changer le mot de passe' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Appareils -->
+    <section class="m-card pf-sec" id="appareils">
+      <h2>Appareils de confiance</h2>
+      <p class="pf-hint">
+        Sur ces appareils, le code de connexion n’est plus demandé pendant 30 jours après sa validation. Le mot de passe, lui, reste demandé.
+        Changer de mot de passe les oublie tous.
+      </p>
+      <ul class="pf-devices">
+        @for (d of account.devices(); track d.id) {
+          <li>
+            <span class="pf-devices__icon"><app-icon [name]="d.kind" [size]="20" /></span>
+            <div>
+              <strong>{{ d.label }}</strong>
+              @if (d.current) {
+                <span class="m-pill m-pill--green">Cet appareil</span>
+              }
+              <small>Dernière connexion : {{ d.lastSeen | date: 'd MMMM y' }} · valable jusqu’au {{ d.validUntil | date: 'd MMMM y' }}</small>
+            </div>
+            <button type="button" class="btn btn--outline btn--sm" (click)="forget(d.id)">Oublier</button>
+          </li>
+        }
+      </ul>
+      @if (account.devices().length > 1) {
+        <button type="button" class="btn btn--danger btn--sm" (click)="forgetAll()">Oublier tous mes autres appareils</button>
+      }
+    </section>
   </div>
 </div>
+
+<!-- Barre d'enregistrement -->
+@if (dirty()) {
+  <div class="pf-savebar" role="region" aria-label="Enregistrer les modifications">
+    <span><app-icon name="info" [size]="18" />Modifications non enregistrées</span>
+    <div>
+      <button type="button" class="btn btn--ghost-light btn--sm" (click)="cancel()">Annuler</button>
+      <button type="button" class="btn btn--laurel btn--sm" (click)="save()">Enregistrer</button>
+    </div>
+  </div>
+}
+
+@if (toast()) {
+  <div class="m-toast" role="status"><app-icon name="check" [size]="18" />{{ toast() }}</div>
+}

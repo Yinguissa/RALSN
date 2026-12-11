@@ -1,0 +1,125 @@
+<app-watermark [member]="me()" />
+
+<header class="m-head">
+  <div>
+    <span class="m-head__kicker"><app-icon name="folder" [size]="15" />Le réseau</span>
+    <h1>Documents réservés</h1>
+    <p>Comptes rendus de réunion et documents de travail du réseau. Ils ne figurent sur aucune page publique.</p>
+  </div>
+  <a class="link" routerLink="/ressources">Documents publics <app-icon name="external" [size]="14" /></a>
+</header>
+
+<div class="doc-tools">
+  <div class="m-tabs">
+    <button type="button" [class.is-active]="!category()" (click)="category.set('')">Tous</button>
+    @for (c of categories(); track c) {
+      <button type="button" [class.is-active]="category() === c" (click)="category.set(c)">{{ c }}</button>
+    }
+  </div>
+  <label class="m-input doc-tools__search">
+    <app-icon name="search" [size]="18" />
+    <span class="sr-only">Rechercher</span>
+    <input type="search" placeholder="Rechercher un document" [value]="search.text()" (input)="search.set($any($event.target).value)" />
+  </label>
+</div>
+
+@if (!loaded() || search.pending()) {
+  <app-skeleton [count]="4" />
+} @else {
+  <ul class="doc-list">
+    @for (d of results(); track d.id) {
+      <li class="doc">
+        <span class="doc__type" [class.is-xls]="d.type === 'XLS'" [class.is-doc]="d.type === 'DOC'">
+          <app-icon name="file" [size]="22" />
+          <small>{{ d.type }}</small>
+        </span>
+        <div class="doc__body">
+          <div class="doc__tags">
+            <span class="m-pill">{{ d.category }}</span>
+            <span class="m-pill m-pill--gold"><app-icon name="lock" [size]="11" />Réservé aux membres</span>
+            @if (isNew(d)) {
+              <span class="m-pill m-pill--green">Nouveau</span>
+            }
+          </div>
+          <h2>{{ d.title }}</h2>
+          <p class="doc__meta">
+            {{ d.date | date: 'd MMMM y' }}
+            @if (d.pages) {
+              · {{ d.pages }} pages
+            }
+            @if (poleName(d.pole); as p) {
+              · Commission {{ p }}
+            }
+          </p>
+        </div>
+        <div class="doc__actions">
+          <button type="button" class="btn btn--brand btn--sm" (click)="reading.set(d)"><app-icon name="eye" [size]="16" />Lire</button>
+          <button type="button" class="btn btn--outline btn--sm"><app-icon name="download" [size]="16" />Télécharger ({{ d.size }})</button>
+        </div>
+      </li>
+    } @empty {
+      <li class="m-card empty">
+        <strong>Aucun document trouvé</strong>
+        <button type="button" class="link" (click)="search.clear(); category.set('')">Voir tous les documents</button>
+      </li>
+    }
+  </ul>
+  <p class="doc-note">
+    <app-icon name="info" [size]="16" />
+    Chaque document consulté ou téléchargé porte votre nom en filigrane. Merci de ne pas le diffuser hors du réseau.
+  </p>
+}
+
+<!-- Liseuse -->
+@if (reading(); as d) {
+  <div class="reader" role="dialog" aria-modal="true" [attr.aria-label]="d.title">
+    <header class="reader__bar">
+      <div class="reader__title">
+        <span class="doc__type doc__type--sm" [class.is-xls]="d.type === 'XLS'" [class.is-doc]="d.type === 'DOC'"><small>{{ d.type }}</small></span>
+        <div>
+          <strong>{{ d.title }}</strong>
+          <span>{{ d.category }} · {{ d.date | date: 'd MMMM y' }}{{ d.pages ? ' · ' + d.pages + ' pages' : '' }}</span>
+        </div>
+      </div>
+      <div class="reader__actions">
+        <button type="button" class="btn btn--laurel btn--sm"><app-icon name="download" [size]="16" />Télécharger ({{ d.size }})</button>
+        <button type="button" class="reader__close" (click)="close()" aria-label="Fermer"><app-icon name="close" [size]="20" /></button>
+      </div>
+    </header>
+
+    <div class="reader__scroll" (click)="close()">
+      @for (n of pages(d); track n) {
+        <article class="page" (click)="$event.stopPropagation()">
+          <div class="page__wm" aria-hidden="true">
+            @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+              <span>{{ me().firstName }} {{ me().lastName.toUpperCase() }} · {{ me().organization }} · {{ now | date: 'dd/MM/yyyy HH:mm' }}</span>
+            }
+          </div>
+          @if (n === 1) {
+            <div class="page__head">
+              <img src="images/logo-ralsn.png" alt="" />
+              <span>Réseau Africain des Leaders de Santé Numérique<br /><small>Document réservé aux membres</small></span>
+            </div>
+            <h1>{{ d.title }}</h1>
+            <p class="page__date">{{ d.date | date: 'd MMMM y' }}</p>
+            @if (d.summary) {
+              <p class="page__lead">{{ d.summary }}</p>
+            }
+          }
+          @for (l of [92, 100, 86, 97, 74, 100, 91, 63]; track $index) {
+            <span class="page__line" [style.width.%]="l"></span>
+          }
+          @if (n !== 1) {
+            @for (l of [100, 88, 95, 70, 100, 84, 98, 55]; track $index) {
+              <span class="page__line" [style.width.%]="l"></span>
+            }
+          }
+          <span class="page__num">{{ n }} / {{ d.pages ?? 3 }}</span>
+        </article>
+      }
+      @if ((d.pages ?? 3) > 3) {
+        <p class="reader__more">Aperçu des 3 premières pages. Téléchargez le document pour lire la suite.</p>
+      }
+    </div>
+  </div>
+}

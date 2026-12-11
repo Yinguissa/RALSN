@@ -81,7 +81,7 @@ avec son fichier `.ts`, son `.html` et, si besoin, son `.scss`.
 | Public | `/j-y-serai` | Générateur de visuel |
 | Public | `/contact`, `/mentions-legales` | Contact et mentions |
 | Connexion | `/connexion`, `/mot-de-passe-oublie`, `/premiere-connexion` | Accès membres |
-| Membre | `/espace-membre` | Tableau de bord, annuaire, pôles, documents, événements, cotisation, notifications, profil |
+| Membre | `/espace-membre` | Tableau de bord, profil, mes commissions et leur espace d'échange, annuaire, documents réservés, événements, cotisation, notifications |
 | Admin | `/admin` | Tableau de bord, demandes, membres, cotisations, événements, contenus, partenaires, rôles |
 
 ## Brancher le backend
@@ -131,6 +131,15 @@ Le sélecteur FR / EN est dans l'en-tête, le menu mobile et le pied de page. Le
 - Traduits aujourd'hui : en-tête, menu, pied de page, accueil, en-têtes des pages principales.
   Le reste des pages et les contenus (actualités, pôles, événements) restent en français :
   à traduire de la même façon, ou à recevoir en deux langues depuis l'API.
+
+## Espace membre
+
+- Barre latérale avec la carte du membre, barre du haut avec recherche rapide (Ctrl+K ou ⌘K) et notifications.
+- `/espace-membre/commissions/:slug` : espace d'échange d'une commission (discussion, documents, réunions, membres).
+  Données : `core/data/commission-space.data.ts`, service `CommissionSpaceService` (à brancher sur `/api/commissions/...`).
+- Annuaire, documents réservés et espaces de commission portent un filigrane au nom du membre (`features/member/components/watermark.ts`).
+- Profil : photo (recadrée en 400 × 400), mot de passe, appareils de confiance (`AccountService`).
+- Styles communs : `src/styles/_member.scss`.
 
 ## Back-office : Apparence
 

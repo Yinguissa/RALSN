@@ -1,0 +1,75 @@
+<header class="m-head">
+  <div>
+    <span class="m-head__kicker"><app-icon name="layers" [size]="15" />Le réseau</span>
+    <h1>Mes commissions</h1>
+    <p>
+      Choisissez les commissions qui correspondent à vos enjeux, une ou plusieurs, et changez à tout moment.
+      Chaque commission dont vous êtes membre a son espace d’échange : discussion, documents partagés par le responsable, réunions.
+    </p>
+  </div>
+  <div class="c-progress">
+    <strong>{{ joinedCount() }}<small>/{{ list().length }}</small></strong>
+    <span>commissions rejointes</span>
+    <div class="progress"><span [style.width.%]="(joinedCount() / (list().length || 1)) * 100"></span></div>
+  </div>
+</header>
+
+<div class="c-grid">
+  @for (c of list(); track c.slug; let i = $index) {
+    <article class="c-card" [class.is-joined]="c.joined" appReveal [revealDelay]="(i % 2) * 80">
+      <div class="c-card__cover">
+        <span class="c-card__num">{{ c.number }}</span>
+        <span class="c-card__icon"><app-icon [name]="c.icon" [size]="26" /></span>
+        @if (c.joined) {
+          <span class="c-card__joined"><app-icon name="check" [size]="13" />Vous participez</span>
+        }
+      </div>
+
+      <div class="c-card__body">
+        <h2>{{ c.name }}</h2>
+        <p>{{ c.mission }}</p>
+
+        <div class="c-card__meta">
+          <span class="c-card__faces">
+            @for (f of c.people.slice(0, 4); track f.id) {
+              <app-member-avatar [member]="f" [size]="28" />
+            }
+          </span>
+          <span>{{ c.people.length }} membre{{ c.people.length > 1 ? 's' : '' }}</span>
+          @if (c.next) {
+            <span class="c-card__next"><app-icon name="calendar" [size]="14" />{{ c.next.at | date: 'd MMM, HH:mm' }}</span>
+          }
+        </div>
+      </div>
+
+      <footer class="c-card__actions">
+        @if (c.joined) {
+          @if (leaving() === c.slug) {
+            <div class="c-confirm">
+              <span>Quitter cette commission ?</span>
+              <button type="button" class="btn btn--danger btn--sm" (click)="leave(c.slug, c.short)">Oui, quitter</button>
+              <button type="button" class="btn btn--outline btn--sm" (click)="leaving.set('')">Annuler</button>
+            </div>
+          } @else {
+            <a class="btn btn--brand btn--sm" [routerLink]="[c.slug]">
+              Ouvrir l’espace
+              @if (c.unread) {
+                <span class="m-badge">{{ c.unread }}</span>
+              }
+            </a>
+            <button type="button" class="c-leave" (click)="leaving.set(c.slug)">Quitter</button>
+          }
+        } @else {
+          <button type="button" class="btn btn--laurel btn--sm" (click)="join(c.slug, c.short)">
+            <app-icon name="plus" [size]="16" />Rejoindre
+          </button>
+          <a class="link" [routerLink]="['/commissions', c.slug]">En savoir plus</a>
+        }
+      </footer>
+    </article>
+  }
+</div>
+
+@if (toast()) {
+  <div class="m-toast" role="status"><app-icon name="check" [size]="18" />{{ toast() }}</div>
+}

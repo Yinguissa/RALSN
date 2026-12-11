@@ -1,82 +1,81 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, effect, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Router, RouterLink } from '@angular/router';
+import { ResourceItem } from '../../../../core/models';
 import { ContentService } from '../../../../core/services/content.service';
-import { Icon, Pagination, Skeleton } from '../../../../shared/components';
-import { Pager, Search } from '../../../../shared/utils';
+import { injectCurrentMember } from '../../../../core/services/current-member';
+import { Icon, Skeleton } from '../../../../shared/components';
+import { Search } from '../../../../shared/utils';
+import { Watermark } from '../../components/watermark';
 
+// Documents réservés : comptes rendus et documents de travail, avec liseuse en filigrane.
 @Component({
   selector: 'app-documents-page',
-  imports: [DatePipe, Icon, Pagination, Skeleton],
-  template: `
-    <header class="bo-page-head">
-      <div>
-        <h1>Documents</h1>
-        <p>Comptes rendus, études et modèles partagés par le bureau et les commissions.</p>
-      </div>
-    </header>
-
-    <div class="toolbar">
-      <label class="search">
-        <app-icon name="search" [size]="18" />
-        <span class="sr-only">Rechercher</span>
-        <input type="search" placeholder="Rechercher un document" [value]="search.text()" (input)="search.set($any($event.target).value)" />
-      </label>
-      <select [value]="category()" (change)="search.filter(category, $event)" aria-label="Catégorie">
-        <option value="">Toutes les catégories</option>
-        @for (c of categories; track c) {
-          <option [value]="c">{{ c }}</option>
-        }
-      </select>
-    </div>
-
-    <div class="bo-card" #top>
-      @if (search.pending()) {
-        <app-skeleton [count]="6" />
-      } @else {
-      <div class="table-wrap">
-        <table class="table">
-          <thead>
-            <tr><th>Document</th><th>Catégorie</th><th>Date</th><th>Accès</th><th></th></tr>
-          </thead>
-          <tbody>
-            @for (d of pager.items(); track d.id) {
-              <tr>
-                <td>
-                  <div class="row" style="flex-wrap: nowrap">
-                    <span class="file-icon" [class.is-xls]="d.type === 'XLS'" [class.is-doc]="d.type === 'DOC'">{{ d.type }}</span>
-                    <span class="strong">{{ d.title }}</span>
-                  </div>
-                </td>
-                <td>{{ d.category }}</td>
-                <td>{{ d.date | date: 'd MMM y' }}</td>
-                <td><span class="tag" [class.tag--dark]="d.access === 'membres'">{{ d.access === 'membres' ? 'Réservé' : 'Public' }}</span></td>
-                <td class="actions">
-                  <button class="btn btn--outline btn--sm" type="button"><app-icon name="download" [size]="16" />{{ d.size }}</button>
-                </td>
-              </tr>
-            } @empty {
-              <tr><td colspan="5" class="empty">Aucun document trouvé.</td></tr>
-            }
-          </tbody>
-        </table>
-      </div>
-      <app-pagination [pager]="pager" [anchor]="top" />
-      }
-    </div>
-  `,
+  imports: [DatePipe, RouterLink, Icon, Skeleton, Watermark],
+  templateUrl: './documents.html',
+  styleUrl: './documents.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'close()' },
 })
 export class DocumentsPage {
-  private readonly all = toSignal(inject(ContentService).resources(), { initialValue: [] });
-  protected readonly search = new Search();
+  private readonly router = inject(Router);
+  private readonly doc = inject(DOCUMENT);
+  private readonly content = inject(ContentService);
+  protected readonly me = injectCurrentMember();
+  private readonly all = toSignal(this.content.resources());
+  private readonly poles = toSignal(this.content.poles(), { initialValue: [] });
+
+  /** ?doc=r3 ouvre directement la liseuse. */
+  readonly docId = input<string>(undefined, { alias: 'doc' });
+
+  protected readonly search = new Search(250);
   protected readonly category = signal('');
-  protected readonly categories = ['Statuts', 'Compte rendu', 'Guide', 'Étude', 'Stratégie'];
+  protected readonly reading = signal<ResourceItem | null>(null);
+  protected readonly now = new Date();
+
+  protected readonly loaded = computed(() => this.all() !== undefined);
+  private readonly reserved = computed(() =>
+    (this.all() ?? []).filter((d) => d.access === 'membres').sort((a, b) => b.date.localeCompare(a.date)),
+  );
+  protected readonly categories = computed(() => [...new Set(this.reserved().map((d) => d.category))]);
   protected readonly results = computed(() => {
     const q = this.search.query();
-    return this.all().filter(
+    return this.reserved().filter(
       (d) => (!q || d.title.toLowerCase().includes(q)) && (!this.category() || d.category === this.category()),
     );
   });
-  protected readonly pager = new Pager(this.results, 8);
+
+  constructor() {
+    effect(() => {
+      const id = this.docId();
+      const found = (this.all() ?? []).find((d) => d.id === id);
+      if (found) this.reading.set(found);
+    });
+    effect(() => {
+      this.doc.body.style.overflow = this.reading() ? 'hidden' : '';
+    });
+  }
+
+  protected poleName(slug?: string) {
+    return slug ? this.poles().find((p) => p.slug === slug)?.short : undefined;
+  }
+
+  protected isNew(d: ResourceItem) {
+    return Date.now() - new Date(d.date).getTime() < 8 * 86_400_000;
+  }
+
+  protected close() {
+    if (!this.reading()) return;
+    this.reading.set(null);
+    if (this.docId()) this.router.navigate([], { queryParams: { doc: null }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+
+  protected pages(d: ResourceItem) {
+    return Array.from({ length: Math.min(d.pages ?? 3, 3) }, (_, i) => i + 1);
+  }
+
+  ngOnDestroy() {
+    this.doc.body.style.overflow = '';
+  }
 }

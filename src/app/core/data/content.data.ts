@@ -50,11 +50,12 @@ export const NEWS: NewsItem[] = [
 export const RESOURCES: ResourceItem[] = [
   { id: 'r1', title: 'Note conceptuelle du réseau', type: 'PDF', category: 'Statuts', size: '420 Ko', date: '2026-11-20', access: 'public' },
   { id: 'r2', title: 'Statuts adoptés à Addis-Abeba', type: 'PDF', category: 'Statuts', size: '610 Ko', date: '2026-11-20', access: 'public' },
-  { id: 'r3', title: 'Compte rendu de l’assemblée générale constitutive', type: 'PDF', category: 'Compte rendu', size: '1,2 Mo', date: '2026-11-28', access: 'membres' },
-  { id: 'r4', title: 'Revue des stratégies nationales de santé numérique', type: 'XLS', category: 'Étude', pole: 'gouvernance', size: '640 Ko', date: '2026-12-01', access: 'membres' },
+  { id: 'r3', title: 'Compte rendu de l’assemblée générale constitutive', type: 'PDF', category: 'Compte rendu', size: '1,2 Mo', date: '2026-11-28', access: 'membres', pages: 14, summary: 'Adoption des statuts, élection du bureau, proposition des six commissions thématiques et calendrier 2027.' },
+  { id: 'r9', title: 'Compte rendu de la session du bureau du 3 décembre', type: 'PDF', category: 'Compte rendu', size: '234 Ko', date: '2026-12-04', access: 'membres', pages: 6, summary: 'Feuille de route 2027, installation des commissions et préparation du lancement officiel.' },
+  { id: 'r4', title: 'Revue des stratégies nationales de santé numérique', type: 'XLS', category: 'Étude', pole: 'gouvernance', size: '640 Ko', date: '2026-12-01', access: 'membres', pages: 22, summary: 'Comparaison des stratégies nationales de 34 pays : gouvernance, financement, état de mise en œuvre.' },
   { id: 'r5', title: 'Guide continental d’échange des données de santé, synthèse', type: 'PDF', category: 'Guide', pole: 'donnees', size: '880 Ko', date: '2026-10-15', access: 'public' },
-  { id: 'r6', title: 'Modèle de feuille de route pays', type: 'DOC', category: 'Guide', pole: 'gouvernance', size: '210 Ko', date: '2026-12-03', access: 'membres' },
-  { id: 'r7', title: 'Règlement intérieur, projet', type: 'PDF', category: 'Statuts', size: '330 Ko', date: '2026-12-04', access: 'membres' },
+  { id: 'r6', title: 'Modèle de feuille de route pays', type: 'DOC', category: 'Guide', pole: 'gouvernance', size: '210 Ko', date: '2026-12-03', access: 'membres', pages: 9, summary: 'Trame à compléter par chaque pays : priorités, jalons, budget et indicateurs de suivi.' },
+  { id: 'r7', title: 'Règlement intérieur, projet', type: 'PDF', category: 'Statuts', size: '330 Ko', date: '2026-12-04', access: 'membres', pages: 11, summary: 'Projet soumis aux membres : fonctionnement du bureau, des commissions et des assemblées.' },
   { id: 'r8', title: 'Catalogue de formations 2027', type: 'PDF', category: 'Guide', pole: 'competences', size: '1,6 Mo', date: '2026-12-05', access: 'public' },
 ];
 

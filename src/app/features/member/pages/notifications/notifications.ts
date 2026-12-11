@@ -8,7 +8,7 @@ import { Pager } from '../../../../shared/utils';
   selector: 'app-notifications-page',
   imports: [DatePipe, Pagination],
   template: `
-    <header class="bo-page-head">
+    <header class="m-head">
       <div>
         <h1>Notifications</h1>
         <p>{{ service.unread() }} non lues</p>
@@ -17,7 +17,7 @@ import { Pager } from '../../../../shared/utils';
         Tout marquer comme lu
       </button>
     </header>
-    <div class="bo-card">
+    <div class="m-card">
       <ul class="list">
         @for (n of pager.items(); track n.id) {
           <li>

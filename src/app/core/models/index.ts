@@ -32,6 +32,11 @@ export interface Member {
   linkedin?: string;
   bio?: string;
   joinedAt: string;
+  /** Photo de profil (URL ou image en data: URL envoyée depuis le profil). */
+  photo?: string;
+  city?: string;
+  /** Visible dans l'annuaire des membres (oui par défaut). */
+  listed?: boolean;
   status: 'actif' | 'suspendu';
   feeStatus: 'a-jour' | 'en-retard' | 'non-paye';
   color: string;
@@ -105,6 +110,9 @@ export interface ResourceItem {
   size: string;
   date: string;
   access: 'public' | 'membres';
+  /** Résumé affiché dans la liseuse des documents réservés. */
+  summary?: string;
+  pages?: number;
 }
 
 export interface BoardSeat {
@@ -159,6 +167,38 @@ export interface NotificationItem {
 export interface Partner {
   name: string;
   tier: 'Or' | 'Argent' | 'Bronze' | 'Institutionnel';
+}
+
+// Espace d'échange d'une commission (réservé à ses membres)
+
+export interface CommissionMessage {
+  id: string;
+  pole: string;
+  authorId: string;
+  text: string;
+  at: string; // date ISO
+  /** Message du responsable de la commission (mis en avant). */
+  pinned?: boolean;
+  replies?: { authorId: string; text: string; at: string }[];
+  likes: string[];
+}
+
+export interface CommissionMeeting {
+  pole: string;
+  title: string;
+  at: string;
+  place: string;
+  online: boolean;
+}
+
+/** Appareil sur lequel le code de connexion n'est plus demandé pendant 30 jours. */
+export interface TrustedDevice {
+  id: string;
+  label: string;
+  kind: 'laptop' | 'mobile';
+  lastSeen: string;
+  validUntil: string;
+  current?: boolean;
 }
 
 export interface Activity {

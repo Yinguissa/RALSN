@@ -1,7 +1,10 @@
-<div class="shell" [class.is-collapsed]="sidebar.collapsed()">
+<div class="shell shell--member" [class.is-collapsed]="sidebar.collapsed()">
   <div class="shell-topbar">
     <app-logo [dark]="true" [compact]="true" link="/espace-membre" />
     <span class="shell-topbar__title">Espace membre</span>
+    <button class="shell-burger shell-burger--search" type="button" (click)="paletteOpen.set(true)" aria-label="Rechercher">
+      <app-icon name="search" [size]="18" />
+    </button>
     <button class="shell-burger" type="button" (click)="sidebar.mobileOpen.set(true)" aria-label="Ouvrir le menu" aria-controls="member-sidebar">
       <app-icon name="menu" [size]="20" />
     </button>
@@ -33,44 +36,103 @@
         <app-icon name="close" [size]="18" />
       </button>
     </div>
-    <span class="sidebar__label">Espace membre</span>
+
+    <!-- Carte du membre connecté -->
+    <a class="who" routerLink="/espace-membre/profil" [attr.data-tip]="member().firstName + ' ' + member().lastName">
+      <span class="who__avatar">
+        <app-member-avatar [member]="member()" [size]="48" />
+        <span class="who__status" [class.is-late]="member().feeStatus !== 'a-jour'" [title]="fees[member().feeStatus]"></span>
+      </span>
+      <span class="who__text">
+        <strong>{{ member().firstName }} {{ member().lastName }}</strong>
+        <span>{{ member().title }}</span>
+        <small>{{ member().organization }}, {{ member().country }}</small>
+      </span>
+    </a>
 
     <nav aria-label="Espace membre">
-      @for (item of nav; track item.link) {
-        <a
-          [routerLink]="item.link"
-          routerLinkActive="is-active"
-          [routerLinkActiveOptions]="{ exact: !!item.exact }"
-          [attr.data-tip]="item.label"
-        >
-          <app-icon [name]="item.icon" [size]="18" />
-          <span class="sidebar__text">{{ item.label }}</span>
-          @if (item.icon === 'bell' && notifications.unread()) {
-            <span class="count">{{ notifications.unread() }}</span>
-          }
-        </a>
+      @for (g of groups; track g.title) {
+        <span class="sidebar__group">{{ g.title }}</span>
+        @for (item of g.items; track item.link) {
+          <a [routerLink]="item.link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: !!item.exact }" [attr.data-tip]="item.label">
+            <app-icon [name]="item.icon" [size]="18" />
+            <span class="sidebar__text">{{ item.label }}</span>
+            @if (item.badge?.(); as n) {
+              <span class="count">{{ n }}</span>
+            }
+          </a>
+        }
       }
+      <span class="sidebar__spacer"></span>
       <a routerLink="/" data-tip="Site public">
         <app-icon name="globe" [size]="18" />
         <span class="sidebar__text">Site public</span>
       </a>
+      <button type="button" class="sidebar__logout" (click)="logout()" data-tip="Se déconnecter">
+        <app-icon name="exit" [size]="18" />
+        <span class="sidebar__text">Se déconnecter</span>
+      </button>
     </nav>
-
-    @if (auth.user(); as user) {
-      <div class="sidebar__foot">
-        <span class="avatar avatar--sm">{{ user.firstName | initials: user.lastName }}</span>
-        <div class="sidebar__who">
-          <strong>{{ user.firstName }} {{ user.lastName }}</strong>
-          <span>Membre</span>
-        </div>
-        <button type="button" (click)="logout()" aria-label="Se déconnecter" title="Se déconnecter">
-          <app-icon name="logout" [size]="18" />
-        </button>
-      </div>
-    }
   </aside>
 
-  <main class="shell-main">
-    <router-outlet />
-  </main>
+  <div class="shell-body">
+    <!-- Barre du haut (grand écran) -->
+    <header class="m-topbar">
+      <button type="button" class="m-search" (click)="paletteOpen.set(true)">
+        <app-icon name="search" [size]="18" />
+        <span>Rechercher un membre, un document, une commission…</span>
+        <kbd>{{ isMac ? '⌘' : 'Ctrl' }} K</kbd>
+      </button>
+
+      <div class="m-topbar__actions">
+        <div class="m-bell">
+          <button
+            type="button"
+            class="m-icon-btn"
+            (click)="bellOpen.set(!bellOpen())"
+            [attr.aria-expanded]="bellOpen()"
+            aria-label="Notifications"
+          >
+            <app-icon name="bell" [size]="19" />
+            @if (notifications.unread()) {
+              <span class="m-icon-btn__dot">{{ notifications.unread() }}</span>
+            }
+          </button>
+          @if (bellOpen()) {
+            <div class="m-pop" role="dialog" aria-label="Notifications">
+              <div class="m-pop__head">
+                <strong>Notifications</strong>
+                <button type="button" class="link" (click)="notifications.markAllRead()" [disabled]="!notifications.unread()">Tout marquer comme lu</button>
+              </div>
+              <ul>
+                @for (n of notifications.items().slice(0, 5); track n.id) {
+                  <li [class.is-unread]="!n.read">
+                    <span class="m-pop__dot"></span>
+                    <div>
+                      <p>{{ n.text }}</p>
+                      <small>{{ n.date | date: 'd MMMM' }}</small>
+                    </div>
+                  </li>
+                }
+              </ul>
+              <a class="m-pop__all" routerLink="/espace-membre/notifications">Voir toutes les notifications</a>
+            </div>
+          }
+        </div>
+        <a class="m-me" routerLink="/espace-membre/profil">
+          <app-member-avatar [member]="member()" [size]="36" />
+          <span>
+            <strong>{{ member().firstName }}</strong>
+            <small>{{ categories[member().category] }}</small>
+          </span>
+        </a>
+      </div>
+    </header>
+
+    <main class="shell-main">
+      <router-outlet />
+    </main>
+  </div>
 </div>
+
+<app-command-palette [(open)]="paletteOpen" />
