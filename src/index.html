@@ -14,8 +14,150 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="preload" as="image" href="images/logo-ralsn.png" />
+    <!-- Écran de démarrage : affiché tout de suite, avant le chargement d'Angular. -->
+    <style>
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 26px;
+        background: radial-gradient(70% 60% at 50% 45%, #ffffff 0%, #f5f4ef 100%);
+        transition: opacity 0.45s ease, visibility 0.45s ease;
+      }
+      #splash.is-done {
+        opacity: 0;
+        visibility: hidden;
+      }
+      #splash .splash__logo {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 132px;
+        height: 132px;
+        animation: splash-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      #splash .splash__logo::before {
+        content: '';
+        position: absolute;
+        inset: -14px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(201, 164, 58, 0.22), transparent 68%);
+        animation: splash-glow 2.2s ease-in-out infinite;
+      }
+      #splash img {
+        position: relative;
+        width: 132px;
+        height: auto;
+      }
+      #splash .splash__name {
+        margin: 0;
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.35;
+        letter-spacing: 0.06em;
+        text-align: center;
+        text-transform: uppercase;
+        color: #0b3b26;
+        animation: splash-in 0.7s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      #splash .splash__name b {
+        color: #c9a43a;
+      }
+      #splash .splash__bar {
+        position: relative;
+        width: min(240px, 60vw);
+        height: 4px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: #e7e4da;
+        animation: splash-in 0.7s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      #splash .splash__fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #0b3b26, #2f8f3a 55%, #c9a43a);
+        transition: width 0.35s ease-out;
+      }
+      #splash .splash__fill::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+        transform: translateX(-100%);
+        animation: splash-shine 1.2s ease-in-out infinite;
+      }
+      @keyframes splash-in {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.97);
+        }
+      }
+      @keyframes splash-glow {
+        50% {
+          transform: scale(1.12);
+          opacity: 0.55;
+        }
+      }
+      @keyframes splash-shine {
+        to {
+          transform: translateX(100%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash *,
+        #splash *::before,
+        #splash *::after {
+          animation: none !important;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" role="progressbar" aria-label="Chargement du site du RALSN" aria-valuemin="0" aria-valuemax="100">
+      <div class="splash__logo"><img src="images/logo-ralsn.png" alt="RALSN" width="400" height="302" /></div>
+      <p class="splash__name">Réseau Africain des Leaders<br />de Santé Numérique <b>(RALSN)</b></p>
+      <div class="splash__bar"><span class="splash__fill"></span></div>
+    </div>
+    <script>
+      // La barre avance seule jusqu'à 90 %, puis main.ts la termine quand l'application est prête.
+      (function () {
+        var splash = document.getElementById('splash');
+        var fill = splash.querySelector('.splash__fill');
+        var value = 0;
+        var start = Date.now();
+        var timer = setInterval(function () {
+          value += (90 - value) * 0.08;
+          fill.style.width = value + '%';
+          splash.setAttribute('aria-valuenow', Math.round(value));
+        }, 120);
+        window.__hideSplash = function () {
+          if (!splash || splash.classList.contains('is-done')) return;
+          // Affiché au moins 0,9 s pour ne pas clignoter sur une connexion rapide.
+          var wait = Math.max(0, 900 - (Date.now() - start));
+          setTimeout(function () {
+            clearInterval(timer);
+            fill.style.width = '100%';
+            setTimeout(function () {
+              splash.classList.add('is-done');
+              setTimeout(function () {
+                splash.remove();
+              }, 500);
+            }, 350);
+          }, wait);
+        };
+        // Sécurité : on ne bloque jamais le site plus de 12 secondes.
+        setTimeout(window.__hideSplash, 12000);
+      })();
+    </script>
     <app-root></app-root>
   </body>
 </html>
