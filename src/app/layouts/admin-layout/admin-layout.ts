@@ -6,7 +6,7 @@ import { peutVoir } from '../../core/models/access';
 import { ROLE_LABELS } from '../../core/models/labels';
 import { AuthService } from '../../core/services/auth.service';
 import { MembershipService } from '../../core/services/membership.service';
-import { Icon, Logo } from '../../shared/components';
+import { ConfirmService, Icon, Logo } from '../../shared/components';
 import { InitialsPipe } from '../../shared/pipes/initials.pipe';
 import { SidebarState } from '../shell/sidebar-state';
 
@@ -54,7 +54,17 @@ export class AdminLayout {
       .subscribe(() => this.sidebar.mobileOpen.set(false));
   }
 
-  logout() {
+  private readonly confirm = inject(ConfirmService);
+
+  async logout() {
+    const ok = await this.confirm.ask({
+      title: 'Se déconnecter ?',
+      message: 'Vous devrez saisir à nouveau votre mot de passe pour revenir.',
+      confirmLabel: 'Se déconnecter',
+      cancelLabel: 'Rester connecté',
+      icon: 'logout',
+    });
+    if (!ok) return;
     this.auth.logout();
     this.router.navigateByUrl('/connexion');
   }

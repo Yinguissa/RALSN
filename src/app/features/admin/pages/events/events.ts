@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../../../shared/components/confirm-dialog';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -15,6 +16,7 @@ import { Pager } from '../../../../shared/utils';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminEventsPage {
+  private readonly dlg = inject(ConfirmService);
   private readonly admin = inject(AdminContentService);
   protected readonly events = signal<EventItem[]>([]);
   protected readonly pager = new Pager(this.events, 8);
@@ -66,8 +68,8 @@ export class AdminEventsPage {
     });
   }
 
-  cancel(e: EventItem) {
-    if (!confirm(`Annuler « ${e.title} » ? Il disparaîtra du site.`)) return;
+  async cancel(e: EventItem) {
+    if (!(await this.dlg.ask({ title: `Annuler « ${e.title} » ?`, message: 'L’événement disparaîtra du site public. Les inscrits ne seront plus attendus.', confirmLabel: 'Annuler l’événement', tone: 'danger', icon: 'calendar' }))) return;
     this.admin.cancelEvent(e.slug).subscribe(() => this.load());
   }
 

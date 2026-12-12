@@ -8,7 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { CommissionSpaceService } from '../../core/services/commission-space.service';
 import { injectCurrentMember } from '../../core/services/current-member';
 import { NotificationsService } from '../../core/services/notifications.service';
-import { Icon, Logo } from '../../shared/components';
+import { ConfirmService, Icon, Logo } from '../../shared/components';
 import { CommandPalette } from '../../features/member/components/command-palette';
 import { MemberAvatar } from '../../features/member/components/member-avatar';
 import { SidebarState } from '../shell/sidebar-state';
@@ -79,7 +79,17 @@ export class MemberLayout {
       });
   }
 
-  logout() {
+  private readonly confirm = inject(ConfirmService);
+
+  async logout() {
+    const ok = await this.confirm.ask({
+      title: 'Se déconnecter ?',
+      message: 'Vous devrez saisir à nouveau votre mot de passe pour revenir.',
+      confirmLabel: 'Se déconnecter',
+      cancelLabel: 'Rester connecté',
+      icon: 'logout',
+    });
+    if (!ok) return;
     this.auth.logout();
     this.router.navigateByUrl('/connexion');
   }

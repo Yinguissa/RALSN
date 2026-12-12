@@ -8,6 +8,7 @@ import { AdminAccount, AdminContentService } from '../../../../core/services/adm
 import { errorMessage } from '../../../../core/services/api';
 import { Role } from '../../../../core/models';
 import { ROLE_LABELS } from '../../../../core/models/labels';
+import { ConfirmService } from '../../../../shared/components/confirm-dialog';
 
 // Comptes du back-office, rôles et journal des actions.
 @Component({
@@ -29,6 +30,7 @@ export class RolesPage {
   ];
 
   private readonly admin = inject(AdminContentService);
+  private readonly confirm = inject(ConfirmService);
   /** Identifiant du compte connecté : on ne peut pas changer son propre rôle. */
   private readonly auth = inject(AuthService);
   protected readonly me = computed(() => this.auth.user()?.id);
@@ -50,12 +52,25 @@ export class RolesPage {
     this.audit.load();
   }
 
-  sendInvite() {
+  async sendInvite() {
     const i = this.invite;
     if (!i.email.trim()) {
       this.inviteError.set("Indiquez l'adresse e-mail.");
       return;
     }
+    const nom = `${i.firstName} ${i.lastName}`.trim();
+    const ok = await this.confirm.ask({
+      title: 'Ajouter cet administrateur ?',
+      message: "Un e-mail lui sera envoyé pour choisir son mot de passe. S'il est déjà membre, il reçoit simplement le rôle.",
+      details: [
+        ...(nom ? [{ label: 'Nom', value: nom }] : []),
+        { label: 'E-mail', value: i.email.trim() },
+        { label: 'Rôle', value: this.labels[i.role] },
+      ],
+      confirmLabel: "Envoyer l'invitation",
+      icon: 'mail',
+    });
+    if (!ok) return;
     this.sending.set(true);
     this.inviteError.set('');
     this.admin.inviteAdmin({ ...i, email: i.email.trim() }).subscribe({
@@ -73,16 +88,35 @@ export class RolesPage {
     });
   }
 
-  setRole(i: number, role: Role, event?: Event) {
+  async setRole(i: number, role: Role, event?: Event) {
     const user = this.users()[i];
     const select = event?.target as HTMLSelectElement | undefined;
+    if (role === user.role) return;
+    const retrait = role === 'membre';
+    const ok = await this.confirm.ask({
+      title: retrait ? 'Retirer l’accès au back-office ?' : 'Changer le rôle ?',
+      message: retrait
+        ? `${user.name} ne pourra plus ouvrir le back-office. Sa session en cours sera fermée immédiatement.`
+        : `${user.name} sera déconnecté et retrouvera le back-office avec ses nouveaux droits à sa prochaine connexion.`,
+      details: [
+        { label: 'Rôle actuel', value: this.labels[user.role as Role] },
+        { label: 'Nouveau rôle', value: this.labels[role] },
+      ],
+      confirmLabel: retrait ? 'Retirer l’accès' : 'Changer le rôle',
+      tone: retrait ? 'danger' : 'brand',
+      icon: retrait ? 'lock' : 'key',
+    });
+    if (!ok) {
+      if (select) select.value = user.role; // la liste revient au rôle réel
+      return;
+    }
     this.admin.setRole(user.id, role).subscribe({
       next: () => {
         this.users.update((list) => list.map((u, idx) => (idx === i ? { ...u, role } : u)));
         this.notice.set(
           role === 'membre'
             ? `${user.name} n'a plus accès au back-office.`
-            : `${user.name} : ${this.labels[role]}. Le changement s’applique à sa prochaine connexion.`,
+            : `${user.name} est maintenant ${this.labels[role]}. Sa session a été fermée : il se reconnectera avec ces droits.`,
         );
         if (role === 'membre') this.users.update((list) => list.filter((u) => u.id !== user.id));
       },

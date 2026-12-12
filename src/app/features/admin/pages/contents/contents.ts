@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../../../shared/components/confirm-dialog';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -35,6 +36,7 @@ const emptyAlbum = (): AlbumInput => ({ title: '', date: new Date().toISOString(
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContentsPage {
+  private readonly dlg = inject(ConfirmService);
   private readonly content = inject(ContentService);
   private readonly admin = inject(AdminContentService);
 
@@ -151,8 +153,8 @@ export class ContentsPage {
     });
   }
 
-  removeNews(n: NewsItem) {
-    if (!n.id || !confirm(`Retirer « ${n.title} » du site ?`)) return;
+  async removeNews(n: NewsItem) {
+    if (!n.id || !(await this.dlg.ask({ title: 'Retirer cette actualité ?', message: `« ${n.title} » ne sera plus visible sur le site.`, confirmLabel: 'Retirer', tone: 'danger', icon: 'megaphone' }))) return;
     this.admin.removeNews(n.id).subscribe({ next: () => (this.loadNews(), this.done('Actualité retirée.')), error: (e) => this.fail(e) });
   }
 
@@ -182,8 +184,8 @@ export class ContentsPage {
     });
   }
 
-  removeDoc(r: ResourceItem) {
-    if (!confirm(`Retirer « ${r.title} » ?`)) return;
+  async removeDoc(r: ResourceItem) {
+    if (!(await this.dlg.ask({ title: 'Retirer ce document ?', message: `« ${r.title} » ne sera plus téléchargeable.`, confirmLabel: 'Retirer', tone: 'danger', icon: 'file' }))) return;
     this.admin.removeResource(r.id).subscribe({ next: () => (this.loadResources(), this.done('Document retiré.')), error: (e) => this.fail(e) });
   }
 
@@ -252,13 +254,13 @@ export class ContentsPage {
     this.admin.setCover(slug, photoId).subscribe({ next: (a) => this.upsert(a), error: (e) => this.fail(e) });
   }
 
-  removePhoto(photoId?: string) {
-    if (!photoId || !confirm('Supprimer cette photo ?')) return;
+  async removePhoto(photoId?: string) {
+    if (!photoId || !(await this.dlg.ask({ title: 'Supprimer cette photo ?', message: 'Elle sera retirée de l’album. Cette action est définitive.', confirmLabel: 'Supprimer', tone: 'danger', icon: 'image' }))) return;
     this.admin.removePhoto(photoId).subscribe({ next: () => this.loadAlbums(), error: (e) => this.fail(e) });
   }
 
-  removeAlbum(a: GalleryAlbum) {
-    if (!confirm(`Supprimer l’album « ${a.title} » et ses ${a.photos.length} photos ?`)) return;
+  async removeAlbum(a: GalleryAlbum) {
+    if (!(await this.dlg.ask({ title: 'Supprimer cet album ?', message: `« ${a.title} » et ses ${a.photos.length} photos seront supprimés définitivement.`, confirmLabel: 'Supprimer l’album', tone: 'danger', icon: 'image' }))) return;
     this.admin.removeAlbum(a.slug).subscribe({
       next: () => {
         this.openAlbum.set(null);

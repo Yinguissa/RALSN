@@ -8,3 +8,4 @@ export { Pagination } from './pagination';
 export { Skeleton } from './skeleton';
 export { Assistant } from './assistant/assistant';
 export { Youtube } from './youtube';
+export { ConfirmDialog, ConfirmService } from './confirm-dialog';

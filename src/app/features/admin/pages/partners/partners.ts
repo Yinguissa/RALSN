@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../../../shared/components/confirm-dialog';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -89,6 +90,7 @@ import { Icon } from '../../../../shared/components';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminPartnersPage {
+  private readonly dlg = inject(ConfirmService);
   private readonly admin = inject(AdminContentService);
   protected readonly partners = signal<Partner[]>([]);
   protected readonly requests = signal<PartnerRequest[]>([]);
@@ -136,8 +138,8 @@ export class AdminPartnersPage {
     });
   }
 
-  remove(p: Partner) {
-    if (!p.id || !confirm(`Retirer ${p.name} du site ?`)) return;
+  async remove(p: Partner) {
+    if (!p.id || !(await this.dlg.ask({ title: `Retirer ${p.name} ?`, message: 'Le partenaire et son logo ne seront plus affichés sur le site.', confirmLabel: 'Retirer', tone: 'danger', icon: 'handshake' }))) return;
     this.admin.removePartner(p.id).subscribe(() => this.load());
   }
 
