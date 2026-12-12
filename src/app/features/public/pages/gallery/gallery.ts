@@ -35,7 +35,7 @@ const TONES = ['forest', 'ink', 'leaf', 'laurel'] as const;
             @for (a of albums(); track a.slug; let i = $index) {
               <a class="album" [routerLink]="['/galerie', a.slug]" appReveal [revealDelay]="(i % 2) * 90">
                 <div class="album__image">
-                  <app-cover [src]="a.photos[a.cover ?? 0]?.src" [alt]="a.title" icon="image" [tone]="tones[i % tones.length]" />
+                  <app-cover [src]="a.photos[a.cover ?? 0]?.thumb ?? a.photos[a.cover ?? 0]?.src" [alt]="a.title" icon="image" [tone]="tones[i % tones.length]" />
                   <span class="album__count">{{ 'page.gallery.count' | t: { n: a.photos.length } }}</span>
                 </div>
                 <div class="album__body">

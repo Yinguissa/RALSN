@@ -120,6 +120,7 @@ export class ContentsPage {
       body: n.body.join('\n\n'),
       tone: n.tone,
       publish: n.status !== 'BROUILLON',
+      video: n.video ? 'https://youtu.be/' + n.video : '',
     };
     this.cover = null;
     this.editingId.set(n.id ?? null);
@@ -197,7 +198,14 @@ export class ContentsPage {
   }
 
   editAlbum(a: GalleryAlbum) {
-    this.album = { title: a.title, date: a.date, place: a.place, summary: a.summary ?? '', published: a.published !== false };
+    this.album = {
+      title: a.title,
+      date: a.date,
+      place: a.place,
+      summary: a.summary ?? '',
+      published: a.published !== false,
+      video: a.video ? 'https://youtu.be/' + a.video : '',
+    };
     this.albumForm.set(true);
   }
 

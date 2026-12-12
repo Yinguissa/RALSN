@@ -30,6 +30,10 @@
         </div>
       </dl>
 
+      @if (a.video) {
+        <app-youtube class="album-video" [id]="a.video" [title]="a.title" />
+      }
+
       <div class="photos">
         @for (p of a.photos; track p.src; let i = $index) {
           <button
@@ -41,7 +45,7 @@
             appReveal="fade"
             [revealDelay]="(i % 6) * 50"
           >
-            <app-cover [src]="p.src" [alt]="p.alt" icon="image" [iconSize]="32" [tone]="tones[i % tones.length]" />
+            <app-cover [src]="p.thumb ?? p.src" [alt]="p.alt" icon="image" [iconSize]="32" [tone]="tones[i % tones.length]" />
           </button>
         }
       </div>

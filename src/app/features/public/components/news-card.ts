@@ -2,18 +2,31 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NewsItem } from '../../../core/models';
+import { Cover } from './cover';
 
 @Component({
   selector: 'app-news-card',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, Cover],
   template: `
     <a class="news" [routerLink]="['/actualites', item().slug]">
-      <div class="placeholder-img" [class]="'placeholder-img placeholder-img--' + item().tone">Photo à venir</div>
+      @if (item().imageThumb || item().image || item().video) {
+        <app-cover
+          class="thumb"
+          [src]="item().imageThumb ?? item().image ?? 'https://i.ytimg.com/vi/' + item().video + '/hqdefault.jpg'"
+          [alt]="item().title"
+        />
+      } @else {
+        <div class="placeholder-img" [class]="'placeholder-img placeholder-img--' + item().tone">Photo à venir</div>
+      }
       <span class="meta">{{ item().category }}, {{ item().date | date: 'd MMMM y' }}</span>
       <h3>{{ item().title }}</h3>
     </a>
   `,
   styles: `
+    .thumb {
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius-md);
+    }
     .news {
       display: block;
       text-decoration: none;

@@ -48,6 +48,11 @@
             <textarea id="n-body" name="body" rows="8" [(ngModel)]="draft.body" placeholder="Laissez une ligne vide entre deux paragraphes."></textarea>
           </div>
           <div class="field">
+            <label for="n-video">Vidéo YouTube (facultative)</label>
+            <input id="n-video" name="video" [(ngModel)]="draft.video" placeholder="https://youtu.be/..." />
+            <span class="small muted">Collez le lien « Partager » de YouTube. La vidéo s'affiche dans l'article sans ralentir la page.</span>
+          </div>
+          <div class="field">
             <label for="n-cover">Photo de couverture (facultative)</label>
             <input id="n-cover" type="file" accept="image/jpeg,image/png" (change)="pickCover($event)" />
           </div>
@@ -164,6 +169,10 @@
             <div class="field"><label for="a-place">Lieu</label><input id="a-place" name="place" [(ngModel)]="album.place" maxlength="150" /></div>
           </div>
           <div class="field"><label for="a-sum">Résumé</label><textarea id="a-sum" name="summary" rows="2" maxlength="500" [(ngModel)]="album.summary"></textarea></div>
+          <div class="field">
+            <label for="a-video">Vidéo YouTube de l'événement (facultative)</label>
+            <input id="a-video" name="video" [(ngModel)]="album.video" placeholder="https://youtu.be/..." />
+          </div>
           <label class="check" style="margin-bottom: 16px"><input type="checkbox" name="published" [(ngModel)]="album.published" /> Visible sur le site</label>
           <div class="row">
             <button class="btn btn--primary" type="submit" [disabled]="busy()">Enregistrer</button>
@@ -194,7 +203,7 @@
           <div class="thumbs">
             @for (p of a.photos; track p.src; let i = $index) {
               <div class="thumb" [class.is-cover]="i === (a.cover ?? 0)">
-                <img [src]="p.src" [alt]="p.alt" loading="lazy" (error)="$any($event.target).style.visibility = 'hidden'" />
+                <img [src]="p.thumb ?? p.src" [alt]="p.alt" loading="lazy" (error)="$any($event.target).style.visibility = 'hidden'" />
                 <div class="bar">
                   <button type="button" (click)="setCover(p.id)" [disabled]="i === (a.cover ?? 0)">{{ i === (a.cover ?? 0) ? 'Couverture' : 'En couverture' }}</button>
                   <button type="button" (click)="removePhoto(p.id)" aria-label="Supprimer">✕</button>

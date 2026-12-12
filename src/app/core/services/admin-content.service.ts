@@ -13,6 +13,8 @@ export interface NewsInput {
   body: string;
   tone: '' | 'green' | 'gold';
   publish: boolean;
+  /** Lien YouTube (facultatif). */
+  video?: string;
 }
 
 export interface AlbumInput {
@@ -21,6 +23,7 @@ export interface AlbumInput {
   place: string;
   summary: string;
   published: boolean;
+  video?: string;
 }
 
 export interface PartnerRequest {
@@ -58,7 +61,7 @@ export class AdminContentService {
 
   // Actualités
   news() {
-    return this.http.get<NewsItem[]>(api('/admin/news')).pipe(map((l) => l.map((n) => ({ ...n, image: mediaUrl(n.image) }))));
+    return this.http.get<NewsItem[]>(api('/admin/news')).pipe(map((l) => l.map((n) => ({ ...n, image: mediaUrl(n.image), imageThumb: mediaUrl(n.imageThumb) }))));
   }
   createNews(input: NewsInput) {
     return this.http.post<NewsItem>(api('/admin/news'), input).pipe(tap(() => this.content.refresh('/news')));
@@ -160,5 +163,5 @@ function form(fields: Record<string, string | File>): FormData {
 }
 
 function albumMedia(a: GalleryAlbum): GalleryAlbum {
-  return { ...a, photos: a.photos.map((p) => ({ ...p, src: mediaUrl(p.src)! })) };
+  return { ...a, photos: a.photos.map((p) => ({ ...p, src: mediaUrl(p.src)!, thumb: mediaUrl(p.thumb) })) };
 }

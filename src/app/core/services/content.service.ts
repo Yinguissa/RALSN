@@ -45,7 +45,7 @@ export class ContentService {
 
   albums() {
     return this.cached<GalleryAlbum[]>('/gallery', (list) =>
-      list.map((a) => ({ ...a, photos: a.photos.map((p) => ({ ...p, src: mediaUrl(p.src)! })) })),
+      list.map((a) => ({ ...a, photos: a.photos.map((p) => ({ ...p, src: mediaUrl(p.src)!, thumb: mediaUrl(p.thumb) })) })),
     );
   }
 
@@ -54,7 +54,7 @@ export class ContentService {
   }
 
   news() {
-    return this.cached<NewsItem[]>('/news', (list) => list.map((n) => ({ ...n, image: mediaUrl(n.image) })));
+    return this.cached<NewsItem[]>('/news', (list) => list.map((n) => ({ ...n, image: mediaUrl(n.image), imageThumb: mediaUrl(n.imageThumb) })));
   }
 
   article(slug: string) {

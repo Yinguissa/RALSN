@@ -7,3 +7,4 @@ export { LangSwitch } from './lang-switch';
 export { Pagination } from './pagination';
 export { Skeleton } from './skeleton';
 export { Assistant } from './assistant/assistant';
+export { Youtube } from './youtube';

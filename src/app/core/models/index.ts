@@ -64,6 +64,8 @@ export interface Pole {
 export interface GalleryPhoto {
   id?: string;
   src: string;
+  /** Miniature (~480 px) pour les grilles ; src reste la grande image. */
+  thumb?: string;
   alt: string;
 }
 
@@ -79,6 +81,8 @@ export interface GalleryAlbum {
   cover?: number;
   /** Back-office : album visible sur le site. */
   published?: boolean;
+  /** Identifiant YouTube du film de l'événement. */
+  video?: string;
 }
 
 export interface EventItem {
@@ -111,8 +115,11 @@ export interface NewsItem {
   body: string[];
   tone: '' | 'green' | 'gold';
   id?: string;
-  /** Photo de couverture. */
+  /** Photo de couverture, et sa miniature pour les cartes. */
   image?: string;
+  imageThumb?: string;
+  /** Identifiant YouTube. */
+  video?: string;
   /** Back-office : BROUILLON ou PUBLIEE. */
   status?: string;
 }

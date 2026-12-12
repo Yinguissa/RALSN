@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { ContentService } from '../../../../core/services/content.service';
 import { I18nService, TranslatePipe } from '../../../../core/i18n';
-import { Icon } from '../../../../shared/components';
+import { Icon, Youtube } from '../../../../shared/components';
 import { Reveal } from '../../../../shared/directives';
 import { Cover } from '../../components/cover';
 
@@ -13,7 +13,7 @@ const TONES = ['forest', 'ink', 'leaf', 'laurel'] as const;
 
 @Component({
   selector: 'app-album-page',
-  imports: [RouterLink, DatePipe, Icon, Reveal, Cover, TranslatePipe],
+  imports: [RouterLink, DatePipe, Icon, Reveal, Cover, TranslatePipe, Youtube],
   templateUrl: './album.html',
   styleUrl: './album.scss',
   host: { '(document:keydown)': 'onKey($event)' },
