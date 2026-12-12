@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuditService } from '../../../../core/services/audit.service';
 import { AdminAccount, AdminContentService } from '../../../../core/services/admin-content.service';
@@ -10,7 +11,7 @@ import { ROLE_LABELS } from '../../../../core/models/labels';
 // Comptes du back-office, rôles et journal des actions.
 @Component({
   selector: 'app-roles-page',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, FormsModule],
   templateUrl: './roles.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -29,6 +30,11 @@ export class RolesPage {
   private readonly admin = inject(AdminContentService);
   protected readonly users = signal<AdminAccount[]>([]);
   protected readonly notice = signal('');
+  protected readonly inviting = signal(false);
+  protected readonly sending = signal(false);
+  protected readonly inviteError = signal('');
+  protected invite = { firstName: '', lastName: '', email: '', role: 'bureau' as Role };
+  protected readonly adminRoles: Role[] = ['bureau', 'editeur', 'responsable-pole', 'auditeur', 'super-admin'];
 
   private readonly audit = inject(AuditService);
   /** Les dernières actions sur les rôles et les accès, tirées du journal d'audit. */
@@ -40,12 +46,40 @@ export class RolesPage {
     this.audit.load();
   }
 
+  sendInvite() {
+    const i = this.invite;
+    if (!i.email.trim()) {
+      this.inviteError.set("Indiquez l'adresse e-mail.");
+      return;
+    }
+    this.sending.set(true);
+    this.inviteError.set('');
+    this.admin.inviteAdmin({ ...i, email: i.email.trim() }).subscribe({
+      next: (u) => {
+        this.sending.set(false);
+        this.inviting.set(false);
+        this.users.update((list) => [...list.filter((x) => x.id !== u.id), u]);
+        this.notice.set(`${u.name} a reçu un e-mail pour accéder au back-office (${this.labels[u.role as Role]}).`);
+        this.invite = { firstName: '', lastName: '', email: '', role: 'bureau' };
+      },
+      error: (e) => {
+        this.sending.set(false);
+        this.inviteError.set(errorMessage(e));
+      },
+    });
+  }
+
   setRole(i: number, role: Role) {
     const user = this.users()[i];
     this.admin.setRole(user.id, role).subscribe({
       next: () => {
         this.users.update((list) => list.map((u, idx) => (idx === i ? { ...u, role } : u)));
-        this.notice.set(`${user.name} : ${this.labels[role]}. Le changement s’applique à sa prochaine connexion.`);
+        this.notice.set(
+          role === 'membre'
+            ? `${user.name} n'a plus accès au back-office.`
+            : `${user.name} : ${this.labels[role]}. Le changement s’applique à sa prochaine connexion.`,
+        );
+        if (role === 'membre') this.users.update((list) => list.filter((u) => u.id !== user.id));
       },
       error: (e) => {
         this.notice.set(errorMessage(e));

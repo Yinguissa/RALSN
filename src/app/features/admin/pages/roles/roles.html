@@ -3,7 +3,40 @@
     <h1>Rôles et accès</h1>
     <p>Qui peut faire quoi dans le back-office.</p>
   </div>
+  <button class="btn btn--dark btn--sm" type="button" (click)="inviting.set(!inviting())">Ajouter un administrateur</button>
 </header>
+
+@if (inviting()) {
+  <form class="bo-card" style="margin-bottom: 16px; max-width: 680px" (ngSubmit)="sendInvite()">
+    <h3 style="font-size: 1.05rem; margin-top: 0">Ajouter un administrateur</h3>
+    <p class="small muted" style="margin-top: 0">
+      La personne reçoit un e-mail pour choisir son mot de passe (lien valable 7 jours). Si l'adresse est déjà celle d'un membre,
+      il reçoit simplement le rôle choisi.
+    </p>
+    <div class="field-row">
+      <div class="field"><label for="i-first">Prénom</label><input id="i-first" name="first" [(ngModel)]="invite.firstName" maxlength="80" /></div>
+      <div class="field"><label for="i-last">Nom</label><input id="i-last" name="last" [(ngModel)]="invite.lastName" maxlength="80" /></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="i-mail">E-mail</label><input id="i-mail" name="mail" type="email" [(ngModel)]="invite.email" /></div>
+      <div class="field">
+        <label for="i-role">Rôle</label>
+        <select id="i-role" name="role" [(ngModel)]="invite.role">
+          @for (r of adminRoles; track r) {
+            <option [value]="r">{{ labels[r] }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    @if (inviteError()) {
+      <div class="alert alert--danger" role="alert" style="margin-bottom: 12px">{{ inviteError() }}</div>
+    }
+    <div class="row">
+      <button class="btn btn--primary" type="submit" [disabled]="sending()">{{ sending() ? 'Envoi...' : "Envoyer l'invitation" }}</button>
+      <button class="btn btn--outline" type="button" (click)="inviting.set(false)">Annuler</button>
+    </div>
+  </form>
+}
 
 @if (notice()) {
   <div class="alert" role="status" style="margin-bottom: 16px">{{ notice() }}</div>
@@ -24,7 +57,7 @@
     <div class="table-wrap">
       <table class="table">
         <thead><tr><th>Utilisateur</th><th>Rôle</th></tr></thead>
-        <caption class="small muted" style="caption-side: bottom; text-align: left; padding-top: 10px">Pour donner un rôle à un membre, il doit d’abord avoir un compte (adhésion validée). Seul le super-admin change les rôles.</caption>
+        <caption class="small muted" style="caption-side: bottom; text-align: left; padding-top: 10px">Seul le super-admin ajoute des administrateurs et change les rôles. Choisir « Membre » retire l'accès au back-office.</caption>
         <tbody>
           @for (u of users(); track u.email; let i = $index) {
             <tr>

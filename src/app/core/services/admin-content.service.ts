@@ -151,6 +151,11 @@ export class AdminContentService {
   accounts() {
     return this.http.get<AdminAccount[]>(api('/admin/accounts'));
   }
+  /** Ajoute un administrateur : invitation par e-mail, ou rôle donné à un compte existant (membre). */
+  inviteAdmin(input: { email: string; firstName: string; lastName: string; role: string }) {
+    return this.http.post<AdminAccount>(api('/admin/accounts'), input);
+  }
+
   setRole(id: string, role: string) {
     return this.http.put(api(`/admin/accounts/${id}/role`), { role });
   }
