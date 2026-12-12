@@ -24,6 +24,10 @@ const PERIODS = { '24h': DAY, '7j': 7 * DAY, '30j': 30 * DAY } as const;
 export class AuditPage {
   protected readonly audit = inject(AuditService);
 
+  constructor() {
+    this.audit.load();
+  }
+
   protected readonly categories = AUDIT_CATEGORY_LABELS;
   protected readonly categoryIds = Object.keys(AUDIT_CATEGORY_LABELS) as AuditCategory[];
   protected readonly statuses = AUDIT_STATUS_LABELS;

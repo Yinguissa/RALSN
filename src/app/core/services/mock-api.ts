@@ -1,18 +1,13 @@
-import { Observable, defer, delay, mergeMap, of, tap, throwError, timer } from 'rxjs';
-import { logApiCall } from './api-log';
+import { Observable, defer, delay, mergeMap, of, throwError, timer } from 'rxjs';
 
-// Simule une réponse du serveur.
-// Pour brancher le vrai backend, remplacer l'appel à mockResponse
-// par HttpClient dans chaque service (voir README, section Backend).
-// Le paramètre endpoint indique la route attendue côté API, par exemple « GET /api/members ».
-// Chaque appel est noté dans le journal d'audit (Back-office > Audit > Appels API).
+// Réponse locale (sans serveur). Les services passent désormais par l'API ;
+// seul l'assistant du site, qui répond à partir de sa base de connaissances, l'utilise encore.
 export function mockResponse<T>(data: T, ms = 120, endpoint = 'GET /api'): Observable<T> {
   return defer(() => {
     const start = performance.now();
-    return of(structuredClone(data)).pipe(
-      delay(ms),
-      tap(() => logApiCall(endpoint, 200, performance.now() - start)),
-    );
+    void start;
+    void endpoint; // réponse locale : rien à noter dans le journal des appels API
+    return of(structuredClone(data)).pipe(delay(ms));
   });
 }
 
@@ -20,7 +15,8 @@ export function mockResponse<T>(data: T, ms = 120, endpoint = 'GET /api'): Obser
 export function mockError(message: string, status: number, endpoint: string, ms = 200): Observable<never> {
   return timer(ms).pipe(
     mergeMap(() => {
-      logApiCall(endpoint, status, ms);
+      void endpoint;
+      void status;
       return throwError(() => new Error(message));
     }),
   );

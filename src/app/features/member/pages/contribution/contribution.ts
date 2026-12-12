@@ -6,6 +6,7 @@ import { injectCurrentMember } from '../../../../core/services/current-member';
 import { MembersService } from '../../../../core/services/members.service';
 import { PAYMENT_METHODS, PaymentsService } from '../../../../core/services/payments.service';
 import { Icon } from '../../../../shared/components';
+import { errorMessage } from '../../../../core/services/api';
 
 // Cotisation annuelle : statut, paiement et reçus.
 @Component({
@@ -37,14 +38,20 @@ export class ContributionPage {
   pay() {
     const m = this.member();
     this.paying.set(true);
-    this.payments.pay(m.id, `${m.firstName} ${m.lastName}`, this.method()).subscribe((p) => {
-      this.paying.set(false);
-      if (p.status === 'payee') {
-        this.members.update(m.id, { feeStatus: 'a-jour' });
-        this.message.set('Paiement reçu. Votre reçu est disponible ci-dessous.');
-      } else {
-        this.message.set('Virement enregistré. Votre cotisation sera validée à réception des fonds.');
-      }
+    this.payments.pay(m.id, `${m.firstName} ${m.lastName}`, this.method()).subscribe({
+      next: (p) => {
+        this.paying.set(false);
+        this.members.reload();
+        this.message.set(
+          p.status === 'payee'
+            ? 'Paiement reçu. Votre reçu est disponible ci-dessous.'
+            : 'Paiement enregistré. Votre cotisation sera validée à réception des fonds.',
+        );
+      },
+      error: (e) => {
+        this.paying.set(false);
+        this.message.set(errorMessage(e));
+      },
     });
   }
 }

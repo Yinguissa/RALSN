@@ -37,6 +37,10 @@ export interface Member {
   city?: string;
   /** Visible dans l'annuaire des membres (oui par défaut). */
   listed?: boolean;
+  /** Téléphone visible des autres membres. */
+  showPhone?: boolean;
+  /** Résumé hebdomadaire par e-mail. */
+  digest?: boolean;
   status: 'actif' | 'suspendu';
   feeStatus: 'a-jour' | 'en-retard' | 'non-paye';
   color: string;
@@ -58,6 +62,7 @@ export interface Pole {
 
 /** Photo d'un album de la galerie. */
 export interface GalleryPhoto {
+  id?: string;
   src: string;
   alt: string;
 }
@@ -72,6 +77,8 @@ export interface GalleryAlbum {
   photos: GalleryPhoto[];
   /** Index de la photo de couverture dans photos (0 par défaut). */
   cover?: number;
+  /** Back-office : album visible sur le site. */
+  published?: boolean;
 }
 
 export interface EventItem {
@@ -89,6 +96,10 @@ export interface EventItem {
   seats: number;
   registered: number;
   membersOnly: boolean;
+  /** Back-office : BROUILLON, PUBLIE ou ANNULE. */
+  status?: string;
+  /** Lien de visioconférence (back-office uniquement). */
+  link?: string;
 }
 
 export interface NewsItem {
@@ -99,6 +110,11 @@ export interface NewsItem {
   excerpt: string;
   body: string[];
   tone: '' | 'green' | 'gold';
+  id?: string;
+  /** Photo de couverture. */
+  image?: string;
+  /** Back-office : BROUILLON ou PUBLIEE. */
+  status?: string;
 }
 
 export interface ResourceItem {
@@ -113,9 +129,13 @@ export interface ResourceItem {
   /** Résumé affiché dans la liseuse des documents réservés. */
   summary?: string;
   pages?: number;
+  /** Adresse du fichier : directe pour un document public, /api/resources/:id/file pour un document réservé. */
+  url?: string;
 }
 
 export interface BoardSeat {
+  id?: string;
+  memberId?: string;
   group: string;
   title: string;
   holder: string;
@@ -162,11 +182,15 @@ export interface NotificationItem {
   text: string;
   date: string;
   read: boolean;
+  link?: string;
 }
 
 export interface Partner {
+  id?: string;
   name: string;
   tier: 'Or' | 'Argent' | 'Bronze' | 'Institutionnel';
+  logo?: string;
+  url?: string;
 }
 
 // Espace d'échange d'une commission (réservé à ses membres)
@@ -189,6 +213,7 @@ export interface CommissionMeeting {
   at: string;
   place: string;
   online: boolean;
+  link?: string;
 }
 
 /** Appareil sur lequel le code de connexion n'est plus demandé pendant 30 jours. */

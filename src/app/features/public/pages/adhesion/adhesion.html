@@ -200,6 +200,9 @@
                 <p class="error small" style="color: var(--danger)">Cette case est obligatoire.</p>
               }
 
+              @if (error()) {
+                <div class="alert alert--danger" role="alert" style="margin-top: 16px">{{ error() }}</div>
+              }
               <div class="actions">
                 <button class="btn btn--outline" type="button" (click)="back()">Retour</button>
                 <button class="btn btn--primary" type="submit" [disabled]="sending()">

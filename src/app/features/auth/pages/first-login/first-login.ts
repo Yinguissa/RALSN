@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
+import { errorMessage } from '../../../../core/services/api';
 
 // Création du mot de passe après validation de la demande (lien reçu par e-mail).
 @Component({
@@ -31,7 +32,12 @@ import { AuthService } from '../../../../core/services/auth.service';
             <span class="error">Les deux mots de passe sont différents.</span>
           }
         </div>
-        <button class="btn btn--brand btn--block" type="submit" [disabled]="!valid()">Enregistrer</button>
+        @if (error()) {
+          <div class="alert alert--danger" role="alert" style="margin-bottom: 16px">
+            {{ error() }} <a class="link" routerLink="/mot-de-passe-oublie">Recevoir un nouveau lien</a>
+          </div>
+        }
+        <button class="btn btn--brand btn--block" type="submit" [disabled]="!valid() || saving()">Enregistrer</button>
       </form>
     }
   `,
@@ -68,18 +74,32 @@ export class FirstLoginPage {
   protected readonly password = signal('');
   protected readonly confirm = signal('');
   protected readonly done = signal(false);
+  protected readonly error = signal('');
+  protected readonly saving = signal(false);
 
   protected readonly rules = computed(() => {
     const p = this.password();
     return [
-      { label: '8 caractères minimum', ok: p.length >= 8 },
-      { label: 'Une majuscule', ok: /[A-Z]/.test(p) },
-      { label: 'Un chiffre', ok: /\d/.test(p) },
+      { label: '10 caractères minimum', ok: p.length >= 10 },
+      { label: 'Au moins une lettre', ok: /\p{L}/u.test(p) },
+      { label: 'Au moins un chiffre', ok: /\d/.test(p) },
     ];
   });
   protected readonly valid = computed(() => this.rules().every((r) => r.ok) && this.password() === this.confirm());
 
   submit() {
-    this.auth.setPassword(this.jeton() || 'demo', this.password()).subscribe(() => this.done.set(true));
+    if (!this.jeton()) {
+      this.error.set('Lien incomplet. Ouvrez le lien reçu par e-mail, ou demandez-en un nouveau avec « Mot de passe oublié ».');
+      return;
+    }
+    this.saving.set(true);
+    this.error.set('');
+    this.auth.setPassword(this.jeton(), this.password()).subscribe({
+      next: () => this.done.set(true),
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorMessage(e));
+      },
+    });
   }
 }

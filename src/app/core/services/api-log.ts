@@ -1,6 +1,5 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { ApiCall, HttpMethod } from '../models';
-import { API_HISTORY } from '../data/audit.data';
 
 // Journal des appels à l'API, affiché dans Back-office > Audit.
 //
@@ -22,10 +21,20 @@ function sessionCalls(): ApiCall[] {
   }
 }
 
-const calls = signal<ApiCall[]>([...sessionCalls(), ...API_HISTORY]);
+const calls = signal<ApiCall[]>(sessionCalls());
+const serverCalls = signal<ApiCall[]>([]);
 
-/** Lecture seule pour les écrans. */
-export const apiCalls = calls.asReadonly();
+/** Lecture seule pour les écrans : appels de ce navigateur, puis ceux enregistrés par le serveur. */
+export const apiCalls = computed(() => {
+  const live = calls();
+  const seen = new Set(live.map((c) => c.at.slice(0, 19) + c.path));
+  return [...live, ...serverCalls().filter((c) => !seen.has(c.at.slice(0, 19) + c.path))].sort((a, b) => b.at.localeCompare(a.at));
+});
+
+/** Appels enregistrés par le serveur (GET /api/admin/api-calls). */
+export function setServerCalls(list: ApiCall[]) {
+  serverCalls.set(list);
+}
 
 /** Nom de la personne connectée, lu dans la session de démonstration. */
 export function currentActor(): string {

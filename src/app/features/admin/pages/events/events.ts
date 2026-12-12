@@ -1,9 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EventItem } from '../../../../core/models';
-import { EventsService } from '../../../../core/services/events.service';
+import { AdminContentService, Attendee } from '../../../../core/services/admin-content.service';
+import { errorMessage } from '../../../../core/services/api';
 import { Icon, Pagination } from '../../../../shared/components';
 import { Pager } from '../../../../shared/utils';
 
@@ -15,16 +15,15 @@ import { Pager } from '../../../../shared/utils';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminEventsPage {
-  private readonly loaded = toSignal(inject(EventsService).list(), { initialValue: [] });
-  private readonly created = signal<EventItem[]>([]);
-  protected readonly events = computed(() =>
-    [...this.created(), ...this.loaded()].sort((a, b) => b.date.localeCompare(a.date)),
-  );
+  private readonly admin = inject(AdminContentService);
+  protected readonly events = signal<EventItem[]>([]);
   protected readonly pager = new Pager(this.events, 8);
   protected readonly showForm = signal(false);
   protected readonly checkinFor = signal<EventItem | null>(null);
-  protected readonly checked = signal<Set<number>>(new Set());
-  protected readonly attendees = ['Aminata Diallo', 'Kwame Mensah', 'Grace Wanjiru', 'Jean-Paul Mbarga', 'Thabo Nkosi', 'Aïcha Ben Salah'];
+  protected readonly attendees = signal<Attendee[]>([]);
+  protected readonly presentCount = computed(() => this.attendees().filter((a) => a.present).length);
+  protected readonly error = signal('');
+  protected readonly saving = signal(false);
   protected readonly types: EventItem['type'][] = ['Assemblée générale', 'Forum', 'Webinaire', 'Atelier', 'Session du bureau'];
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -35,41 +34,53 @@ export class AdminEventsPage {
     place: ['', Validators.required],
     seats: [100],
     membersOnly: [false],
+    summary: [''],
   });
+
+  constructor() {
+    this.load();
+  }
+
+  private load() {
+    this.admin.allEvents().subscribe((list) => this.events.set(list.filter((e) => e.status !== 'ANNULE')));
+  }
 
   create() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    const v = this.form.getRawValue();
-    this.created.update((list) => [
-      {
-        slug: 'nouveau-' + Date.now(),
-        title: v.title,
-        type: v.type,
-        date: `${v.date}T${v.time}:00`,
-        time: v.time,
-        place: v.place,
-        online: v.place.toLowerCase().includes('ligne'),
-        summary: '',
-        program: [],
-        speakers: [],
-        seats: v.seats,
-        registered: 0,
-        membersOnly: v.membersOnly,
+    this.saving.set(true);
+    this.error.set('');
+    this.admin.createEvent(this.form.getRawValue()).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.form.reset();
+        this.showForm.set(false);
+        this.load();
       },
-      ...list,
-    ]);
-    this.form.reset();
-    this.showForm.set(false);
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorMessage(e));
+      },
+    });
   }
 
-  toggleCheck(i: number) {
-    this.checked.update((set) => {
-      const next = new Set(set);
-      next.has(i) ? next.delete(i) : next.add(i);
-      return next;
+  cancel(e: EventItem) {
+    if (!confirm(`Annuler « ${e.title} » ? Il disparaîtra du site.`)) return;
+    this.admin.cancelEvent(e.slug).subscribe(() => this.load());
+  }
+
+  openCheckin(e: EventItem) {
+    this.attendees.set([]);
+    this.checkinFor.set(e);
+    this.admin.attendees(e.slug).subscribe((list) => this.attendees.set(list));
+  }
+
+  toggleCheck(a: Attendee) {
+    this.attendees.update((list) => list.map((x) => (x.id === a.id ? { ...x, present: !x.present } : x)));
+    this.admin.checkin(a.id).subscribe({
+      next: (r) => this.attendees.update((list) => list.map((x) => (x.id === a.id ? { ...x, present: r.present } : x))),
     });
   }
 

@@ -40,7 +40,7 @@
               <span>{{ r.category }}, {{ r.date | date: 'd MMM y' }}, {{ r.size }}</span>
             </div>
             @if (r.access === 'public' || auth.isLoggedIn()) {
-              <button class="btn btn--outline btn--sm" type="button">
+              <button class="btn btn--outline btn--sm" type="button" (click)="content.download(r)">
                 <app-icon name="download" [size]="16" />
                 Télécharger
               </button>

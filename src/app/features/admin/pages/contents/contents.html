@@ -1,7 +1,7 @@
 <header class="bo-page-head">
   <div>
     <h1>Contenus du site</h1>
-    <p>Actualités, documents, commissions, galerie et chiffres affichés sur le site public.</p>
+    <p>Actualités, documents, galerie photo et commissions affichés sur le site public. Tout changement est visible en ligne en moins de 2 minutes.</p>
   </div>
 </header>
 
@@ -11,40 +11,70 @@
   }
 </div>
 
+@if (notice()) {
+  <div class="alert" role="status" style="margin-bottom: 16px">{{ notice() }}</div>
+}
+@if (error()) {
+  <div class="alert alert--danger" role="alert" style="margin-bottom: 16px">{{ error() }}</div>
+}
+
 @switch (tab()) {
   @case ('actualites') {
     <div class="bo-card">
       <div class="card-head">
         <h3>Actualités</h3>
-        <button class="btn btn--dark btn--sm" type="button" (click)="editing.set(!editing())"><app-icon name="plus" [size]="16" />Nouvelle actualité</button>
+        <button class="btn btn--dark btn--sm" type="button" (click)="newNews()"><app-icon name="plus" [size]="16" />Nouvelle actualité</button>
       </div>
       @if (editing()) {
-        <form class="card card--cream" style="margin-bottom: 20px" (ngSubmit)="publish()">
-          <div class="field"><label for="n-title">Titre</label><input id="n-title" name="title" [(ngModel)]="draft.title" /></div>
-          <div class="field">
-            <label for="n-cat">Rubrique</label>
-            <select id="n-cat" name="cat" [(ngModel)]="draft.category">
-              <option>Vie du réseau</option><option>Bureau</option><option>Compétences</option><option>Partenaires</option>
-            </select>
+        <form class="card card--cream" style="margin-bottom: 20px" (ngSubmit)="saveNews()">
+          <div class="field"><label for="n-title">Titre</label><input id="n-title" name="title" [(ngModel)]="draft.title" required maxlength="200" /></div>
+          <div class="field-row">
+            <div class="field">
+              <label for="n-cat">Rubrique</label>
+              <select id="n-cat" name="cat" [(ngModel)]="draft.category">
+                <option>Vie du réseau</option><option>Bureau</option><option>Compétences</option><option>Partenaires</option><option>Événements</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="n-tone">Couleur de la carte</label>
+              <select id="n-tone" name="tone" [(ngModel)]="draft.tone">
+                <option value="">Blanc</option><option value="green">Vert</option><option value="gold">Or</option>
+              </select>
+            </div>
           </div>
-          <div class="field"><label for="n-ex">Résumé</label><textarea id="n-ex" name="excerpt" [(ngModel)]="draft.excerpt"></textarea></div>
+          <div class="field"><label for="n-ex">Résumé (affiché dans la liste)</label><textarea id="n-ex" name="excerpt" rows="2" maxlength="400" [(ngModel)]="draft.excerpt"></textarea></div>
+          <div class="field">
+            <label for="n-body">Texte de l’article</label>
+            <textarea id="n-body" name="body" rows="8" [(ngModel)]="draft.body" placeholder="Laissez une ligne vide entre deux paragraphes."></textarea>
+          </div>
+          <div class="field">
+            <label for="n-cover">Photo de couverture (facultative)</label>
+            <input id="n-cover" type="file" accept="image/jpeg,image/png" (change)="pickCover($event)" />
+          </div>
+          <label class="check" style="margin-bottom: 16px"><input type="checkbox" name="publish" [(ngModel)]="draft.publish" /> Publier sur le site (sinon : brouillon)</label>
           <div class="row">
-            <button class="btn btn--primary" type="submit">Publier</button>
+            <button class="btn btn--primary" type="submit" [disabled]="busy()">{{ busy() ? 'Enregistrement...' : editingId() ? 'Enregistrer' : 'Publier' }}</button>
             <button class="btn btn--outline" type="button" (click)="editing.set(false)">Annuler</button>
           </div>
         </form>
       }
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>Titre</th><th>Rubrique</th><th>Date</th><th></th></tr></thead>
+          <thead><tr><th>Titre</th><th>Rubrique</th><th>Date</th><th>État</th><th></th></tr></thead>
           <tbody>
             @for (n of newsPager.items(); track n.slug) {
               <tr>
                 <td class="strong">{{ n.title }}</td>
                 <td>{{ n.category }}</td>
                 <td>{{ n.date | date: 'd MMM y' }}</td>
-                <td class="actions"><button class="link" type="button">Modifier</button></td>
+                <td><span class="tag" [class.tag--green]="n.status === 'PUBLIEE'">{{ n.status === 'PUBLIEE' ? 'En ligne' : 'Brouillon' }}</span></td>
+                <td class="actions">
+                  <button class="link" type="button" (click)="edit(n)">Modifier</button>
+                  <button class="link" type="button" (click)="removeNews(n)">Retirer</button>
+                </td>
               </tr>
+            } @empty {
+              <tr><td colspan="5" class="muted">Aucune actualité.</td></tr>
             }
           </tbody>
         </table>
@@ -54,20 +84,61 @@
   }
   @case ('ressources') {
     <div class="bo-card">
-      <div class="card-head">
-        <h3>Ressources</h3>
-        <button class="btn btn--dark btn--sm" type="button"><app-icon name="plus" [size]="16" />Ajouter un document</button>
-      </div>
+      <div class="card-head"><h3>Ajouter un document</h3></div>
+      <form class="card card--cream" style="margin-bottom: 20px" (ngSubmit)="uploadDoc()">
+        <div class="field">
+          <label for="d-file">Fichier (PDF, Word, Excel, PowerPoint, 25 Mo maximum)</label>
+          <input id="d-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" (change)="pickDoc($event)" />
+        </div>
+        <div class="field"><label for="d-title">Titre</label><input id="d-title" name="title" [(ngModel)]="doc.title" maxlength="200" /></div>
+        <div class="field-row">
+          <div class="field">
+            <label for="d-cat">Catégorie</label>
+            <select id="d-cat" name="cat" [(ngModel)]="doc.category">
+              @for (c of categories; track c) {
+                <option>{{ c }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="d-access">Qui peut le lire ?</label>
+            <select id="d-access" name="access" [(ngModel)]="doc.access">
+              <option value="public">Tout le monde (site public)</option>
+              <option value="membres">Les membres connectés</option>
+              <option value="commission">Les membres d’une commission</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="d-pole">Commission</label>
+            <select id="d-pole" name="pole" [(ngModel)]="doc.pole">
+              <option value="">Aucune</option>
+              @for (p of poles(); track p.slug) {
+                <option [value]="p.slug">{{ p.short }}</option>
+              }
+            </select>
+          </div>
+          <div class="field"><label for="d-date">Date du document</label><input id="d-date" name="date" type="date" [(ngModel)]="doc.date" /></div>
+          <div class="field"><label for="d-pages">Pages</label><input id="d-pages" name="pages" type="number" min="1" [(ngModel)]="doc.pages" /></div>
+        </div>
+        <div class="field"><label for="d-sum">Résumé (affiché dans la liseuse des membres)</label><textarea id="d-sum" name="summary" rows="2" maxlength="500" [(ngModel)]="doc.summary"></textarea></div>
+        <button class="btn btn--primary" type="submit" [disabled]="uploading() || !docFile || !doc.title">{{ uploading() ? 'Envoi...' : 'Mettre en ligne' }}</button>
+      </form>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>Document</th><th>Catégorie</th><th>Accès</th><th>Date</th></tr></thead>
+          <thead><tr><th>Document</th><th>Catégorie</th><th>Accès</th><th>Date</th><th></th></tr></thead>
           <tbody>
             @for (r of resourcesPager.items(); track r.id) {
               <tr>
-                <td class="strong">{{ r.title }}</td>
+                <td class="strong">{{ r.title }} <span class="muted small">{{ r.type }}, {{ r.size }}</span></td>
                 <td>{{ r.category }}</td>
                 <td><span class="tag" [class.tag--dark]="r.access === 'membres'">{{ r.access === 'membres' ? 'Réservé' : 'Public' }}</span></td>
                 <td>{{ r.date | date: 'd MMM y' }}</td>
+                <td class="actions">
+                  <button class="link" type="button" (click)="open(r)">Ouvrir</button>
+                  <button class="link" type="button" (click)="removeDoc(r)">Retirer</button>
+                </td>
               </tr>
             }
           </tbody>
@@ -76,13 +147,91 @@
       <app-pagination [pager]="resourcesPager" />
     </div>
   }
+  @case ('galerie') {
+    <div class="bo-card">
+      <div class="card-head">
+        <h3>Albums photo</h3>
+        <button class="btn btn--dark btn--sm" type="button" (click)="openAlbum.set(null); newAlbum()"><app-icon name="plus" [size]="16" />Nouvel album</button>
+      </div>
+      <p class="small muted" style="margin-top: 0">
+        Les photos sont réduites à 1600 px et compressées automatiquement à l’envoi : envoyez-les telles qu’elles sortent du téléphone ou de l’appareil.
+      </p>
+      @if (albumForm()) {
+        <form class="card card--cream" style="margin-bottom: 20px" (ngSubmit)="saveAlbum()">
+          <div class="field"><label for="a-title">Titre</label><input id="a-title" name="title" [(ngModel)]="album.title" maxlength="200" /></div>
+          <div class="field-row">
+            <div class="field"><label for="a-date">Date</label><input id="a-date" name="date" type="date" [(ngModel)]="album.date" /></div>
+            <div class="field"><label for="a-place">Lieu</label><input id="a-place" name="place" [(ngModel)]="album.place" maxlength="150" /></div>
+          </div>
+          <div class="field"><label for="a-sum">Résumé</label><textarea id="a-sum" name="summary" rows="2" maxlength="500" [(ngModel)]="album.summary"></textarea></div>
+          <label class="check" style="margin-bottom: 16px"><input type="checkbox" name="published" [(ngModel)]="album.published" /> Visible sur le site</label>
+          <div class="row">
+            <button class="btn btn--primary" type="submit" [disabled]="busy()">Enregistrer</button>
+            <button class="btn btn--outline" type="button" (click)="albumForm.set(false)">Annuler</button>
+          </div>
+        </form>
+      }
+
+      @if (current(); as a) {
+        <div class="card" style="margin-bottom: 20px">
+          <div class="album-head">
+            <div>
+              <h3 style="margin: 0">{{ a.title }}</h3>
+              <p class="small muted" style="margin: 4px 0 0">{{ a.date | date: 'd MMMM y' }} · {{ a.place }} · {{ a.photos.length }} photo(s) · {{ a.published ? 'en ligne' : 'masqué' }}</p>
+            </div>
+            <div class="row">
+              <button class="btn btn--outline btn--sm" type="button" (click)="editAlbum(a)">Modifier</button>
+              <button class="btn btn--outline btn--sm" type="button" (click)="removeAlbum(a)">Supprimer</button>
+              <button class="btn btn--outline btn--sm" type="button" (click)="openAlbum.set(null)">Fermer</button>
+            </div>
+          </div>
+          <label class="drop" style="margin-top: 14px">
+            <input type="file" accept="image/jpeg,image/png" multiple (change)="addPhotos($event)" [disabled]="uploading()" />
+            <app-icon name="camera" [size]="20" />
+            <strong>{{ uploading() ? 'Envoi des photos...' : 'Ajouter des photos' }}</strong>
+            <span class="small muted"> (JPEG ou PNG, plusieurs à la fois)</span>
+          </label>
+          <div class="thumbs">
+            @for (p of a.photos; track p.src; let i = $index) {
+              <div class="thumb" [class.is-cover]="i === (a.cover ?? 0)">
+                <img [src]="p.src" [alt]="p.alt" loading="lazy" (error)="$any($event.target).style.visibility = 'hidden'" />
+                <div class="bar">
+                  <button type="button" (click)="setCover(p.id)" [disabled]="i === (a.cover ?? 0)">{{ i === (a.cover ?? 0) ? 'Couverture' : 'En couverture' }}</button>
+                  <button type="button" (click)="removePhoto(p.id)" aria-label="Supprimer">✕</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Album</th><th>Date</th><th>Photos</th><th>État</th><th></th></tr></thead>
+          <tbody>
+            @for (a of albums(); track a.slug) {
+              <tr>
+                <td class="strong">{{ a.title }}</td>
+                <td>{{ a.date | date: 'd MMM y' }}</td>
+                <td>{{ a.photos.length }}</td>
+                <td><span class="tag" [class.tag--green]="a.published">{{ a.published ? 'En ligne' : 'Masqué' }}</span></td>
+                <td class="actions"><button class="link" type="button" (click)="albumForm.set(false); openAlbum.set(a.slug)">Gérer les photos</button></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="muted">Aucun album.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
   @case ('poles') {
     <div class="bo-grid bo-grid--2">
       @for (p of poles(); track p.slug) {
         <div class="bo-card">
           <div class="card-head">
             <h3>{{ p.name }}</h3>
-            <button class="link" type="button">Modifier</button>
+            <span class="tag">{{ p.membersCount }} membres</span>
           </div>
           <p class="small muted" style="margin: 0">Responsable : {{ p.lead }}</p>
         </div>
@@ -91,20 +240,17 @@
   }
   @case ('chiffres') {
     @if (figures(); as f) {
-      <form class="bo-card" style="max-width: 560px" (ngSubmit)="saveFigures()">
-        @if (saved()) {
-          <div class="alert" style="margin-bottom: 16px">{{ saved() }}</div>
-        }
+      <div class="bo-card" style="max-width: 560px">
+        <p class="small muted" style="margin-top: 0">Calculés automatiquement à partir des membres actifs et du bureau.</p>
         <div class="field-row">
-          <div class="field"><label for="f1">Pays représentés</label><input id="f1" name="countries" type="number" [(ngModel)]="f.countries" /></div>
-          <div class="field"><label for="f2">Membres actifs</label><input id="f2" name="members" type="number" [(ngModel)]="f.members" /></div>
+          <div class="field"><label>Pays représentés</label><strong style="font-size: 1.6rem">{{ f.countries }}</strong></div>
+          <div class="field"><label>Membres actifs</label><strong style="font-size: 1.6rem">{{ f.members }}</strong></div>
         </div>
         <div class="field-row">
-          <div class="field"><label for="f3">Sous-régions</label><input id="f3" name="sub" type="number" [(ngModel)]="f.subRegions" /></div>
-          <div class="field"><label for="f4">Postes au bureau</label><input id="f4" name="board" type="number" [(ngModel)]="f.boardSeats" /></div>
+          <div class="field"><label>Sous-régions</label><strong style="font-size: 1.6rem">{{ f.subRegions }}</strong></div>
+          <div class="field"><label>Postes au bureau</label><strong style="font-size: 1.6rem">{{ f.boardSeats }}</strong></div>
         </div>
-        <button class="btn btn--dark" type="submit">Enregistrer</button>
-      </form>
+      </div>
     }
   }
 }

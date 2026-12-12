@@ -42,18 +42,20 @@
   <p class="small" style="margin: 0 0 6px"><strong>Première connexion ?</strong></p>
   <p class="small muted" style="margin: 0">
     Une fois votre demande validée, vous recevez un e-mail avec un lien pour créer votre mot de passe.
-    <a class="link" routerLink="/premiere-connexion" [queryParams]="{ jeton: 'demo' }">J'ai reçu mon lien</a>
+    Le lien est valable 7 jours ; s'il a expiré, utilisez « Mot de passe oublié ».
   </p>
 </div>
 
+@if (demo) {
 <div style="margin-top: 24px">
-  <p class="small muted">Comptes de démonstration (mot de passe libre) :</p>
+  <p class="small muted">Comptes de démonstration (mot de passe Ralsn2026!) :</p>
   <div class="row">
     <button class="chip" type="button" (click)="fill('membre@ralsn.org')">Membre</button>
     <button class="chip" type="button" (click)="fill('admin@ralsn.org')">Bureau</button>
     <button class="chip" type="button" (click)="fill('auditeur@ralsn.org')">Auditeur</button>
   </div>
 </div>
+}
 
 <p class="small muted" style="margin-top: 28px">
   Pas encore membre ? <a class="link" routerLink="/adhesion">Demander mon adhésion</a>

@@ -54,7 +54,7 @@
         </div>
         <div class="doc__actions">
           <button type="button" class="btn btn--brand btn--sm" (click)="reading.set(d)"><app-icon name="eye" [size]="16" />Lire</button>
-          <button type="button" class="btn btn--outline btn--sm"><app-icon name="download" [size]="16" />Télécharger ({{ d.size }})</button>
+          <button type="button" class="btn btn--outline btn--sm" (click)="download(d)"><app-icon name="download" [size]="16" />Télécharger ({{ d.size }})</button>
         </div>
       </li>
     } @empty {
@@ -82,7 +82,7 @@
         </div>
       </div>
       <div class="reader__actions">
-        <button type="button" class="btn btn--laurel btn--sm"><app-icon name="download" [size]="16" />Télécharger ({{ d.size }})</button>
+        <button type="button" class="btn btn--laurel btn--sm" (click)="download(d)"><app-icon name="download" [size]="16" />Télécharger ({{ d.size }})</button>
         <button type="button" class="reader__close" (click)="close()" aria-label="Fermer"><app-icon name="close" [size]="20" /></button>
       </div>
     </header>

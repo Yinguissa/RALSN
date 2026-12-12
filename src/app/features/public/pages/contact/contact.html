@@ -38,7 +38,10 @@
               <span class="error">Votre message est trop court.</span>
             }
           </div>
-          <button class="btn btn--dark" type="submit">Envoyer</button>
+          @if (error()) {
+            <div class="alert alert--danger" role="alert" style="margin-bottom: 12px">{{ error() }}</div>
+          }
+          <button class="btn btn--dark" type="submit" [disabled]="sending()">Envoyer</button>
         </form>
       }
     </div>

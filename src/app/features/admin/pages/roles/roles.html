@@ -3,8 +3,11 @@
     <h1>Rôles et accès</h1>
     <p>Qui peut faire quoi dans le back-office.</p>
   </div>
-  <button class="btn btn--dark btn--sm" type="button"><app-icon name="plus" [size]="16" />Inviter un utilisateur</button>
 </header>
+
+@if (notice()) {
+  <div class="alert" role="status" style="margin-bottom: 16px">{{ notice() }}</div>
+}
 
 <div class="bo-grid bo-grid--kpi" style="margin-bottom: 16px">
   @for (r of rights; track r.role) {
@@ -21,12 +24,13 @@
     <div class="table-wrap">
       <table class="table">
         <thead><tr><th>Utilisateur</th><th>Rôle</th></tr></thead>
+        <caption class="small muted" style="caption-side: bottom; text-align: left; padding-top: 10px">Pour donner un rôle à un membre, il doit d’abord avoir un compte (adhésion validée). Seul le super-admin change les rôles.</caption>
         <tbody>
           @for (u of users(); track u.email; let i = $index) {
             <tr>
               <td><div class="strong">{{ u.name }}</div><div class="small muted">{{ u.email }}</div></td>
               <td>
-                <select class="role-select" [value]="u.role" (change)="setRole(i, $any($event.target).value)" [attr.aria-label]="'Rôle de ' + u.name">
+                <select class="role-select" [value]="u.role" [attr.data-role]="u.role" (change)="setRole(i, $any($event.target).value)" [attr.aria-label]="'Rôle de ' + u.name">
                   @for (r of roleIds; track r) {
                     <option [value]="r">{{ labels[r] }}</option>
                   }

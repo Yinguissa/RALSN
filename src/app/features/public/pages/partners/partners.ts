@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ContentService } from '../../../../core/services/content.service';
+import { errorMessage } from '../../../../core/services/api';
 import { Icon } from '../../../../shared/components';
 import { Reveal } from '../../../../shared/directives';
 import { TranslatePipe } from '../../../../core/i18n';
@@ -18,6 +19,7 @@ export class PartnersPage {
   protected readonly partners = toSignal(this.content.partners(), { initialValue: [] });
   protected readonly sent = signal(false);
   protected readonly sending = signal(false);
+  protected readonly error = signal('');
 
   protected readonly tiers = [
     { name: 'Bronze', price: '[MONTANT] USD / an', items: ['Logo sur le site', 'Invitation à l’assemblée générale', 'Mention dans la lettre trimestrielle'] },
@@ -39,9 +41,16 @@ export class PartnersPage {
       return;
     }
     this.sending.set(true);
-    this.content.sendPartnerRequest(this.form.getRawValue()).subscribe(() => {
-      this.sending.set(false);
-      this.sent.set(true);
+    this.error.set('');
+    this.content.sendPartnerRequest(this.form.getRawValue()).subscribe({
+      next: () => {
+        this.sending.set(false);
+        this.sent.set(true);
+      },
+      error: (e) => {
+        this.sending.set(false);
+        this.error.set(errorMessage(e));
+      },
     });
   }
 }

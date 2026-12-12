@@ -1,38 +1,53 @@
-import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, effect, inject, signal, untracked } from '@angular/core';
+import { catchError, tap, throwError } from 'rxjs';
 import { TrustedDevice } from '../models';
-import { mockError, mockResponse } from './mock-api';
+import { api, errorMessage } from './api';
+import { AuthService } from './auth.service';
 
-// Sécurité du compte : mot de passe et appareils de confiance.
-// Avec le backend : PUT /api/me/password, GET/DELETE /api/me/devices.
+// Sécurité du compte : mot de passe et appareils connectés (30 jours sans se reconnecter).
 @Injectable({ providedIn: 'root' })
 export class AccountService {
-  private readonly store = signal<TrustedDevice[]>([
-    { id: 'd1', label: 'Mac · Chrome', kind: 'laptop', lastSeen: new Date().toISOString(), validUntil: plusDays(30), current: true },
-    { id: 'd2', label: 'iPhone · Safari', kind: 'mobile', lastSeen: '2026-12-01T08:10:00', validUntil: '2026-12-31T08:10:00' },
-    { id: 'd3', label: 'Windows · Edge', kind: 'laptop', lastSeen: '2026-11-24T17:42:00', validUntil: '2026-12-24T17:42:00' },
-  ]);
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly store = signal<TrustedDevice[]>([]);
   readonly devices = this.store.asReadonly();
-  readonly lastPasswordChange = signal('2026-11-20T10:00:00');
+  readonly lastPasswordChange = signal<string | null>(null);
+
+  constructor() {
+    effect(() => {
+      const user = this.auth.user();
+      untracked(() => (user ? this.reload() : this.store.set([])));
+    });
+  }
+
+  reload() {
+    this.http.get<{ lastPasswordChange: string; devices: TrustedDevice[] }>(api('/me/account')).subscribe({
+      next: (a) => {
+        this.store.set(a.devices);
+        this.lastPasswordChange.set(a.lastPasswordChange);
+      },
+      error: () => undefined,
+    });
+  }
 
   forget(id: string) {
     this.store.update((list) => list.filter((d) => d.id !== id));
-    return mockResponse({ ok: true }, 250, 'DELETE /api/me/devices/:id');
+    return this.http.delete<{ ok: boolean }>(api(`/me/devices/${id}`));
   }
 
   forgetAll() {
     this.store.update((list) => list.filter((d) => d.current));
-    return mockResponse({ ok: true }, 250, 'DELETE /api/me/devices');
+    return this.http.delete<{ ok: boolean }>(api('/me/devices'));
   }
 
   changePassword(current: string, next: string) {
-    if (current.length < 4) return mockError('Le mot de passe actuel est incorrect.', 400, 'PUT /api/me/password');
-    // Changer de mot de passe oublie tous les appareils de confiance.
-    this.store.update((list) => list.filter((d) => d.current));
-    this.lastPasswordChange.set(new Date().toISOString());
-    return mockResponse({ ok: next.length >= 10 }, 500, 'PUT /api/me/password');
+    return this.http.put<{ ok: boolean }>(api('/me/password'), { current, next }).pipe(
+      tap(() => {
+        this.store.update((list) => list.filter((d) => d.current));
+        this.lastPasswordChange.set(new Date().toISOString());
+      }),
+      catchError((e) => throwError(() => new Error(errorMessage(e)))),
+    );
   }
-}
-
-function plusDays(days: number) {
-  return new Date(Date.now() + days * 86_400_000).toISOString();
 }

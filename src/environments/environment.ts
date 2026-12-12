@@ -1,5 +1,4 @@
-// Configuration de production.
-// apiUrl sera utilisé quand le backend sera branché.
+// Production : le front et l'API sont servis par le même domaine (nginx envoie /api vers Spring Boot).
 export const environment = {
   production: true,
   apiUrl: '/api',

@@ -46,13 +46,13 @@ export class MyCommissionsPage {
 
   join(slug: string, name: string) {
     const m = this.member();
-    this.membersService.update(m.id, { poles: [...m.poles, slug] }).subscribe();
+    this.membersService.update(m.id, { poles: [...m.poles, slug] }).subscribe(() => this.space.reload());
     this.flash(`Bienvenue dans la commission ${name}.`);
   }
 
   leave(slug: string, name: string) {
     const m = this.member();
-    this.membersService.update(m.id, { poles: m.poles.filter((p) => p !== slug) }).subscribe();
+    this.membersService.update(m.id, { poles: m.poles.filter((p) => p !== slug) }).subscribe(() => this.space.reload());
     this.leaving.set('');
     this.flash(`Vous avez quitté la commission ${name}.`);
   }

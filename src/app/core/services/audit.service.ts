@@ -1,41 +1,39 @@
-import { Injectable, signal } from '@angular/core';
-import { AUDIT_HISTORY } from '../data/audit.data';
-import { AuditCategory, AuditEntry, AuditStatus, Role } from '../models';
-import { apiCalls } from './api-log';
-import { readStore, writeStore } from './mock-api';
-
-const STORE_KEY = 'ralsn.audit';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { ApiCall, AuditCategory, AuditEntry, AuditStatus } from '../models';
+import { apiCalls, setServerCalls } from './api-log';
+import { api } from './api';
 
 // Journal d'activité de la plateforme (Back-office > Audit).
-// Les services appellent record() à chaque action sensible.
-// Avec le backend, c'est le serveur qui écrit le journal : record() sera retiré
-// et list() appellera GET /api/audit.
+// C'est le serveur qui écrit le journal, à chaque action sensible ; il ne peut être ni modifié ni effacé.
 @Injectable({ providedIn: 'root' })
 export class AuditService {
-  private readonly store = signal<AuditEntry[]>([...readStore<AuditEntry[]>(STORE_KEY, []), ...AUDIT_HISTORY]);
-
+  private readonly http = inject(HttpClient);
+  private readonly store = signal<AuditEntry[]>([]);
   readonly entries = this.store.asReadonly();
+  /** Appels API : ceux de ce navigateur (en direct) puis ceux enregistrés par le serveur. */
   readonly apiCalls = apiCalls;
+  readonly loading = signal(false);
 
-  record(category: AuditCategory, action: string, target: string, status: AuditStatus = 'ok', details?: Record<string, string>) {
-    const session = readStore<{ email: string; role: Role } | null>('ralsn.session', null);
-    const entry: AuditEntry = {
-      id: `live-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      at: new Date().toISOString(),
-      actor: session?.email ?? 'visiteur',
-      role: session?.role ?? 'visiteur',
-      category,
-      action,
-      target,
-      status,
-      ip: 'Ce navigateur',
-      details,
-    };
-    this.store.update((list) => [entry, ...list]);
-    writeStore(
-      STORE_KEY,
-      this.store().filter((e) => e.id.startsWith('live-')).slice(0, 200),
-    );
+  /** À appeler à l'ouverture de l'écran d'audit. */
+  load() {
+    this.loading.set(true);
+    this.http.get<AuditEntry[]>(api('/admin/audit')).subscribe({
+      next: (list) => {
+        this.store.set(list);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+    this.http.get<ApiCall[]>(api('/admin/api-calls')).subscribe({
+      next: (list) => setServerCalls(list),
+      error: () => undefined,
+    });
+  }
+
+  /** Conservé pour compatibilité : l'écriture se fait désormais côté serveur. */
+  record(_category: AuditCategory, _action: string, _target: string, _status: AuditStatus = 'ok', _details?: Record<string, string>) {
+    // Rien à faire : l'API journalise elle-même.
   }
 
   toCsv(list: AuditEntry[]): string {

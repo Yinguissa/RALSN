@@ -7,6 +7,7 @@ import { CATEGORY_LABELS } from '../../../../core/models/labels';
 import { AccountService } from '../../../../core/services/account.service';
 import { ContentService } from '../../../../core/services/content.service';
 import { injectCurrentMember } from '../../../../core/services/current-member';
+import { errorMessage } from '../../../../core/services/api';
 import { MembersService } from '../../../../core/services/members.service';
 import { Icon } from '../../../../shared/components';
 import { MemberAvatar } from '../../components/member-avatar';
@@ -110,7 +111,7 @@ export class ProfilePage {
       phone: m.phone?.includes('[') ? '' : (m.phone ?? ''),
       linkedin: m.linkedin === '#' ? '' : (m.linkedin ?? ''),
     });
-    this.prefs.reset({ listed: m.listed !== false, showPhone: true, digest: true }, { emitEvent: false });
+    this.prefs.reset({ listed: m.listed !== false, showPhone: m.showPhone !== false, digest: m.digest !== false }, { emitEvent: false });
     this.photo.set(m.photo);
     this.dirty.set(false);
   }
@@ -168,9 +169,12 @@ export class ProfilePage {
       document.getElementById('identite')?.scrollIntoView({ behavior: 'smooth' });
       return;
     }
-    this.members.update(this.member().id, { ...this.form.getRawValue(), photo: this.photo() }).subscribe(() => {
-      this.dirty.set(false);
-      this.flash('Profil enregistré. Il est à jour dans l’annuaire.');
+    this.members.update(this.member().id, { ...this.form.getRawValue(), photo: this.photo() }).subscribe({
+      next: () => {
+        this.dirty.set(false);
+        this.flash('Profil enregistré. Il est à jour dans l’annuaire.');
+      },
+      error: (e) => this.flash(errorMessage(e)),
     });
   }
 
@@ -181,7 +185,7 @@ export class ProfilePage {
   }
 
   protected savePrefs() {
-    this.members.update(this.member().id, { listed: this.prefs.getRawValue().listed }).subscribe(() => this.flash('Préférences enregistrées.'));
+    this.members.update(this.member().id, this.prefs.getRawValue()).subscribe(() => this.flash('Préférences enregistrées.'));
   }
 
   protected changePassword() {

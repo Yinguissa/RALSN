@@ -1,8 +1,9 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { PAYMENTS } from '../data/requests.data';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, effect, inject, signal, untracked } from '@angular/core';
+import { tap } from 'rxjs';
 import { Payment } from '../models';
-import { AuditService } from './audit.service';
-import { mockResponse } from './mock-api';
+import { api } from './api';
+import { AuthService } from './auth.service';
 
 export const PAYMENT_METHODS = [
   { id: 'Mobile money', label: 'Mobile money', hint: 'Orange Money, MTN MoMo, Wave, M-Pesa' },
@@ -10,35 +11,41 @@ export const PAYMENT_METHODS = [
   { id: 'Virement', label: 'Virement bancaire', hint: 'Reçu envoyé après réception' },
 ] as const;
 
-// Cotisations. Le paiement réel passera par un prestataire (agrégateur mobile money ou banque).
+// Cotisations : le membre voit ses paiements, le bureau et l'auditeur voient tout.
 @Injectable({ providedIn: 'root' })
 export class PaymentsService {
-  private readonly audit = inject(AuditService);
-  private readonly store = signal<Payment[]>(structuredClone(PAYMENTS));
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly store = signal<Payment[]>([]);
   readonly payments = this.store.asReadonly();
+
+  constructor() {
+    effect(() => {
+      const user = this.auth.user();
+      untracked(() => (user ? this.reload() : this.store.set([])));
+    });
+  }
+
+  reload() {
+    this.http.get<Payment[]>(api('/payments')).subscribe({ next: (list) => this.store.set(list), error: () => undefined });
+  }
 
   forMember(memberId: string): Payment[] {
     return this.store().filter((p) => p.memberId === memberId);
   }
 
-  pay(memberId: string, memberName: string, method: Payment['method']) {
-    const payment: Payment = {
-      id: 'p' + (this.store().length + 1),
-      memberId,
-      memberName,
-      year: 2027,
-      amount: '[MONTANT]',
-      method,
-      date: new Date().toISOString().slice(0, 10),
-      status: method === 'Virement' ? 'en-attente' : 'payee',
-    };
-    this.store.update((list) => [payment, ...list]);
-    this.audit.record('paiement', `Paiement par ${method.toLowerCase()}`, `Cotisation ${payment.year}, ${memberName}`);
-    return mockResponse(payment, 800, 'POST /api/payments');
+  pay(_memberId: string, _memberName: string, method: Payment['method']) {
+    return this.http.post<Payment>(api('/payments'), { method }).pipe(tap((p) => this.store.update((list) => [p, ...list])));
+  }
+
+  /** Le trésorier confirme un virement reçu. */
+  confirm(id: string) {
+    return this.http.post<Payment>(api(`/admin/payments/${id}/confirm`), {}).pipe(
+      tap((p) => this.store.update((list) => list.map((x) => (x.id === p.id ? p : x)))),
+    );
   }
 
   sendReminder(memberIds: string[]) {
-    this.audit.record('paiement', 'Relances envoyées', `${memberIds.length} membre(s)`);
-    return mockResponse({ sent: memberIds.length }, 400, 'POST /api/payments/reminders');
+    return this.http.post<{ sent: number }>(api('/admin/payments/reminders'), { memberIds });
   }
 }

@@ -1,20 +1,36 @@
-import { Injectable, signal } from '@angular/core';
-import { map } from 'rxjs';
-import { EVENTS } from '../data/events.data';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, effect, inject, signal, untracked } from '@angular/core';
+import { Observable, map, shareReplay, tap } from 'rxjs';
 import { EventItem } from '../models';
-import { mockResponse, readStore, writeStore } from './mock-api';
-
-const REG_KEY = 'ralsn.registrations';
+import { api } from './api';
+import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class EventsService {
-  private readonly registered = signal<string[]>(
-    readStore(REG_KEY, ['lancement-officiel-2027']),
-  );
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly registered = signal<string[]>([]);
   readonly registrations = this.registered.asReadonly();
+  private cache: Observable<EventItem[]> | null = null;
+
+  constructor() {
+    effect(() => {
+      const user = this.auth.user();
+      untracked(() => {
+        if (!user?.memberId) return this.registered.set([]);
+        this.http.get<string[]>(api('/me/registrations')).subscribe((slugs) => this.registered.set(slugs));
+      });
+    });
+  }
 
   list() {
-    return mockResponse(EVENTS, 0, 'GET /api/events');
+    this.cache ??= this.http.get<EventItem[]>(api('/events')).pipe(shareReplay({ bufferSize: 1, refCount: false }));
+    return this.cache;
+  }
+
+  /** À appeler après une modification dans le back-office. */
+  refresh() {
+    this.cache = null;
   }
 
   upcoming() {
@@ -22,7 +38,7 @@ export class EventsService {
     return this.list().pipe(
       map((list) =>
         list
-          .filter((e) => new Date(e.date).getTime() >= now)
+          .filter((e) => new Date(e.endDate ?? e.date).getTime() >= now)
           .sort((a, b) => a.date.localeCompare(b.date)),
       ),
     );
@@ -37,17 +53,21 @@ export class EventsService {
   }
 
   register(slug: string) {
-    if (!this.isRegistered(slug)) {
-      this.registered.update((list) => [...list, slug]);
-      writeStore(REG_KEY, this.registered());
-    }
-    return mockResponse({ ok: true }, 300, 'POST /api/events/:slug/registrations');
+    return this.http.post<{ ok: boolean; waitingList: boolean }>(api(`/events/${slug}/registrations`), {}).pipe(
+      tap(() => {
+        if (!this.isRegistered(slug)) this.registered.update((list) => [...list, slug]);
+        this.refresh();
+      }),
+    );
   }
 
   unregister(slug: string) {
-    this.registered.update((list) => list.filter((s) => s !== slug));
-    writeStore(REG_KEY, this.registered());
-    return mockResponse({ ok: true }, 200, 'DELETE /api/events/:slug/registrations');
+    return this.http.delete<{ ok: boolean }>(api(`/events/${slug}/registrations`)).pipe(
+      tap(() => {
+        this.registered.update((list) => list.filter((s) => s !== slug));
+        this.refresh();
+      }),
+    );
   }
 
   // Fichier .ics pour ajouter l'événement à un agenda.

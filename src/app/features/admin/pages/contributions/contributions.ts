@@ -5,6 +5,7 @@ import { MembersService } from '../../../../core/services/members.service';
 import { PaymentsService } from '../../../../core/services/payments.service';
 import { Pagination } from '../../../../shared/components';
 import { Pager } from '../../../../shared/utils';
+import { errorMessage } from '../../../../core/services/api';
 
 @Component({
   selector: 'app-contributions-page',
@@ -14,7 +15,8 @@ import { Pager } from '../../../../shared/utils';
 })
 export class ContributionsPage {
   private readonly paymentsService = inject(PaymentsService);
-  private readonly members = inject(MembersService).members;
+  private readonly membersService = inject(MembersService);
+  private readonly members = this.membersService.members;
   protected readonly payments = this.paymentsService.payments;
   protected readonly fees = FEE_LABELS;
   protected readonly notice = signal('');
@@ -29,6 +31,19 @@ export class ContributionsPage {
   });
 
   remind(ids: string[]) {
-    this.paymentsService.sendReminder(ids).subscribe((r) => this.notice.set(`${r.sent} relance(s) envoyée(s) par e-mail.`));
+    this.paymentsService.sendReminder(ids).subscribe({
+      next: (r) => this.notice.set(`${r.sent} relance(s) envoyée(s) par e-mail.`),
+      error: (e) => this.notice.set(errorMessage(e)),
+    });
+  }
+
+  confirm(id: string) {
+    this.paymentsService.confirm(id).subscribe({
+      next: (p) => {
+        this.membersService.reload();
+        this.notice.set(`Paiement de ${p.memberName} confirmé. Le reçu part par e-mail.`);
+      },
+      error: (e) => this.notice.set(errorMessage(e)),
+    });
   }
 }

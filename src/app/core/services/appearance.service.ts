@@ -1,12 +1,13 @@
 import { DOCUMENT } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, effect, inject, signal } from '@angular/core';
 import { EN } from '../i18n/en';
 import { FR } from '../i18n/fr';
-import { AuditService } from './audit.service';
-import { mockResponse, readStore, writeStore } from './mock-api';
+import { api } from './api';
+import { readStore, writeStore } from './mock-api';
 
 // Apparence du site public, réglée dans Back-office > Apparence.
-// Avec le backend : load() appellera GET /api/appearance et save() PUT /api/appearance.
+// Lu sur GET /api/appearance au démarrage (copie locale pour un affichage immédiat), enregistré par PUT /api/admin/appearance.
 
 export interface Localized {
   fr: string;
@@ -80,12 +81,20 @@ const STORAGE_KEY = 'ralsn.appearance';
 @Injectable({ providedIn: 'root' })
 export class AppearanceService {
   private readonly document = inject(DOCUMENT);
-  private readonly audit = inject(AuditService);
+  private readonly http = inject(HttpClient);
   private readonly store = signal<AppearanceSettings>(merge(readStore(STORAGE_KEY, {})));
 
   readonly settings = this.store.asReadonly();
 
   constructor() {
+    this.http.get<Partial<AppearanceSettings>>(api('/appearance')).subscribe({
+      next: (saved) => {
+        const merged = merge(saved);
+        this.store.set(merged);
+        writeStore(STORAGE_KEY, merged);
+      },
+      error: () => undefined,
+    });
     // Les couleurs sont des variables CSS : tout le site suit sans recompiler.
     effect(() => {
       const root = this.document.documentElement;
@@ -97,11 +106,9 @@ export class AppearanceService {
   }
 
   save(settings: AppearanceSettings) {
-    const changed = describeChanges(this.store(), settings);
     this.store.set(structuredClone(settings));
     writeStore(STORAGE_KEY, settings);
-    this.audit.record('apparence', 'Apparence du site modifiée', changed.join(', ') || 'Aucun changement');
-    return mockResponse({ ok: true }, 300, 'PUT /api/appearance');
+    return this.http.put<{ ok: boolean }>(api('/admin/appearance'), settings);
   }
 
   reset() {
@@ -141,6 +148,7 @@ function parseHex(hex: string): number[] {
 /** Complète un réglage enregistré avec les valeurs par défaut (utile quand on ajoute une option). */
 function merge(saved: Partial<AppearanceSettings>): AppearanceSettings {
   const d = structuredClone(DEFAULT_APPEARANCE);
+  saved = pruneEmpty(saved) as Partial<AppearanceSettings>;
   return {
     ...d,
     ...saved,
@@ -151,13 +159,18 @@ function merge(saved: Partial<AppearanceSettings>): AppearanceSettings {
   };
 }
 
-function describeChanges(before: AppearanceSettings, after: AppearanceSettings): string[] {
-  const parts: [string, unknown, unknown][] = [
-    ['Couleurs', [before.theme, before.custom], [after.theme, after.custom]],
-    ["Bandeau d'annonce", before.announce, after.announce],
-    ['Navigation', before.header, after.header],
-    ['Pied de page', before.footer, after.footer],
-    ['Animations', before.motion, after.motion],
-  ];
-  return parts.filter(([, a, b]) => JSON.stringify(a) !== JSON.stringify(b)).map(([label]) => label);
+/** Retire les textes vides (« fr »: "") pour garder les textes par défaut du site. */
+function pruneEmpty(value: unknown): unknown {
+  if (Array.isArray(value)) return value;
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      const pruned = pruneEmpty(v);
+      if (pruned !== '' && pruned !== undefined && !(pruned && typeof pruned === 'object' && !Array.isArray(pruned) && Object.keys(pruned).length === 0)) {
+        out[k] = pruned;
+      }
+    }
+    return out;
+  }
+  return value;
 }

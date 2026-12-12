@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
+import { errorMessage } from '../../../../core/services/api';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-login-page',
@@ -16,6 +18,8 @@ export class LoginPage {
   /** Page demandée avant la redirection vers la connexion. */
   readonly retour = input<string>();
 
+  /** Raccourcis vers les comptes de démonstration : seulement en développement. */
+  protected readonly demo = !environment.production;
   protected readonly error = signal('');
   protected readonly loading = signal(false);
   protected readonly showPassword = signal(false);
@@ -39,9 +43,9 @@ export class LoginPage {
         const fallback = user.role === 'membre' ? '/espace-membre' : '/admin';
         this.router.navigateByUrl(this.retour() || fallback);
       },
-      error: (e: Error) => {
+      error: (e: unknown) => {
         this.loading.set(false);
-        this.error.set(e.message);
+        this.error.set(errorMessage(e));
       },
     });
   }
@@ -55,14 +59,14 @@ export class LoginPage {
         const fallback = user.role === 'membre' ? '/espace-membre' : '/admin';
         this.router.navigateByUrl(this.retour() || fallback);
       },
-      error: (e: Error) => {
+      error: (e: unknown) => {
         this.loading.set(false);
-        this.error.set(e.message);
+        this.error.set(errorMessage(e));
       },
     });
   }
 
   fill(email: string) {
-    this.form.setValue({ email, password: 'demo1234' });
+    this.form.setValue({ email, password: 'Ralsn2026!' });
   }
 }

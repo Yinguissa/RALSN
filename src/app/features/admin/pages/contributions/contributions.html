@@ -48,7 +48,13 @@
               <td class="strong">{{ p.memberName }}<div class="small muted">{{ p.year }}</div></td>
               <td>{{ p.method }}</td>
               <td>{{ p.date | date: 'd MMM' }}</td>
-              <td><span class="tag" [class.tag--green]="p.status === 'payee'" [class.tag--gold]="p.status !== 'payee'">{{ p.status === 'payee' ? 'Reçu envoyé' : 'À vérifier' }}</span></td>
+              <td>
+                @if (p.status === 'payee') {
+                  <span class="tag tag--green">Reçu envoyé</span>
+                } @else {
+                  <button class="btn btn--outline btn--sm" type="button" (click)="confirm(p.id)" title="Fonds reçus : valider la cotisation et envoyer le reçu">Confirmer</button>
+                }
+              </td>
             </tr>
           }
         </tbody>

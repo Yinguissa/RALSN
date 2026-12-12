@@ -1,22 +1,26 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map, tap, throwError } from 'rxjs';
 import { User } from '../models';
-import { AuditService } from './audit.service';
-import { mockError, mockResponse, readStore, writeStore } from './mock-api';
+import { api } from './api';
+import { readStore, writeStore } from './mock-api';
+import { readTokens, writeTokens } from './tokens';
 
 const STORAGE_KEY = 'ralsn.session';
 
-// Comptes de démonstration. Avec le backend, la connexion passera par l'API.
-const DEMO_USERS: User[] = [
-  { id: 'u1', firstName: 'Aminata', lastName: 'Diallo', email: 'membre@ralsn.org', role: 'membre', memberId: 'm1' },
-  { id: 'u2', firstName: 'Secrétariat', lastName: 'général', email: 'admin@ralsn.org', role: 'bureau' },
-  { id: 'u3', firstName: 'Commissaire', lastName: 'aux comptes', email: 'auditeur@ralsn.org', role: 'auditeur' },
-];
+interface Session {
+  user: User;
+  accessToken: string;
+  refreshToken: string;
+}
 
+// Connexion à l'espace membre et au back-office.
+// L'API renvoie la personne et deux jetons ; la personne est gardée dans « ralsn.session » pour l'affichage,
+// les jetons dans « ralsn.tokens » (voir l'intercepteur authInterceptor).
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly audit = inject(AuditService);
-  private readonly current = signal<User | null>(readStore<User | null>(STORAGE_KEY, null));
+  private readonly http = inject(HttpClient);
+  private readonly current = signal<User | null>(readTokens() ? readStore<User | null>(STORAGE_KEY, null) : null);
 
   readonly user = this.current.asReadonly();
   readonly isLoggedIn = computed(() => this.current() !== null);
@@ -25,44 +29,48 @@ export class AuthService {
     return !!role && role !== 'membre';
   });
 
-  login(email: string, password: string): Observable<User> {
-    const user = DEMO_USERS.find((u) => u.email === email.trim().toLowerCase());
-    if (!user || password.length < 4) {
-      this.audit.record('connexion', 'Échec de connexion', email.trim() || 'E-mail vide', 'refus', {
-        Motif: user ? 'Mot de passe trop court' : 'Compte inconnu',
-      });
-      return mockError('E-mail ou mot de passe incorrect.', 401, 'POST /api/auth/login');
+  constructor() {
+    // Session expirée côté serveur (rafraîchissement refusé) : on vide l'état local.
+    window.addEventListener('ralsn:logout', () => this.current.set(null));
+    // Met à jour le rôle et le nom au démarrage (un rôle a pu changer depuis la dernière visite).
+    if (this.current()) {
+      this.http.get<User>(api('/auth/me')).subscribe({ next: (u) => this.setUser(u), error: () => undefined });
     }
-    this.current.set(user);
-    writeStore(STORAGE_KEY, user);
-    this.audit.record('connexion', 'Connexion', 'Session', 'ok', { Méthode: 'E-mail et mot de passe' });
-    return mockResponse(user, 300, 'POST /api/auth/login');
   }
 
-  /**
-   * Connexion avec Google. Démo : ouvre la session du compte membre.
-   * Avec le backend, rediriger vers l'API (ex. /api/auth/google) qui gère
-   * OAuth puis ne connecte que les membres validés.
-   */
+  login(email: string, password: string): Observable<User> {
+    return this.http.post<Session>(api('/auth/login'), { email: email.trim(), password }).pipe(
+      tap((s) => {
+        writeTokens({ accessToken: s.accessToken, refreshToken: s.refreshToken });
+        this.setUser(s.user);
+      }),
+      map((s) => s.user),
+    );
+  }
+
+  /** Connexion Google : prévue côté API, pas encore activée (il faut créer l'identifiant OAuth du réseau). */
   loginWithGoogle(): Observable<User> {
-    const user = DEMO_USERS[0];
-    this.current.set(user);
-    writeStore(STORAGE_KEY, user);
-    this.audit.record('connexion', 'Connexion', 'Session', 'ok', { Méthode: 'Google' });
-    return mockResponse(user, 600, 'POST /api/auth/google');
+    return throwError(() => new Error('La connexion avec Google sera bientôt disponible. Utilisez votre e-mail.'));
   }
 
   logout(): void {
-    this.audit.record('connexion', 'Déconnexion', 'Session');
+    const tokens = readTokens();
+    if (tokens) this.http.post(api('/auth/logout'), { refreshToken: tokens.refreshToken }).subscribe({ error: () => undefined });
+    writeTokens(null);
     this.current.set(null);
     localStorage.removeItem(STORAGE_KEY);
   }
 
   requestPasswordReset(email: string): Observable<{ sent: boolean }> {
-    return mockResponse({ sent: email.includes('@') }, 400, 'POST /api/auth/forgot-password');
+    return this.http.post<{ sent: boolean }>(api('/auth/forgot-password'), { email: email.trim() });
   }
 
   setPassword(token: string, password: string): Observable<{ ok: boolean }> {
-    return mockResponse({ ok: token.length > 0 && password.length >= 8 }, 400, 'POST /api/auth/password');
+    return this.http.post<{ ok: boolean }>(api('/auth/password'), { token, password });
+  }
+
+  private setUser(user: User) {
+    this.current.set(user);
+    writeStore(STORAGE_KEY, user);
   }
 }

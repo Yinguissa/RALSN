@@ -16,7 +16,8 @@ import { TranslatePipe } from '../../../../core/i18n';
 })
 export class ResourcesPage {
   protected readonly auth = inject(AuthService);
-  private readonly all = toSignal(inject(ContentService).resources(), { initialValue: [] });
+  protected readonly content = inject(ContentService);
+  private readonly all = toSignal(this.content.resources(), { initialValue: [] });
 
   protected readonly search = new Search();
   protected readonly category = signal('');

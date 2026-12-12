@@ -1,66 +1,67 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable } from 'rxjs';
-import { REQUESTS } from '../data/requests.data';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 import { MembershipRequest, RequestStatus } from '../models';
-import { STATUS_LABELS } from '../models/labels';
-import { AuditService } from './audit.service';
-import { mockError, mockResponse, readStore, writeStore } from './mock-api';
+import { api } from './api';
+import { AuthService } from './auth.service';
 
-const STORE_KEY = 'ralsn.requests';
-
-export type NewRequest = Omit<MembershipRequest, 'reference' | 'submittedAt' | 'status'>;
+export type NewRequest = Omit<MembershipRequest, 'reference' | 'submittedAt' | 'status' | 'subRegion'> & { subRegion?: string };
 
 // Demandes d'adhésion : envoi par le visiteur, suivi, décision du bureau.
 @Injectable({ providedIn: 'root' })
 export class MembershipService {
-  private readonly audit = inject(AuditService);
-  private readonly store = signal<MembershipRequest[]>(readStore(STORE_KEY, REQUESTS));
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly store = signal<MembershipRequest[]>([]);
 
   readonly requests = this.store.asReadonly();
   readonly pendingCount = computed(
     () => this.store().filter((r) => ['nouvelle', 'en-examen', 'complement'].includes(r.status)).length,
   );
 
+  constructor() {
+    // Le bureau voit les demandes dès sa connexion (badge du menu, tableau de bord).
+    effect(() => {
+      const role = this.auth.user()?.role;
+      untracked(() => {
+        if (role && role !== 'membre') this.reload();
+        else this.store.set([]);
+      });
+    });
+  }
+
+  reload() {
+    this.http.get<MembershipRequest[]>(api('/admin/membership-requests')).subscribe({
+      next: (list) => this.store.set(list),
+      error: () => this.store.set([]),
+    });
+  }
+
   submit(data: NewRequest): Observable<MembershipRequest> {
-    const number = String(143 + this.store().length).padStart(4, '0');
-    const request: MembershipRequest = {
-      ...data,
-      reference: `RL-2026-${number}`,
-      submittedAt: new Date().toISOString().slice(0, 10),
-      status: 'nouvelle',
-    };
-    this.save([request, ...this.store()]);
-    this.audit.record('adhesion', "Demande d'adhésion envoyée", request.reference, 'ok', { Pays: request.country });
-    return mockResponse(request, 500, 'POST /api/membership-requests');
+    return this.http.post<MembershipRequest>(api('/membership-requests'), data);
   }
 
   track(reference: string, email: string): Observable<MembershipRequest> {
-    const found = this.store().find(
-      (r) =>
-        r.reference.toLowerCase() === reference.trim().toLowerCase() &&
-        r.email.toLowerCase() === email.trim().toLowerCase(),
-    );
-    return found
-      ? mockResponse(found, 300, 'GET /api/membership-requests/track')
-      : mockError('Aucune demande ne correspond à ces informations.', 404, 'GET /api/membership-requests/track');
+    const params = new HttpParams().set('reference', reference.trim()).set('email', email.trim());
+    return this.http.get<MembershipRequest>(api('/membership-requests/track'), { params });
   }
 
   decide(reference: string, status: RequestStatus, changes: Partial<MembershipRequest> = {}) {
-    const before = this.store().find((r) => r.reference === reference)?.status;
-    this.audit.record('adhesion', `Statut changé : ${STATUS_LABELS[status]}`, reference, 'ok', {
-      'Ancien statut': before ? STATUS_LABELS[before] : 'Inconnu',
-      'Nouveau statut': STATUS_LABELS[status],
-    });
-    this.save(this.store().map((r) => (r.reference === reference ? { ...r, ...changes, status } : r)));
-    return mockResponse({ ok: true }, 300, 'PATCH /api/membership-requests/:ref');
+    return this.http
+      .patch<MembershipRequest>(api(`/admin/membership-requests/${reference}`), {
+        status,
+        messageToApplicant: changes.messageToApplicant,
+        internalNote: changes.internalNote,
+      })
+      .pipe(tap({ next: (r) => this.replace(r), error: () => this.reload() }));
   }
 
   saveNote(reference: string, internalNote: string) {
-    this.save(this.store().map((r) => (r.reference === reference ? { ...r, internalNote } : r)));
+    this.store.update((list) => list.map((r) => (r.reference === reference ? { ...r, internalNote } : r)));
+    this.http.patch(api(`/admin/membership-requests/${reference}/note`), { internalNote }).subscribe();
   }
 
-  private save(list: MembershipRequest[]) {
-    this.store.set(list);
-    writeStore(STORE_KEY, list);
+  private replace(r: MembershipRequest) {
+    this.store.update((list) => list.map((x) => (x.reference === r.reference ? r : x)));
   }
 }

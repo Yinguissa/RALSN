@@ -68,7 +68,7 @@ export class CommissionSpacePage {
     return [...linked, ...fromProductions];
   });
   protected readonly meetings = computed(() =>
-    this.space.meetings.filter((m) => m.pole === this.slug()).sort((a, b) => a.at.localeCompare(b.at)),
+    this.space.meetings().filter((m) => m.pole === this.slug()).sort((a, b) => a.at.localeCompare(b.at)),
   );
   protected readonly next = computed(() => this.space.nextMeeting(this.slug()));
 
@@ -101,7 +101,7 @@ export class CommissionSpacePage {
 
   join() {
     const m = this.member();
-    this.membersService.update(m.id, { poles: [...m.poles, this.slug()] }).subscribe();
+    this.membersService.update(m.id, { poles: [...m.poles, this.slug()] }).subscribe(() => this.space.reload());
   }
 
   /** Fichier .ics pour ajouter une réunion à son agenda. */

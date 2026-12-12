@@ -5,6 +5,7 @@ import { MembershipRequest } from '../../../../core/models';
 import { CATEGORY_LABELS } from '../../../../core/models/labels';
 import { ContentService } from '../../../../core/services/content.service';
 import { MembershipService } from '../../../../core/services/membership.service';
+import { errorMessage } from '../../../../core/services/api';
 import { Icon, StatusBadge, Pagination } from '../../../../shared/components';
 import { Pager } from '../../../../shared/utils';
 import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
@@ -90,7 +91,7 @@ export class RequestsPage implements OnInit {
     this.selectedRef.set(r.reference);
     this.feedback.set('');
     if (r.status === 'nouvelle') {
-      this.service.decide(r.reference, 'en-examen');
+      this.service.decide(r.reference, 'en-examen').subscribe({ error: () => undefined });
     }
   }
 
@@ -99,9 +100,10 @@ export class RequestsPage implements OnInit {
   }
 
   approve(r: MembershipRequest) {
-    this.service.decide(r.reference, 'validee').subscribe(() =>
-      this.feedback.set(`Demande validée. ${r.firstName} reçoit son lien de création de mot de passe.`),
-    );
+    this.service.decide(r.reference, 'validee').subscribe({
+      next: () => this.feedback.set(`Demande validée. ${r.firstName} reçoit son lien de création de mot de passe.`),
+      error: (e) => this.feedback.set(errorMessage(e)),
+    });
   }
 
   openDialog(kind: Dialog) {
@@ -113,11 +115,15 @@ export class RequestsPage implements OnInit {
     const kind = this.dialog();
     const message = this.dialogText().trim();
     if (kind === 'complement') {
-      this.service.decide(r.reference, 'complement', { messageToApplicant: message });
-      this.feedback.set(`Demande de complément envoyée à ${r.firstName}.`);
+      this.service.decide(r.reference, 'complement', { messageToApplicant: message }).subscribe({
+        next: () => this.feedback.set(`Demande de complément envoyée à ${r.firstName}.`),
+        error: (e) => this.feedback.set(errorMessage(e)),
+      });
     } else if (kind === 'refus') {
-      this.service.decide(r.reference, 'refusee', { messageToApplicant: message });
-      this.feedback.set(`Demande refusée. Un e-mail est envoyé à ${r.firstName}.`);
+      this.service.decide(r.reference, 'refusee', { messageToApplicant: message }).subscribe({
+        next: () => this.feedback.set(`Demande refusée. Un e-mail est envoyé à ${r.firstName}.`),
+        error: (e) => this.feedback.set(errorMessage(e)),
+      });
     }
     this.dialog.set(null);
   }

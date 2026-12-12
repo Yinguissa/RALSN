@@ -78,4 +78,8 @@ export class DocumentsPage {
   ngOnDestroy() {
     this.doc.body.style.overflow = '';
   }
+
+  protected download(d: import('../../../../core/models').ResourceItem) {
+    this.content.download(d);
+  }
 }

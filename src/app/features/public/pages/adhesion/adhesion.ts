@@ -7,6 +7,7 @@ import { MemberCategory, MembershipRequest } from '../../../../core/models';
 import { CATEGORY_DETAILS, CATEGORY_LABELS } from '../../../../core/models/labels';
 import { ContentService } from '../../../../core/services/content.service';
 import { MembershipService } from '../../../../core/services/membership.service';
+import { errorMessage } from '../../../../core/services/api';
 import { Icon } from '../../../../shared/components';
 
 // Demande d'adhésion en trois étapes, puis écran de confirmation avec suivi.
@@ -34,6 +35,7 @@ export class AdhesionPage implements OnInit {
   protected readonly steps = ['Identité', 'Organisation', 'Adhésion'];
   protected readonly step = signal(0);
   protected readonly sending = signal(false);
+  protected readonly error = signal('');
   protected readonly result = signal<MembershipRequest | null>(null);
 
   protected readonly identity = this.fb.group({
@@ -105,6 +107,7 @@ export class AdhesionPage implements OnInit {
     }
     const { terms: _terms, ...membership } = this.membershipForm.getRawValue();
     this.sending.set(true);
+    this.error.set('');
     this.membership
       .submit({
         ...this.identity.getRawValue(),
@@ -112,10 +115,16 @@ export class AdhesionPage implements OnInit {
         ...membership,
         subRegion: this.subRegion(),
       })
-      .subscribe((request) => {
-        this.sending.set(false);
-        this.result.set(request);
-        window.scrollTo({ top: 0 });
+      .subscribe({
+        next: (request) => {
+          this.sending.set(false);
+          this.result.set(request);
+          window.scrollTo({ top: 0 });
+        },
+        error: (e) => {
+          this.sending.set(false);
+          this.error.set(errorMessage(e));
+        },
       });
   }
 }
