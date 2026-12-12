@@ -63,11 +63,21 @@
             <tr>
               <td><div class="strong">{{ u.name }}</div><div class="small muted">{{ u.email }}</div></td>
               <td>
-                <select class="role-select" [value]="u.role" [attr.data-role]="u.role" (change)="setRole(i, $any($event.target).value)" [attr.aria-label]="'Rôle de ' + u.name">
+                <select
+                  class="role-select"
+                  [attr.data-role]="u.role"
+                  [disabled]="u.id === me()"
+                  [title]="u.id === me() ? 'Vous ne pouvez pas changer votre propre rôle' : ''"
+                  (change)="setRole(i, $any($event.target).value, $event)"
+                  [attr.aria-label]="'Rôle de ' + u.name"
+                >
                   @for (r of roleIds; track r) {
-                    <option [value]="r">{{ labels[r] }}</option>
+                    <option [value]="r" [selected]="r === u.role">{{ labels[r] }}</option>
                   }
                 </select>
+                @if (u.id === me()) {
+                  <div class="small muted" style="margin-top: 4px">Vous (un autre super-admin peut changer votre rôle)</div>
+                }
               </td>
             </tr>
           }

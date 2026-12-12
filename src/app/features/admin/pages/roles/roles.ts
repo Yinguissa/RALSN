@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuditService } from '../../../../core/services/audit.service';
+import { AuthService } from '../../../../core/services/auth.service';
 import { AdminAccount, AdminContentService } from '../../../../core/services/admin-content.service';
 import { errorMessage } from '../../../../core/services/api';
 import { Role } from '../../../../core/models';
@@ -28,6 +29,9 @@ export class RolesPage {
   ];
 
   private readonly admin = inject(AdminContentService);
+  /** Identifiant du compte connecté : on ne peut pas changer son propre rôle. */
+  private readonly auth = inject(AuthService);
+  protected readonly me = computed(() => this.auth.user()?.id);
   protected readonly users = signal<AdminAccount[]>([]);
   protected readonly notice = signal('');
   protected readonly inviting = signal(false);
@@ -69,8 +73,9 @@ export class RolesPage {
     });
   }
 
-  setRole(i: number, role: Role) {
+  setRole(i: number, role: Role, event?: Event) {
     const user = this.users()[i];
+    const select = event?.target as HTMLSelectElement | undefined;
     this.admin.setRole(user.id, role).subscribe({
       next: () => {
         this.users.update((list) => list.map((u, idx) => (idx === i ? { ...u, role } : u)));
@@ -83,7 +88,7 @@ export class RolesPage {
       },
       error: (e) => {
         this.notice.set(errorMessage(e));
-        this.users.update((list) => [...list]);
+        if (select) select.value = user.role; // la liste revient au rôle réel
       },
     });
   }
