@@ -1,3 +1,44 @@
+@if (codeStep(); as step) {
+<h1 style="font-size: 2.2rem">Vérification</h1>
+<p class="muted">
+  Pour protéger le back-office, un code à 6 chiffres vient d'être envoyé à <strong>{{ step.sentTo }}</strong>.
+  Il est valable 10 minutes.
+</p>
+
+@if (error()) {
+  <div class="alert alert--danger" style="margin: 28px 0 0">{{ error() }}</div>
+}
+
+<form (ngSubmit)="verify()" style="margin-top: 28px">
+  <div class="field">
+    <label for="l-code">Code de connexion</label>
+    <input
+      id="l-code"
+      name="code"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      maxlength="6"
+      placeholder="••••••"
+      style="font-size: 1.6rem; letter-spacing: 0.5em; text-align: center"
+      [value]="code()"
+      (input)="onCode($any($event.target).value)"
+      autofocus
+    />
+  </div>
+  <label class="check" style="font-weight: 400; margin-bottom: 18px">
+    <input type="checkbox" [checked]="trust()" (change)="trust.set(!trust())" />
+    Faire confiance à cet appareil pendant 30 jours
+  </label>
+  <button class="btn btn--brand btn--block" type="submit" [disabled]="loading() || code().length !== 6">
+    {{ loading() ? 'Vérification...' : 'Valider' }}
+  </button>
+</form>
+<p class="small muted" style="margin-top: 20px">
+  Pas reçu ? Regardez dans les courriers indésirables, ou
+  <button class="link" type="button" (click)="resend()" [disabled]="resent() || loading()">{{ resent() ? 'code renvoyé' : 'renvoyez un code' }}</button>.
+  <br /><button class="link" type="button" (click)="back()">Revenir à la connexion</button>
+</p>
+} @else {
 <h1 style="font-size: 2.2rem">Connexion</h1>
 <p class="muted">Accédez à votre espace avec votre e-mail professionnel.</p>
 
@@ -60,3 +101,4 @@
 <p class="small muted" style="margin-top: 28px">
   Pas encore membre ? <a class="link" routerLink="/adhesion">Demander mon adhésion</a>
 </p>
+}
