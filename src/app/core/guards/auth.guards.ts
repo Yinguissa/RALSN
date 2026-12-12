@@ -24,7 +24,7 @@ export const adminGuard: CanActivateFn = (_route, state) => {
 export const auditorScopeGuard: CanActivateChildFn = (route) => {
   const auth = inject(AuthService);
   const path = route.routeConfig?.path ?? '';
-  if (auth.user()?.role !== 'auditeur' || path === '' || path === 'audit') {
+  if (auth.user()?.role !== 'auditeur' || path === '' || path === 'audit' || path === 'mon-compte') {
     return true;
   }
   return inject(Router).createUrlTree(['/admin/audit']);

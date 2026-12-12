@@ -35,6 +35,7 @@ export class AdminLayout {
     { label: 'Apparence du site', link: '/admin/apparence', icon: 'image' },
     { label: 'Audit', link: '/admin/audit', icon: 'shield', auditor: true },
     { label: 'Rôles et accès', link: '/admin/roles', icon: 'key' },
+    { label: 'Mon compte', link: '/admin/mon-compte', icon: 'user', auditor: true },
   ];
 
   /** L'auditeur ne voit que le tableau de bord et l'audit. */

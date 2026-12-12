@@ -298,6 +298,11 @@ $sidebar-w-collapsed: 84px;
   }
   &__who {
     min-width: 0;
+    color: inherit;
+    text-decoration: none;
+    &:hover strong {
+      text-decoration: underline;
+    }
     strong,
     span {
       display: block;

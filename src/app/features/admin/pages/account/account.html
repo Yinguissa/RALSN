@@ -1,0 +1,86 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Mon compte</h1>
+    @if (auth.user(); as u) {
+      <p>{{ u.firstName }} {{ u.lastName }} · {{ u.email }} · {{ roles[u.role] }}</p>
+    }
+  </div>
+</header>
+
+@if (notice()) {
+  <div class="alert" role="status" style="margin-bottom: 16px">{{ notice() }}</div>
+}
+
+<div class="acc-grid">
+  <form class="bo-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="acc-head">
+      <h3>Changer mon mot de passe</h3>
+      @if (account.lastPasswordChange(); as d) {
+        <span class="small muted">Dernière modification : {{ d | date: 'd MMMM y' }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="acc-cur">Mot de passe actuel</label>
+      <input id="acc-cur" [type]="show() ? 'text' : 'password'" formControlName="current" autocomplete="current-password" />
+    </div>
+
+    <div class="field">
+      <label for="acc-new">Nouveau mot de passe</label>
+      <div class="acc-pass">
+        <input id="acc-new" [type]="show() ? 'text' : 'password'" formControlName="next" autocomplete="new-password" />
+        <button type="button" (click)="show.set(!show())" [attr.aria-label]="show() ? 'Masquer' : 'Afficher'">
+          <app-icon [name]="show() ? 'eye-off' : 'eye'" [size]="18" />
+        </button>
+      </div>
+      <div class="acc-strength" [attr.data-level]="strength()"><span></span><span></span><span></span><span></span></div>
+      <small class="muted">Au moins 10 caractères, avec des lettres et des chiffres. {{ strengthLabel() }}.</small>
+    </div>
+
+    <div class="field" [class.is-invalid]="mismatch()">
+      <label for="acc-conf">Confirmer le nouveau mot de passe</label>
+      <input id="acc-conf" [type]="show() ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password" />
+      @if (mismatch()) {
+        <small class="acc-error">Les deux mots de passe ne sont pas identiques.</small>
+      }
+    </div>
+
+    @if (error()) {
+      <div class="alert alert--danger" role="alert" style="margin-bottom: 12px">{{ error() }}</div>
+    }
+
+    <button class="btn btn--primary" type="submit" [disabled]="saving()">
+      <app-icon name="key" [size]="16" />{{ saving() ? 'Modification…' : 'Changer le mot de passe' }}
+    </button>
+    <p class="small muted" style="margin: 12px 0 0">
+      Vous recevrez un e-mail de confirmation. Vos autres appareils devront de nouveau saisir le code de connexion.
+    </p>
+  </form>
+
+  <section class="bo-card">
+    <h3>Appareils de confiance</h3>
+    <p class="small muted" style="margin-top: 0">
+      Sur ces appareils, le code reçu par e-mail n'est plus demandé pendant 30 jours. Le mot de passe, lui, reste demandé.
+    </p>
+    <ul class="acc-devices">
+      @for (d of account.devices(); track d.id) {
+        <li>
+          <span class="acc-devices__icon"><app-icon [name]="d.kind" [size]="20" /></span>
+          <div>
+            <strong>{{ d.label }}</strong>
+            @if (d.current) {
+              <span class="tag">Cet appareil</span>
+            }
+            <small>Dernière connexion : {{ d.lastSeen | date: 'd MMMM y' }} · valable jusqu'au {{ d.validUntil | date: 'd MMMM y' }}</small>
+          </div>
+          <button type="button" class="btn btn--outline btn--sm" (click)="forget(d.id)">Oublier</button>
+        </li>
+      } @empty {
+        <li class="small muted">Aucun appareil enregistré.</li>
+      }
+    </ul>
+    @if (account.devices().length > 1) {
+      <button type="button" class="btn btn--outline btn--sm" (click)="forgetAll()">Oublier tous mes autres appareils</button>
+    }
+  </section>
+</div>
