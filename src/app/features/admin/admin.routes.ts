@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { auditorScopeGuard } from '../../core/guards/auth.guards';
+import { roleScopeGuard } from '../../core/guards/auth.guards';
 import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
 
 const T = (page: string) => `${page} | Back-office`;
@@ -8,7 +8,7 @@ export const ADMIN_ROUTES: Routes = [
   {
     path: '',
     component: AdminLayout,
-    canActivateChild: [auditorScopeGuard],
+    canActivateChild: [roleScopeGuard],
     children: [
       { path: '', title: T('Tableau de bord'), loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.AdminDashboardPage) },
       { path: 'demandes', title: T("Demandes d'adhésion"), loadComponent: () => import('./pages/requests/requests').then((m) => m.RequestsPage) },

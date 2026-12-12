@@ -1,3 +1,4 @@
+import { aBackOffice } from '../models/access';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, map, throwError } from 'rxjs';
@@ -38,8 +39,7 @@ export class AuthService {
   readonly user = this.current.asReadonly();
   readonly isLoggedIn = computed(() => this.current() !== null);
   readonly isAdmin = computed(() => {
-    const role = this.current()?.role;
-    return !!role && role !== 'membre';
+    return aBackOffice(this.current()?.role);
   });
 
   constructor() {

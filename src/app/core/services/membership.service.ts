@@ -1,3 +1,4 @@
+import { peutVoir } from '../models/access';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Observable, tap } from 'rxjs';
@@ -24,7 +25,7 @@ export class MembershipService {
     effect(() => {
       const role = this.auth.user()?.role;
       untracked(() => {
-        if (role && role !== 'membre') this.reload();
+        if (peutVoir(role, 'demandes') || peutVoir(role, '')) this.reload();
         else this.store.set([]);
       });
     });

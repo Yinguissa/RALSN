@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateChildFn, CanActivateFn, Router } from '@angular/router';
+import { accueil, peutVoir } from '../models/access';
 import { AuthService } from '../services/auth.service';
 
 // Accès réservé aux membres connectés.
@@ -11,21 +12,25 @@ export const memberGuard: CanActivateFn = (_route, state) => {
   return inject(Router).createUrlTree(['/connexion'], { queryParams: { retour: state.url } });
 };
 
-// Accès réservé au bureau (tous les rôles sauf membre).
+// Back-office : réservé aux rôles qui en ont un. Un membre ou un responsable de
+// commission connecté est renvoyé vers son espace.
 export const adminGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
   if (auth.isAdmin()) {
     return true;
   }
+  if (auth.isLoggedIn()) {
+    return inject(Router).createUrlTree([accueil(auth.user()?.role)]);
+  }
   return inject(Router).createUrlTree(['/connexion'], { queryParams: { retour: state.url } });
 };
 
-// L'auditeur ne consulte que le tableau de bord et l'audit, en lecture seule.
-export const auditorScopeGuard: CanActivateChildFn = (route) => {
+// Chaque rôle ne voit que ses pages (voir core/models/access.ts).
+export const roleScopeGuard: CanActivateChildFn = (route) => {
   const auth = inject(AuthService);
-  const path = route.routeConfig?.path ?? '';
-  if (auth.user()?.role !== 'auditeur' || path === '' || path === 'audit' || path === 'mon-compte') {
+  const role = auth.user()?.role;
+  if (peutVoir(role, route.routeConfig?.path ?? '')) {
     return true;
   }
-  return inject(Router).createUrlTree(['/admin/audit']);
+  return inject(Router).createUrlTree([accueil(role)]);
 };

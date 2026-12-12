@@ -1,3 +1,4 @@
+import { accueil } from '../../../../core/models/access';
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -99,7 +100,7 @@ export class LoginPage {
   }
 
   private go(user: User) {
-    const fallback = user.role === 'membre' ? '/espace-membre' : '/admin';
+    const fallback = accueil(user.role);
     this.router.navigateByUrl(this.retour() || fallback);
   }
 
@@ -109,7 +110,7 @@ export class LoginPage {
     this.auth.loginWithGoogle().subscribe({
       next: (user) => {
         this.loading.set(false);
-        const fallback = user.role === 'membre' ? '/espace-membre' : '/admin';
+        const fallback = accueil(user.role);
         this.router.navigateByUrl(this.retour() || fallback);
       },
       error: (e: unknown) => {

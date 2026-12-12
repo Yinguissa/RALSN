@@ -22,10 +22,10 @@ export class RolesPage {
 
   protected readonly rights = [
     { role: 'Super admin', text: 'Tous les droits, gestion des comptes et des rôles.' },
-    { role: 'Bureau', text: 'Adhésions, membres, cotisations, événements et contenus.' },
-    { role: 'Responsable de commission', text: 'Documents et réunions de sa commission.' },
-    { role: 'Éditeur', text: 'Actualités, ressources publiques et galerie.' },
-    { role: 'Auditeur', text: 'Lecture du journal d’audit et des appels API, sans rien modifier.' },
+    { role: 'Bureau', text: 'Adhésions, membres, cotisations, événements, contenus, partenaires, apparence et audit.' },
+    { role: 'Responsable de commission', text: 'Pas de back-office : gère les documents et réunions de sa commission depuis l’espace membre.' },
+    { role: 'Éditeur', text: 'Contenus du site (actualités, documents, galerie), événements et partenaires.' },
+    { role: 'Auditeur', text: 'Tableau de bord et journal d’audit, en lecture seule.' },
   ];
 
   private readonly admin = inject(AdminContentService);

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { peutVoir } from '../../core/models/access';
 import { ROLE_LABELS } from '../../core/models/labels';
 import { AuthService } from '../../core/services/auth.service';
 import { MembershipService } from '../../core/services/membership.service';
@@ -33,15 +34,16 @@ export class AdminLayout {
     { label: 'Contenus du site', link: '/admin/contenus', icon: 'edit' },
     { label: 'Partenaires', link: '/admin/partenaires', icon: 'handshake' },
     { label: 'Apparence du site', link: '/admin/apparence', icon: 'image' },
-    { label: 'Audit', link: '/admin/audit', icon: 'shield', auditor: true },
+    { label: 'Audit', link: '/admin/audit', icon: 'shield' },
     { label: 'Rôles et accès', link: '/admin/roles', icon: 'key' },
-    { label: 'Mon compte', link: '/admin/mon-compte', icon: 'user', auditor: true },
+    { label: 'Mon compte', link: '/admin/mon-compte', icon: 'user' },
   ];
 
-  /** L'auditeur ne voit que le tableau de bord et l'audit. */
-  protected readonly nav = computed(() =>
-    this.auth.user()?.role === 'auditeur' ? this.allNav.filter((i) => i.exact || i.auditor) : this.allNav,
-  );
+  /** Chaque rôle ne voit que ses rubriques (voir core/models/access.ts). */
+  protected readonly nav = computed(() => {
+    const role = this.auth.user()?.role;
+    return this.allNav.filter((i) => peutVoir(role, i.link.replace(/^\/admin\/?/, '')));
+  });
 
   constructor() {
     this.router.events
