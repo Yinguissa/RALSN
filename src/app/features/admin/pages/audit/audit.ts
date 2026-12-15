@@ -6,8 +6,9 @@ import { AuditService } from '../../../../core/services/audit.service';
 import { Icon, Pagination, Skeleton } from '../../../../shared/components';
 import { Pager, Search } from '../../../../shared/utils';
 import { CountUp } from '../../../../shared/directives';
+import { UserActivity } from './user-activity';
 
-type Tab = 'journal' | 'api' | 'sante';
+type Tab = 'journal' | 'utilisateurs' | 'api' | 'sante';
 
 const DAY = 24 * 60 * 60 * 1000;
 const PERIODS = { '24h': DAY, '7j': 7 * DAY, '30j': 30 * DAY } as const;
@@ -16,7 +17,7 @@ const PERIODS = { '24h': DAY, '7j': 7 * DAY, '30j': 30 * DAY } as const;
 // Trois vues : journal d'activité, appels API, santé de l'API par point d'accès.
 @Component({
   selector: 'app-audit-page',
-  imports: [DatePipe, DecimalPipe, Icon, CountUp, Pagination, Skeleton],
+  imports: [DatePipe, DecimalPipe, Icon, CountUp, Pagination, Skeleton, UserActivity],
   templateUrl: './audit.html',
   styleUrl: './audit.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +36,7 @@ export class AuditPage {
 
   protected readonly tabs: { id: Tab; label: string }[] = [
     { id: 'journal', label: "Journal d'activité" },
+    { id: 'utilisateurs', label: 'Activité des utilisateurs' },
     { id: 'api', label: 'Appels API' },
     { id: 'sante', label: "Santé de l'API" },
   ];

@@ -41,6 +41,9 @@
 </div>
 
 @switch (tab()) {
+  @case ('utilisateurs') {
+    <app-user-activity />
+  }
   @case ('journal') {
     <div class="toolbar">
       <label class="search">

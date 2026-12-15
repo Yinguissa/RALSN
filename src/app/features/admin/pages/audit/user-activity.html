@@ -1,0 +1,364 @@
+<div class="ua-top">
+  <p class="ua-tz">
+    <app-icon name="clock" [size]="15" />Heures affichées à votre heure locale : {{ timezone }}
+  </p>
+  <div class="ua-period" role="group" aria-label="Période">
+    @for (d of [7, 30, 90]; track d) {
+      <button type="button" [class.is-on]="days() === d" (click)="setDays(d)">{{ d }} jours</button>
+    }
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert--danger">
+    L'activité n'a pas pu être chargée.
+    <button type="button" class="link" (click)="load()">Réessayer</button>
+  </div>
+}
+
+@if (data(); as v) {
+  <!-- Chiffres clés -->
+  <div class="ua-kpis">
+    <div class="ua-kpi ua-kpi--live">
+      <span class="ua-kpi__label"><span class="ua-pulse"></span>En ligne maintenant</span>
+      <strong [appCountUp]="v.online"></strong>
+      <small>Actifs dans les 5 dernières minutes</small>
+    </div>
+    <div class="ua-kpi">
+      <span class="ua-kpi__label">Actifs sur 24 h</span>
+      <strong [appCountUp]="v.activeToday"></strong>
+      <small>sur {{ v.users.length }} comptes</small>
+    </div>
+    <div class="ua-kpi">
+      <span class="ua-kpi__label">Actifs sur {{ v.days }} jours</span>
+      <strong [appCountUp]="v.activeInPeriod"></strong>
+      <small
+        >{{ v.users.length ? ((v.activeInPeriod / v.users.length) * 100 | number: '1.0-0') : 0 }} %
+        des comptes</small
+      >
+    </div>
+    <div class="ua-kpi">
+      <span class="ua-kpi__label">Connexions</span>
+      <strong [appCountUp]="v.logins"></strong>
+      <small>sur {{ v.days }} jours</small>
+    </div>
+    <div class="ua-kpi" [class.ua-kpi--alert]="v.failed > 0">
+      <span class="ua-kpi__label">Échecs de connexion</span>
+      <strong [appCountUp]="v.failed"></strong>
+      <small>{{ v.failed ? 'Mauvais mot de passe ou code' : 'Aucun' }}</small>
+    </div>
+  </div>
+
+  <!-- Horaires -->
+  <section class="bo-card ua-hours">
+    <div class="ua-hours__head">
+      <div>
+        <h3>Horaires d'activité</h3>
+        <p class="small muted">
+          Quand les utilisateurs connectés se servent du site, jour par jour et heure par heure.
+        </p>
+      </div>
+      <div class="ua-legend" aria-hidden="true">
+        <span>Moins</span>
+        @for (l of [0, 1, 2, 3, 4]; track l) {
+          <i [attr.data-l]="l"></i>
+        }
+        <span>Plus</span>
+      </div>
+    </div>
+
+    @if (insights(); as i) {
+      <div class="ua-insights">
+        <div>
+          <app-icon name="clock" [size]="18" /><span
+            >Heure de pointe<strong>{{ i.peak }}</strong></span
+          >
+        </div>
+        <div>
+          <app-icon name="calendar" [size]="18" /><span
+            >Jour le plus actif<strong>{{ i.day }}</strong></span
+          >
+        </div>
+        <div>
+          <app-icon name="chart" [size]="18" /><span
+            >Heures de bureau (8 h – 18 h)<strong>{{ i.office }} %</strong></span
+          >
+        </div>
+        <div>
+          <app-icon name="eye" [size]="18" /><span
+            >Soir et nuit (18 h – 6 h)<strong>{{ i.night }} %</strong></span
+          >
+        </div>
+      </div>
+    }
+
+    <div class="ua-heat-wrap">
+      <div
+        class="ua-heat"
+        role="img"
+        [attr.aria-label]="'Carte des horaires d’activité sur ' + v.days + ' jours'"
+      >
+        <span></span>
+        @for (h of hoursAxis; track h) {
+          <span class="ua-heat__h">{{ h % step() === 0 ? h + ' h' : '' }}</span>
+        }
+        @for (row of heat().rows; track row.day) {
+          <span class="ua-heat__d">{{ row.day }}</span>
+          @for (c of row.cells; track c.h) {
+            <i class="ua-heat__c" [attr.data-l]="c.l" [attr.title]="c.tip"></i>
+          }
+        }
+      </div>
+    </div>
+    @if (!insights()) {
+      <p class="small muted ua-empty-line">
+        Pas encore assez d'activité sur cette période pour dessiner les horaires.
+      </p>
+    }
+  </section>
+
+  <!-- Utilisateurs -->
+  <section class="bo-card ua-users">
+    <div class="ua-users__head">
+      <h3>
+        Utilisateurs <span class="muted">{{ users().length }}</span>
+      </h3>
+      <div class="ua-filters">
+        <label class="search">
+          <app-icon name="search" [size]="18" />
+          <span class="sr-only">Rechercher</span>
+          <input
+            type="search"
+            placeholder="Nom ou e-mail"
+            [value]="search.text()"
+            (input)="search.set($any($event.target).value)"
+          />
+        </label>
+        <select [value]="role()" (change)="role.set($any($event.target).value)" aria-label="Rôle">
+          <option value="">Tous les rôles</option>
+          @for (r of roleIds(); track r) {
+            <option [value]="r">{{ roles[r] ?? r }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="ua-chips" role="group" aria-label="Présence">
+      @for (
+        p of [
+          { id: 'tous', l: 'Tous' },
+          { id: 'en-ligne', l: 'En ligne' },
+          { id: 'actifs', l: 'Actifs sur la période' },
+          { id: 'inactifs', l: 'Inactifs' },
+        ];
+        track p.id
+      ) {
+        <button
+          type="button"
+          [class.is-on]="presence() === p.id"
+          (click)="presence.set($any(p.id))"
+        >
+          {{ p.l }}
+        </button>
+      }
+    </div>
+
+    <div class="ua-table" role="table" aria-label="Activité par utilisateur">
+      <div class="ua-row ua-row--head" role="row">
+        <span role="columnheader">Utilisateur</span>
+        <span role="columnheader">Rôle</span>
+        <span role="columnheader">Dernière activité</span>
+        <span role="columnheader" class="num">Connexions</span>
+        <span role="columnheader" class="num">Actions</span>
+        <span role="columnheader" class="num">Échecs</span>
+        <span></span>
+      </div>
+      @for (u of users(); track u.id) {
+        <button type="button" class="ua-row" role="row" (click)="open(u)">
+          <span class="ua-who" role="cell">
+            <span class="ua-avatar" [style.background]="u.color">
+              {{ initials(u.name) }}
+              <i class="ua-dot" [attr.data-f]="freshness(u)"></i>
+            </span>
+            <span class="ua-who__text">
+              <strong>{{ u.name }}</strong>
+              <small>{{ u.email }}</small>
+            </span>
+          </span>
+          <span role="cell"
+            ><span class="ua-role" [attr.data-role]="u.role">{{
+              roles[u.role] ?? u.role
+            }}</span></span
+          >
+          <span
+            role="cell"
+            class="ua-seen"
+            [attr.data-f]="freshness(u)"
+            [attr.title]="u.lastSeen ? (u.lastSeen | date: 'EEEE d MMMM y, HH:mm') : ''"
+          >
+            @if (u.online) {
+              <b>En ligne</b>
+            } @else {
+              {{ ago(u.lastSeen ?? u.lastLogin) }}
+            }
+          </span>
+          <span role="cell" class="num"><em>Connexions</em>{{ u.logins }}</span>
+          <span role="cell" class="num"><em>Actions</em>{{ u.actions }}</span>
+          <span role="cell" class="num" [class.is-bad]="u.failed > 0"
+            ><em>Échecs</em>{{ u.failed }}</span
+          >
+          <app-icon class="ua-go" name="arrow" [size]="16" />
+        </button>
+      } @empty {
+        <p class="ua-empty-line muted">Aucun utilisateur ne correspond.</p>
+      }
+    </div>
+  </section>
+} @else if (loading()) {
+  <div class="ua-kpis">
+    @for (i of [1, 2, 3, 4, 5]; track i) {
+      <div class="ua-kpi ua-skel"></div>
+    }
+  </div>
+  <div class="bo-card ua-skel ua-skel--big"></div>
+}
+
+<!-- Détail d'un utilisateur -->
+@if (detail(); as d) {
+  <div class="ua-backdrop" (click)="close()"></div>
+  <aside
+    class="ua-drawer"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'Activité de ' + d.user.name"
+  >
+    <header class="ua-drawer__head">
+      <span class="ua-avatar ua-avatar--lg" [style.background]="d.user.color">
+        {{ initials(d.user.name) }}
+        <i class="ua-dot" [attr.data-f]="freshness(d.user)"></i>
+      </span>
+      <div>
+        <h2>{{ d.user.name }}</h2>
+        <p>{{ d.user.email }}</p>
+        <div class="ua-tags">
+          <span class="ua-role" [attr.data-role]="d.user.role">{{
+            roles[d.user.role] ?? d.user.role
+          }}</span>
+          <span class="ua-seen" [attr.data-f]="freshness(d.user)">
+            @if (d.user.online) {
+              <b>En ligne</b>
+            } @else {
+              Vu {{ ago(d.user.lastSeen ?? d.user.lastLogin).toLowerCase() }}
+            }
+          </span>
+          @if (d.user.status !== 'actif') {
+            <span class="ua-status">{{
+              d.user.status === 'invite' ? 'Invitation en attente' : 'Compte désactivé'
+            }}</span>
+          }
+        </div>
+      </div>
+      <button type="button" class="ua-close" (click)="close()" aria-label="Fermer">
+        <app-icon name="close" [size]="18" />
+      </button>
+    </header>
+
+    <div class="ua-drawer__body">
+      <div class="ua-mini">
+        <div>
+          <strong>{{ d.user.logins }}</strong><span>connexions</span>
+        </div>
+        <div>
+          <strong>{{ d.user.actions }}</strong><span>actions</span>
+        </div>
+        <div [class.is-bad]="d.user.failed > 0">
+          <strong>{{ d.user.failed }}</strong><span>échecs</span>
+        </div>
+        <div>
+          <strong>{{ lastLogin() ? (lastLogin() | date: 'd MMM') : '—' }}</strong><span
+            >dernière connexion</span
+          >
+        </div>
+      </div>
+
+      <section class="ua-block">
+        <h3>Ses horaires habituels</h3>
+        @if (detailHours().total) {
+          <p class="small muted">
+            Le plus souvent entre <strong>{{ detailHours().peak }}</strong>, sur les
+            {{ days() }} derniers jours.
+          </p>
+          <div
+            class="ua-bars"
+            role="img"
+            [attr.aria-label]="'Activité par heure, pic entre ' + detailHours().peak"
+          >
+            @for (b of detailHours().bars; track b.h) {
+              <span
+                class="ua-bars__b"
+                [style.height.%]="b.pct || 2"
+                [class.is-zero]="!b.v"
+                [attr.title]="b.h + ' h – ' + (b.h + 1) + ' h : ' + b.v"
+              ></span>
+            }
+          </div>
+          <div class="ua-bars__axis">
+            <span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span>
+          </div>
+        } @else {
+          <p class="small muted">
+            {{ detailLoading() ? 'Chargement…' : 'Pas d’activité sur la période.' }}
+          </p>
+        }
+      </section>
+
+      @if (d.devices.length) {
+        <section class="ua-block">
+          <h3>Appareils de confiance</h3>
+          <ul class="ua-devices">
+            @for (dv of d.devices; track $index) {
+              <li>
+                <span class="ua-devices__ico"
+                  ><app-icon [name]="deviceIcon(dv.type)" [size]="18"
+                /></span>
+                <div>
+                  <strong>{{ dv.label }}</strong>
+                  <small
+                    >Vu {{ ago(dv.lastSeen).toLowerCase() }} · IP {{ dv.ip || 'inconnue' }}</small
+                  >
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section class="ua-block">
+        <h3>Historique</h3>
+        @for (g of timeline(); track g.label) {
+          <h4 class="ua-day">{{ g.label }}</h4>
+          <ol class="ua-tl">
+            @for (a of g.items; track $index) {
+              <li [attr.data-s]="a.status">
+                <time [attr.datetime]="a.at">{{ a.at | date: 'HH:mm' }}</time>
+                <span class="ua-tl__ico"><app-icon [name]="icon(a.category)" [size]="14" /></span>
+                <div>
+                  <strong>{{ a.action }}</strong>
+                  <small
+                    >{{ a.target }}
+                    @if (a.ip) {
+                      · {{ a.ip }}
+                    }
+                  </small>
+                </div>
+              </li>
+            }
+          </ol>
+        } @empty {
+          <p class="small muted">
+            {{ detailLoading() ? 'Chargement…' : 'Aucune action enregistrée sur la période.' }}
+          </p>
+        }
+      </section>
+    </div>
+  </aside>
+}
