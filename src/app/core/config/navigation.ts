@@ -10,4 +10,5 @@ export const PUBLIC_NAV: { key: TranslationKey; link: string }[] = [
   { key: 'nav.news', link: '/actualites' },
   { key: 'nav.gallery', link: '/galerie' },
   { key: 'nav.partners', link: '/partenaires' },
+  { key: 'nav.contact', link: '/contact' },
 ];

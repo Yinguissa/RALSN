@@ -49,6 +49,13 @@ export class PublicLayout {
     PUBLIC_NAV.filter((item) => !this.look().header.hiddenLinks.includes(item.link)),
   );
 
+  /** Coordonnées réglées dans Apparence, dans la langue du visiteur. */
+  protected readonly contact = computed(() => {
+    const c = this.look().contact;
+    const en = this.i18n.lang() === 'en';
+    return { email: c.email.trim(), phone: c.phone.trim(), tel: c.phone.replace(/[^\d+]/g, ''), address: ((en && c.address.en.trim()) || c.address.fr).trim() };
+  });
+
   protected readonly socials = computed(() => {
     const s = this.look().footer.socials;
     return [

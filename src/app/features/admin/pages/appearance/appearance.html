@@ -172,6 +172,41 @@
       </fieldset>
     </section>
 
+    <!-- Coordonnées -->
+    <section class="bo-card">
+      <div class="card-head"><h3>Coordonnées</h3></div>
+      <p class="small muted" style="margin: -4px 0 16px">
+        Affichées sur la page Contact et dans le pied de page. Un champ laissé vide n'apparaît pas sur le site.
+      </p>
+      <div class="field-row">
+        <div class="field">
+          <label for="ct-email">E-mail du secrétariat</label>
+          <input id="ct-email" type="email" [value]="draft().contact.email" (input)="set('contact.email', value($event))" placeholder="contact@ralsn.org" />
+        </div>
+        <div class="field">
+          <label for="ct-phone">Téléphone</label>
+          <input id="ct-phone" type="tel" [value]="draft().contact.phone" (input)="set('contact.phone', value($event))" placeholder="+224 6XX XX XX XX" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="ct-wa">WhatsApp</label>
+        <input id="ct-wa" type="tel" [value]="draft().contact.whatsapp" (input)="set('contact.whatsapp', value($event))" placeholder="+224 6XX XX XX XX" />
+        <span class="hint">Facultatif. Ajoute un bouton WhatsApp à côté du téléphone, sur la page Contact.</span>
+      </div>
+      @for (l of langs; track l) {
+        <div class="field-row">
+          <div class="field">
+            <label [for]="'ct-addr-' + l">Adresse <span class="lang-tag">{{ l }}</span></label>
+            <input [id]="'ct-addr-' + l" [value]="draft().contact.address[l]" (input)="set('contact.address.' + l, value($event))" maxlength="160" [placeholder]="l === 'fr' ? 'Ville, pays' : 'Laissé vide : adresse en français'" />
+          </div>
+          <div class="field">
+            <label [for]="'ct-hours-' + l">Horaires <span class="lang-tag">{{ l }}</span></label>
+            <input [id]="'ct-hours-' + l" [value]="draft().contact.hours[l]" (input)="set('contact.hours.' + l, value($event))" maxlength="120" [placeholder]="l === 'fr' ? 'Du lundi au vendredi, 9 h à 17 h' : 'Monday to Friday, 9am to 5pm'" />
+          </div>
+        </div>
+      }
+    </section>
+
     <!-- Navigation -->
     <section class="bo-card">
       <div class="card-head"><h3>Navigation</h3></div>

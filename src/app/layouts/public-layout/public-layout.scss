@@ -142,7 +142,33 @@
       color: var(--green-text);
     }
     @include from($bp-lg) {
-      display: inline;
+      display: inline-flex;
+      align-items: center;
+    }
+    app-icon {
+      display: none;
+    }
+    // Huit liens dans le menu : entre 1200 et 1680 px, « Connexion » devient un bouton rond.
+    @media (min-width: 1200px) and (max-width: 1679px) {
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--line);
+      app-icon {
+        display: block;
+      }
+      span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      &:hover {
+        border-color: var(--forest);
+      }
     }
   }
 
@@ -197,8 +223,8 @@
     color: var(--ink);
     transition: color 0.2s;
 
-    // Sept liens : on resserre un peu entre 1200 et 1360 px.
-    @media (max-width: 1359px) {
+    // Huit liens : on resserre un peu sous 1680 px.
+    @media (max-width: 1679px) {
       padding: 10px 8px;
       font-size: 0.88rem;
       &::after {
@@ -206,13 +232,21 @@
         right: 8px !important;
       }
     }
-    // Avec le nom complet du réseau dans le logo : encore un peu plus serré juste au-dessus de 1200 px.
-    @media (max-width: 1279px) {
+    @media (max-width: 1359px) {
       padding: 10px 6px;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       &::after {
         left: 6px !important;
         right: 6px !important;
+      }
+    }
+    // Avec le nom complet du réseau dans le logo : encore un peu plus serré juste au-dessus de 1200 px.
+    @media (max-width: 1279px) {
+      padding: 10px 5px;
+      font-size: 0.83rem;
+      &::after {
+        left: 5px !important;
+        right: 5px !important;
       }
     }
 

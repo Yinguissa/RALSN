@@ -1,55 +1,171 @@
-<section class="page-hero">
+<section class="ct-hero">
   <div class="container">
-    <span class="eyebrow">{{ 'page.contact.eyebrow' | t }}</span>
-    <h1>{{ 'page.contact.title' | t }}</h1>
-    <p class="lead">{{ 'page.contact.lead' | t }}</p>
+    <nav class="ct-crumb" aria-label="Fil d'Ariane"><a routerLink="/">{{ t().crumb }}</a><span>›</span><span>Contact</span></nav>
+    <span class="eyebrow">{{ t().eyebrow }}</span>
+    <h1>{{ t().title }}</h1>
+    <p class="lead">{{ t().lead }}</p>
+    <span class="ct-delay"><app-icon name="clock" [size]="16" />{{ t().delay }}</span>
   </div>
 </section>
 
-<section class="section section--white">
-  <div class="container aside-layout">
-    <div class="card">
+<section class="section section--white ct">
+  <div class="container ct__grid">
+    <!-- Formulaire -->
+    <div class="ct-card ct-form" appReveal>
       @if (sent()) {
-        <div class="alert">Message envoyé. Merci, nous revenons vers vous rapidement.</div>
+        <div class="ct-done" role="status">
+          <svg class="ct-done__check" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="24" />
+            <path d="M15 27l7 7 15-16" />
+          </svg>
+          <h2>{{ t().sentTitle }}</h2>
+          <p>{{ t().sentText.replace('{name}', sentTo().name).replace('{email}', sentTo().email) }}</p>
+          <button type="button" class="ct-btn ct-btn--ghost" (click)="again()">{{ t().another }}</button>
+        </div>
       } @else {
-        <form [formGroup]="form" (ngSubmit)="submit()">
-          <div class="field-row">
-            <div class="field" [class.has-error]="form.controls.name.touched && form.controls.name.invalid">
-              <label for="c-name">Nom</label>
-              <input id="c-name" formControlName="name" autocomplete="name" />
-            </div>
-            <div class="field" [class.has-error]="form.controls.email.touched && form.controls.email.invalid">
-              <label for="c-email">E-mail</label>
-              <input id="c-email" type="email" formControlName="email" autocomplete="email" />
-            </div>
-          </div>
-          <div class="field">
-            <label for="c-subject">Sujet</label>
-            <select id="c-subject" formControlName="subject">
-              @for (s of subjects; track s) {
-                <option>{{ s }}</option>
-              }
-            </select>
-          </div>
-          <div class="field" [class.has-error]="form.controls.body.touched && form.controls.body.invalid">
-            <label for="c-body">Message</label>
-            <textarea id="c-body" formControlName="body"></textarea>
-            @if (form.controls.body.touched && form.controls.body.invalid) {
-              <span class="error">Votre message est trop court.</span>
+        <h2>{{ t().formTitle }}</h2>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <fieldset class="ct-subjects">
+            <legend>{{ t().subject }}</legend>
+            @for (s of subjects; track s.id) {
+              <label class="ct-chip" [class.is-on]="form.controls.subject.value === s.id">
+                <input type="radio" formControlName="subject" [value]="s.id" />
+                <app-icon [name]="s.icon" [size]="16" />{{ label(s) }}
+              </label>
             }
+          </fieldset>
+
+          <div class="ct-row">
+            <div class="ct-field" [class.is-bad]="invalid('name')">
+              <label for="c-name">{{ t().name }} <i>*</i></label>
+              <input id="c-name" formControlName="name" autocomplete="name" [attr.aria-invalid]="invalid('name')" />
+              @if (invalid('name')) {
+                <small>{{ t().errName }}</small>
+              }
+            </div>
+            <div class="ct-field" [class.is-bad]="invalid('email')">
+              <label for="c-email">{{ t().email }} <i>*</i></label>
+              <input id="c-email" type="email" formControlName="email" autocomplete="email" [attr.aria-invalid]="invalid('email')" />
+              @if (invalid('email')) {
+                <small>{{ t().errEmail }}</small>
+              }
+            </div>
           </div>
+
+          <div class="ct-field" [class.is-bad]="invalid('body')">
+            <label for="c-body">{{ t().message }} <i>*</i></label>
+            <textarea id="c-body" rows="7" formControlName="body" [placeholder]="t().placeholder" maxlength="5000" [attr.aria-invalid]="invalid('body')"></textarea>
+            <div class="ct-field__foot">
+              @if (invalid('body')) {
+                <small>{{ t().errBody }}</small>
+              } @else {
+                <span></span>
+              }
+              <span class="ct-count">{{ bodyLength() }}/5000</span>
+            </div>
+          </div>
+
+          <!-- Piège à robots -->
+          <input class="ct-trap" formControlName="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
           @if (error()) {
-            <div class="alert alert--danger" role="alert" style="margin-bottom: 12px">{{ error() }}</div>
+            <div class="alert alert--danger" role="alert" style="margin-bottom: 14px">{{ error() }}</div>
           }
-          <button class="btn btn--dark" type="submit" [disabled]="sending()">Envoyer</button>
+
+          <div class="ct-submit">
+            <p><app-icon name="lock" [size]="14" />{{ t().privacy }}</p>
+            <button type="submit" class="ct-btn" [disabled]="sending()">
+              @if (sending()) {
+                <span class="ct-spin"></span>{{ t().sending }}
+              } @else {
+                {{ t().send }}<app-icon name="send" [size]="16" />
+              }
+            </button>
+          </div>
         </form>
       }
     </div>
 
-    <aside class="card card--cream stack">
-      <div class="row"><app-icon name="mail" /><a [href]="'mailto:' + site.email">{{ site.email }}</a></div>
-      <div class="row"><app-icon name="phone" />{{ site.phone }}</div>
-      <div class="row"><app-icon name="pin" />Siège : {{ site.headquarters }}</div>
+    <!-- Colonne de droite -->
+    <aside class="ct-side">
+      <div class="ct-card ct-coords" appReveal [revealDelay]="100">
+        <h3>{{ t().coords }}</h3>
+        <ul>
+          @if (coords().email) {
+            <li>
+              <span class="ct-ico"><app-icon name="mail" [size]="18" /></span>
+              <div>
+                <small>E-mail</small>
+                <a [href]="'mailto:' + coords().email">{{ coords().email }}</a>
+              </div>
+              <button type="button" class="ct-copy" (click)="copyEmail()" [attr.aria-label]="t().copy">
+                <app-icon [name]="copied() ? 'check' : 'copy'" [size]="15" />{{ copied() ? t().copied : t().copy }}
+              </button>
+            </li>
+          }
+          @if (coords().phone) {
+            <li>
+              <span class="ct-ico"><app-icon name="phone" [size]="18" /></span>
+              <div>
+                <small>{{ t().phone }}</small>
+                <a [href]="'tel:' + coords().tel">{{ coords().phone }}</a>
+              </div>
+              @if (coords().whatsapp) {
+                <a class="ct-copy" [href]="'https://wa.me/' + coords().whatsapp" target="_blank" rel="noopener"><app-icon name="chat" [size]="15" />WhatsApp</a>
+              }
+            </li>
+          }
+          @if (coords().address) {
+            <li>
+              <span class="ct-ico"><app-icon name="pin" [size]="18" /></span>
+              <div>
+                <small>{{ t().address }}</small>
+                <span>{{ coords().address }}</span>
+              </div>
+            </li>
+          }
+          @if (coords().hours) {
+            <li>
+              <span class="ct-ico"><app-icon name="clock" [size]="18" /></span>
+              <div>
+                <small>{{ t().hours }}</small>
+                <span>{{ coords().hours }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      </div>
+
+      @if (seats().length) {
+        <div class="ct-card ct-board" appReveal [revealDelay]="160">
+          <h3>{{ t().board }}</h3>
+          <ul>
+            @for (s of seats(); track s.id ?? s.title) {
+              <li>
+                <span class="ct-avatar">{{ initials(s.holder) }}</span>
+                <div>
+                  <strong>{{ s.holder }}</strong>
+                  <small>{{ s.title }}{{ s.country ? ' · ' + s.country : '' }}</small>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <div class="ct-card ct-links" appReveal [revealDelay]="220">
+        <h3>{{ t().shortcuts }}</h3>
+        <a routerLink="/adhesion">
+          <span class="ct-ico"><app-icon name="users" [size]="18" /></span>
+          <div><strong>{{ t().join }}</strong><small>{{ t().joinText }}</small></div>
+          <app-icon name="arrow" [size]="16" />
+        </a>
+        <a routerLink="/partenaires">
+          <span class="ct-ico"><app-icon name="handshake" [size]="18" /></span>
+          <div><strong>{{ t().partner }}</strong><small>{{ t().partnerText }}</small></div>
+          <app-icon name="arrow" [size]="16" />
+        </a>
+      </div>
     </aside>
   </div>
 </section>

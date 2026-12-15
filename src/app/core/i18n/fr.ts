@@ -12,6 +12,7 @@ export const FR = {
   'nav.resources': 'Ressources',
   'nav.news': 'Actualités',
   'nav.partners': 'Partenaires',
+  'nav.contact': 'Contact',
   'nav.login': 'Connexion',
   'nav.mySpace': 'Mon espace',
   'nav.join': 'Devenir membre',

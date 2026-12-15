@@ -37,9 +37,9 @@
       }
       @if (look().header.showLogin) {
         @if (auth.isLoggedIn()) {
-          <a class="header__login" [routerLink]="auth.isAdmin() ? '/admin' : '/espace-membre'">{{ 'nav.mySpace' | t }}</a>
+          <a class="header__login" [routerLink]="auth.isAdmin() ? '/admin' : '/espace-membre'" [title]="'nav.mySpace' | t"><app-icon name="user" [size]="18" /><span>{{ 'nav.mySpace' | t }}</span></a>
         } @else {
-          <a class="header__login" routerLink="/connexion">{{ 'nav.login' | t }}</a>
+          <a class="header__login" routerLink="/connexion" [title]="'nav.login' | t"><app-icon name="user" [size]="18" /><span>{{ 'nav.login' | t }}</span></a>
         }
       }
       <a class="btn btn--brand btn--sm" routerLink="/adhesion">{{ i18n.pick(look().header.ctaLabel) }}</a>
@@ -79,7 +79,7 @@
       }
     </div>
     <div class="drawer__foot">
-      <a [href]="'mailto:' + site.email">{{ site.email }}</a>
+      <a [href]="'mailto:' + contact().email">{{ contact().email }}</a>
       <app-lang-switch [dark]="true" />
     </div>
   </div>
@@ -129,9 +129,15 @@
         <app-logo [dark]="true" />
         <p class="footer__name">{{ site.name }}</p>
         <ul class="footer__contact">
-          <li><app-icon name="pin" [size]="16" />{{ site.headquarters }}</li>
-          <li><app-icon name="mail" [size]="16" /><a [href]="'mailto:' + site.email">{{ site.email }}</a></li>
-          <li><app-icon name="phone" [size]="16" />{{ site.phone }}</li>
+          @if (contact().address) {
+            <li><app-icon name="pin" [size]="16" />{{ contact().address }}</li>
+          }
+          @if (contact().email) {
+            <li><app-icon name="mail" [size]="16" /><a [href]="'mailto:' + contact().email">{{ contact().email }}</a></li>
+          }
+          @if (contact().phone) {
+            <li><app-icon name="phone" [size]="16" /><a [href]="'tel:' + contact().tel">{{ contact().phone }}</a></li>
+          }
         </ul>
         <div class="footer__socials">
           @for (s of socials(); track s.label) {

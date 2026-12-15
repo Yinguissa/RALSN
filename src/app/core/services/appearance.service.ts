@@ -36,7 +36,17 @@ export interface AppearanceSettings {
     socials: { linkedin: string; x: string; youtube: string };
   };
   president: PresidentWord;
+  contact: ContactInfo;
   motion: boolean;
+}
+
+/** Coordonnées du secrétariat : page Contact et pied de page. Un champ vide n'est pas affiché. */
+export interface ContactInfo {
+  email: string;
+  phone: string;
+  whatsapp: string;
+  address: Localized;
+  hours: Localized;
 }
 
 /** Mot du président, sur la page d'accueil. Caché tant que le nom et le texte sont vides. */
@@ -104,6 +114,13 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
     name: '',
     role: { fr: 'Président du RALSN', en: 'President of RALSN' },
     photo: null,
+  },
+  contact: {
+    email: 'contact@ralsn.org',
+    phone: '',
+    whatsapp: '',
+    address: { fr: '', en: '' },
+    hours: { fr: '', en: '' },
   },
   motion: true,
 };
@@ -204,6 +221,12 @@ function merge(saved: Partial<AppearanceSettings>): AppearanceSettings {
       more: { ...d.president.more, ...saved.president?.more },
       role: { ...d.president.role, ...saved.president?.role },
       photo: saved.president?.photo?.url ? saved.president.photo : null,
+    },
+    contact: {
+      ...d.contact,
+      ...saved.contact,
+      address: { ...d.contact.address, ...saved.contact?.address },
+      hours: { ...d.contact.hours, ...saved.contact?.hours },
     },
   };
 }

@@ -11,6 +11,7 @@ export const EN: Record<TranslationKey, string> = {
   'nav.resources': 'Resources',
   'nav.news': 'News',
   'nav.partners': 'Partners',
+  'nav.contact': 'Contact',
   'nav.login': 'Log in',
   'nav.mySpace': 'My space',
   'nav.join': 'Become a member',
