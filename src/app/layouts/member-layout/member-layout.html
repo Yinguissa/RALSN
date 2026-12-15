@@ -2,10 +2,35 @@
   <div class="shell-topbar">
     <app-logo [dark]="true" [compact]="true" link="/espace-membre" />
     <span class="shell-topbar__title">Espace membre</span>
-    <button class="shell-burger shell-burger--search" type="button" (click)="paletteOpen.set(true)" aria-label="Rechercher">
+    <button
+      class="shell-burger shell-burger--search"
+      type="button"
+      (click)="paletteOpen.set(true)"
+      aria-label="Rechercher"
+    >
       <app-icon name="search" [size]="18" />
     </button>
-    <button class="shell-burger" type="button" (click)="sidebar.mobileOpen.set(true)" aria-label="Ouvrir le menu" aria-controls="member-sidebar">
+    <button
+      class="shell-burger shell-burger--bell"
+      type="button"
+      (click)="bellOpen.set(!bellOpen())"
+      [attr.aria-expanded]="bellOpen()"
+      aria-label="Notifications"
+    >
+      <app-icon name="bell" [size]="18" />
+      @if (notifications.unread()) {
+        <span class="shell-burger__dot">{{
+          notifications.unread() > 9 ? '9+' : notifications.unread()
+        }}</span>
+      }
+    </button>
+    <button
+      class="shell-burger"
+      type="button"
+      (click)="sidebar.mobileOpen.set(true)"
+      aria-label="Ouvrir le menu"
+      aria-controls="member-sidebar"
+    >
       <app-icon name="menu" [size]="20" />
     </button>
   </div>
@@ -32,16 +57,29 @@
       >
         <app-icon name="sidebar" [size]="18" />
       </button>
-      <button class="sidebar__close" type="button" (click)="sidebar.mobileOpen.set(false)" aria-label="Fermer le menu">
+      <button
+        class="sidebar__close"
+        type="button"
+        (click)="sidebar.mobileOpen.set(false)"
+        aria-label="Fermer le menu"
+      >
         <app-icon name="close" [size]="18" />
       </button>
     </div>
 
     <!-- Carte du membre connecté -->
-    <a class="who" routerLink="/espace-membre/profil" [attr.data-tip]="member().firstName + ' ' + member().lastName">
+    <a
+      class="who"
+      routerLink="/espace-membre/profil"
+      [attr.data-tip]="member().firstName + ' ' + member().lastName"
+    >
       <span class="who__avatar">
         <app-member-avatar [member]="member()" [size]="48" />
-        <span class="who__status" [class.is-late]="member().feeStatus !== 'a-jour'" [title]="fees[member().feeStatus]"></span>
+        <span
+          class="who__status"
+          [class.is-late]="member().feeStatus !== 'a-jour'"
+          [title]="fees[member().feeStatus]"
+        ></span>
       </span>
       <span class="who__text">
         <strong>{{ member().firstName }} {{ member().lastName }}</strong>
@@ -54,7 +92,12 @@
       @for (g of groups; track g.title) {
         <span class="sidebar__group">{{ g.title }}</span>
         @for (item of g.items; track item.link) {
-          <a [routerLink]="item.link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: !!item.exact }" [attr.data-tip]="item.label">
+          <a
+            [routerLink]="item.link"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: !!item.exact }"
+            [attr.data-tip]="item.label"
+          >
             <app-icon [name]="item.icon" [size]="18" />
             <span class="sidebar__text">{{ item.label }}</span>
             @if (item.badge?.(); as n) {
@@ -98,26 +141,6 @@
               <span class="m-icon-btn__dot">{{ notifications.unread() }}</span>
             }
           </button>
-          @if (bellOpen()) {
-            <div class="m-pop" role="dialog" aria-label="Notifications">
-              <div class="m-pop__head">
-                <strong>Notifications</strong>
-                <button type="button" class="link" (click)="notifications.markAllRead()" [disabled]="!notifications.unread()">Tout marquer comme lu</button>
-              </div>
-              <ul>
-                @for (n of notifications.items().slice(0, 5); track n.id) {
-                  <li [class.is-unread]="!n.read">
-                    <span class="m-pop__dot"></span>
-                    <div>
-                      <p>{{ n.text }}</p>
-                      <small>{{ n.date | date: 'd MMMM' }}</small>
-                    </div>
-                  </li>
-                }
-              </ul>
-              <a class="m-pop__all" routerLink="/espace-membre/notifications">Voir toutes les notifications</a>
-            </div>
-          }
         </div>
         <a class="m-me" routerLink="/espace-membre/profil">
           <app-member-avatar [member]="member()" [size]="36" />
@@ -136,3 +159,68 @@
 </div>
 
 <app-command-palette [(open)]="paletteOpen" />
+
+<!-- Notifications : fenêtre commune aux deux barres (sous la cloche, ou panneau du bas sur téléphone) -->
+@if (bellOpen()) {
+  <div class="m-pop-backdrop" (click)="bellOpen.set(false)"></div>
+  <div class="m-pop" role="dialog" aria-label="Notifications">
+    <div class="m-pop__grip"></div>
+    <div class="m-pop__head">
+      <strong
+        >Notifications
+        @if (notifications.unread()) {
+          <span class="m-pop__count">{{ notifications.unread() }}</span>
+        }
+      </strong>
+      <button
+        type="button"
+        class="link"
+        (click)="notifications.markAllRead()"
+        [disabled]="!notifications.unread()"
+      >
+        Tout marquer comme lu
+      </button>
+    </div>
+    <div class="m-pop__tabs">
+      <button type="button" [class.is-on]="!bellUnread()" (click)="bellUnread.set(false)">
+        Toutes
+      </button>
+      <button type="button" [class.is-on]="bellUnread()" (click)="bellUnread.set(true)">
+        Non lues
+      </button>
+    </div>
+    <ul>
+      @for (n of bellItems(); track n.id) {
+        <li>
+          <button
+            type="button"
+            class="nt-row"
+            [class.is-unread]="!n.read"
+            (click)="openNotification(n)"
+          >
+            <span class="nt-ico" [attr.data-tone]="kind(n).tone"
+              ><app-icon [name]="kind(n).icon" [size]="17"
+            /></span>
+            <span class="nt-row__text">
+              <span>{{ n.text }}</span>
+              <small>{{ n.date | ago }} · {{ kind(n).label }}</small>
+            </span>
+            @if (!n.read) {
+              <span class="nt-row__dot" aria-label="Non lue"></span>
+            }
+          </button>
+        </li>
+      } @empty {
+        <li class="m-pop__empty">
+          <span class="nt-ico" data-tone="green"><app-icon name="check" [size]="18" /></span>
+          <p>{{ bellUnread() ? 'Vous avez tout lu.' : 'Aucune notification pour le moment.' }}</p>
+        </li>
+      }
+    </ul>
+    <a class="m-pop__all" routerLink="/espace-membre/notifications" (click)="bellOpen.set(false)"
+      >Voir toutes les notifications</a
+    >
+  </div>
+}
+
+<app-notif-toasts />

@@ -190,6 +190,8 @@ export interface NotificationItem {
   date: string;
   read: boolean;
   link?: string;
+  /** ACTUALITE, EVENEMENT, ANNULATION, DOCUMENT, GALERIE, PARTENAIRE, COMMISSION, COTISATION… */
+  type?: string;
 }
 
 export interface Partner {

@@ -1,4 +1,7 @@
-import { DatePipe } from '@angular/common';
+import { NotificationItem } from '../../core/models';
+import { notifKind } from '../../shared/notification-kinds';
+import { NotifToasts } from '../../shared/components/notif-toasts';
+import { AgoPipe } from '../../features/member/components/ago.pipe';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -25,7 +28,17 @@ interface NavItem {
 // avec recherche rapide (Ctrl+K) et notifications. Styles : src/styles/_shell.scss et _member.scss.
 @Component({
   selector: 'app-member-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, Logo, Icon, MemberAvatar, CommandPalette],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    Logo,
+    Icon,
+    MemberAvatar,
+    CommandPalette,
+    AgoPipe,
+    NotifToasts,
+  ],
   templateUrl: './member-layout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'sidebar.mobileOpen.set(false); bellOpen.set(false)' },
@@ -42,7 +55,24 @@ export class MemberLayout {
 
   protected readonly paletteOpen = signal(false);
   protected readonly bellOpen = signal(false);
-  protected readonly isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+  /** Cloche : toutes les notifications ou seulement les non lues. */
+  protected readonly bellUnread = signal(false);
+  protected readonly bellItems = computed(() =>
+    this.notifications
+      .items()
+      .filter((n) => !this.bellUnread() || !n.read)
+      .slice(0, 6),
+  );
+  protected readonly kind = (n: NotificationItem) => notifKind(n.type);
+
+  /** Clic sur une notification : marquée comme lue, puis on ouvre la page concernée. */
+  protected openNotification(n: NotificationItem) {
+    this.notifications.markRead(n.id);
+    this.bellOpen.set(false);
+    if (n.link) this.router.navigateByUrl(n.link);
+  }
+  protected readonly isMac =
+    typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
   protected readonly unreadCommissions = computed(() => this.space.unreadFor(this.member().poles));
 
@@ -53,14 +83,24 @@ export class MemberLayout {
         { label: 'Tableau de bord', link: '/espace-membre', icon: 'home', exact: true },
         { label: 'Mon profil', link: '/espace-membre/profil', icon: 'user' },
         { label: 'Ma carte de membre', link: '/espace-membre/carte', icon: 'qr' },
-        { label: 'Notifications', link: '/espace-membre/notifications', icon: 'bell', badge: () => this.notifications.unread() },
+        {
+          label: 'Notifications',
+          link: '/espace-membre/notifications',
+          icon: 'bell',
+          badge: () => this.notifications.unread(),
+        },
         { label: 'Cotisation', link: '/espace-membre/cotisation', icon: 'card' },
       ],
     },
     {
       title: 'Le réseau',
       items: [
-        { label: 'Mes commissions', link: '/espace-membre/commissions', icon: 'layers', badge: () => this.unreadCommissions() },
+        {
+          label: 'Mes commissions',
+          link: '/espace-membre/commissions',
+          icon: 'layers',
+          badge: () => this.unreadCommissions(),
+        },
         { label: 'Annuaire des membres', link: '/espace-membre/annuaire', icon: 'users' },
         { label: 'Documents réservés', link: '/espace-membre/documents', icon: 'folder' },
         { label: 'Mes événements', link: '/espace-membre/evenements', icon: 'calendar' },

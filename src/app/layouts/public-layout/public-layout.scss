@@ -673,3 +673,24 @@
     transform: rotate(360deg);
   }
 }
+
+.header__login {
+  position: relative;
+}
+.header__badge {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--laurel);
+  color: var(--forest-deep);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.5;
+  @media (min-width: 1200px) and (max-width: 1679px) {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    margin: 0;
+    box-shadow: 0 0 0 2px var(--white);
+  }
+}

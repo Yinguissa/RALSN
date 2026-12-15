@@ -68,6 +68,30 @@ $sidebar-w-collapsed: 84px;
   }
 }
 
+.shell-burger--bell {
+  position: relative;
+  margin-left: 0;
+}
+.shell-burger--search + .shell-burger--bell + .shell-burger {
+  margin-left: 0;
+}
+.shell-burger__dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--laurel);
+  color: var(--forest-deep);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--forest-deep);
+}
+
 .sidebar-backdrop {
   position: fixed;
   inset: 0;

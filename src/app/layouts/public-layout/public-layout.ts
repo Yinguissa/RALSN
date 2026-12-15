@@ -1,3 +1,4 @@
+import { NotificationsService } from '../../core/services/notifications.service';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -32,6 +33,8 @@ export class PublicLayout {
 
   protected readonly site = SITE;
   protected readonly auth = inject(AuthService);
+  /** Pastille sur « Mon espace » quand un membre connecté a des notifications non lues. */
+  protected readonly notifications = inject(NotificationsService);
   protected readonly i18n = inject(I18nService);
   /** Réglages du back-office (Apparence) : textes, options affichées, couleurs. */
   protected readonly look = inject(AppearanceService).settings;

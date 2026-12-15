@@ -37,7 +37,7 @@
       }
       @if (look().header.showLogin) {
         @if (auth.isLoggedIn()) {
-          <a class="header__login" [routerLink]="auth.isAdmin() ? '/admin' : '/espace-membre'" [title]="'nav.mySpace' | t"><app-icon name="user" [size]="18" /><span>{{ 'nav.mySpace' | t }}</span></a>
+          <a class="header__login" [routerLink]="auth.isAdmin() ? '/admin' : '/espace-membre'" [title]="'nav.mySpace' | t"><app-icon name="user" [size]="18" /><span>{{ 'nav.mySpace' | t }}</span>@if (!auth.isAdmin() && notifications.unread()) {<b class="header__badge" [attr.aria-label]="notifications.unread() + ' notifications non lues'">{{ notifications.unread() }}</b>}</a>
         } @else {
           <a class="header__login" routerLink="/connexion" [title]="'nav.login' | t"><app-icon name="user" [size]="18" /><span>{{ 'nav.login' | t }}</span></a>
         }
