@@ -633,3 +633,24 @@ textarea {
     border-radius: 8px;
   }
 }
+
+.pres-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--admin-bg);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  &.is-warn {
+    background: var(--status-new-bg);
+    color: var(--status-new-fg);
+  }
+  &.is-ok {
+    background: var(--status-ok-bg);
+    color: var(--status-ok-fg);
+  }
+}

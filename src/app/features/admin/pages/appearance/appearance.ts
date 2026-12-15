@@ -47,6 +47,14 @@ export class AppearancePage {
     this.navLinks.filter((l) => !this.draft().header.hiddenLinks.includes(l.link)),
   );
   protected readonly presLang = signal<Lang>('fr');
+  /** Ce qui manque pour que le mot du président apparaisse sur l'accueil (vide = visible). */
+  protected readonly presMissing = computed(() => {
+    const p = this.draft().president;
+    const missing: string[] = [];
+    if (!p.name.trim()) missing.push('le nom du président');
+    if (!p.quote.fr.trim() && !p.text.fr.trim()) missing.push('la phrase mise en avant ou le texte (en français)');
+    return missing;
+  });
   protected readonly uploading = signal(false);
   protected readonly photoError = signal('');
   protected readonly media = mediaUrl;

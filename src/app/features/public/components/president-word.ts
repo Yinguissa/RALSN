@@ -341,7 +341,9 @@ export class PresidentWord {
         .map((s) => s.trim())
         .filter(Boolean);
     const text = paragraphs(p.text);
-    if (!p.enabled || !p.name.trim() || !text.length) return null;
+    const quote = pick(p.quote);
+    // Visible dès qu'il y a un nom et au moins la phrase mise en avant ou le texte.
+    if (!p.enabled || !p.name.trim() || (!text.length && !quote)) return null;
     const photo = p.photo
       ? {
           ...p.photo,
@@ -349,6 +351,6 @@ export class PresidentWord {
           srcset: `${mediaUrl(p.photo.thumb)} 480w, ${mediaUrl(p.photo.url)} ${p.photo.width}w`,
         }
       : null;
-    return { title: pick(p.title), quote: pick(p.quote), text, more: paragraphs(p.more), name: p.name.trim(), role: pick(p.role), photo };
+    return { title: pick(p.title), quote, text, more: paragraphs(p.more), name: p.name.trim(), role: pick(p.role), photo };
   });
 }

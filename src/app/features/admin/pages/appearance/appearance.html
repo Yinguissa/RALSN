@@ -87,9 +87,14 @@
           <span>Affiché</span>
         </label>
       </div>
-      <p class="small muted" style="margin: -4px 0 16px">
-        Sur la page d'accueil, sous les chiffres clés. Il n'apparaît que si le nom et le texte sont remplis.
-      </p>
+      <p class="small muted" style="margin: -4px 0 10px">Sur la page d'accueil (ralsn.vercel.app), sous les chiffres clés.</p>
+      @if (!draft().president.enabled) {
+        <p class="pres-state">Masqué sur le site.</p>
+      } @else if (presMissing().length) {
+        <p class="pres-state is-warn">Pas encore visible : il manque {{ presMissing().join(' et ') }}.</p>
+      } @else {
+        <p class="pres-state is-ok"><app-icon name="check" [size]="14" /> Visible sur la page d'accueil {{ dirty() ? 'après « Enregistrer »' : '' }}.</p>
+      }
       <fieldset [disabled]="!draft().president.enabled">
         <div class="pres-photo">
           <div class="pres-photo__img" [class.is-empty]="!draft().president.photo">
@@ -306,7 +311,7 @@
         <span class="pv__line"></span>
         <span class="pv__line pv__line--mid"></span>
       </div>
-      @if (draft().president.enabled && draft().president.name && pick(draft().president.text)) {
+      @if (draft().president.enabled && draft().president.name && (pick(draft().president.text) || pick(draft().president.quote))) {
         <div class="pv__pres">
           <div>
             <small>{{ pick(draft().president.title) }}</small>
