@@ -8,7 +8,7 @@ import { readStore, writeStore } from './mock-api';
 import { readTokens, writeTokens } from './tokens';
 
 const STORAGE_KEY = 'ralsn.session';
-/** Appareil de confiance : les administrateurs n'ont plus de code à saisir pendant 30 jours. */
+/** Appareil de confiance : la session y reste ouverte 30 jours. Le code reste demandé à chaque connexion. */
 const DEVICE_KEY = 'ralsn.device';
 
 interface Session {

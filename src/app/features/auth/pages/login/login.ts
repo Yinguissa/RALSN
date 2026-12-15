@@ -25,7 +25,7 @@ export class LoginPage {
   protected readonly error = signal('');
   protected readonly loading = signal(false);
   protected readonly showPassword = signal(false);
-  /** Étape du code (administrateurs sur un nouvel appareil). */
+  /** Étape du code, demandée à chaque connexion. */
   protected readonly codeStep = signal<CodeRequired | null>(null);
   protected readonly code = signal('');
   protected readonly trust = signal(true);

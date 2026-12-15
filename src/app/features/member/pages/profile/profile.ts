@@ -19,7 +19,7 @@ const SECTIONS = [
   { id: 'commissions', label: 'Commissions', icon: 'layers' },
   { id: 'confidentialite', label: 'Confidentialité', icon: 'eye' },
   { id: 'securite', label: 'Mot de passe', icon: 'key' },
-  { id: 'appareils', label: 'Appareils de confiance', icon: 'laptop' },
+  { id: 'appareils', label: 'Appareils connectés', icon: 'laptop' },
 ];
 
 @Component({

@@ -225,7 +225,7 @@ export interface CommissionMeeting {
   link?: string;
 }
 
-/** Appareil sur lequel le code de connexion n'est plus demandé pendant 30 jours. */
+/** Appareil sur lequel le compte est resté connecté (30 jours au plus). */
 export interface TrustedDevice {
   id: string;
   label: string;

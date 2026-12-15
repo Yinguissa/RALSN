@@ -1,7 +1,7 @@
 @if (codeStep(); as step) {
 <h1 style="font-size: 2.2rem">Vérification</h1>
 <p class="muted">
-  Pour protéger le back-office, un code à 6 chiffres vient d'être envoyé à <strong>{{ step.sentTo }}</strong>.
+  Pour protéger votre compte, un code à 6 chiffres vient d'être envoyé à <strong>{{ step.sentTo }}</strong>.
   Il est valable 10 minutes.
 </p>
 
@@ -27,7 +27,7 @@
   </div>
   <label class="check" style="font-weight: 400; margin-bottom: 18px">
     <input type="checkbox" [checked]="trust()" (change)="trust.set(!trust())" />
-    Faire confiance à cet appareil pendant 30 jours
+    Rester connecté sur cet appareil pendant 30 jours
   </label>
   <button class="btn btn--brand btn--block" type="submit" [disabled]="loading() || code().length !== 6">
     {{ loading() ? 'Vérification...' : 'Valider' }}
