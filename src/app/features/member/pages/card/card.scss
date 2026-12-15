@@ -1,0 +1,283 @@
+.mc-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  span {
+    flex: 1 1 260px;
+  }
+  a {
+    font-weight: 700;
+    color: inherit;
+  }
+  &.is-ok {
+    background: var(--status-ok-bg);
+    color: var(--status-ok-fg);
+  }
+  &.is-warn {
+    background: var(--status-new-bg);
+    color: var(--status-new-fg);
+  }
+  &.is-bad {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+}
+
+.mc {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  @media (min-width: 1100px) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  }
+  &__side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+// Aperçu avec retournement 3D
+
+.mc-stage {
+  padding: clamp(18px, 4vw, 48px);
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, var(--laurel-soft), transparent 60%),
+    linear-gradient(160deg, #eef0ec, #e3e7e2);
+  perspective: 1600px;
+  &.is-loading .mc-flip {
+    background: linear-gradient(110deg, #e8e6df 30%, #f4f2ec 50%, #e8e6df 70%);
+    background-size: 250% 100%;
+    animation: mc-wait 1.3s linear infinite;
+  }
+}
+.mc-flip {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1012 / 638;
+  padding: 0;
+  border: 0;
+  border-radius: 4.2% / 6.6%;
+  background: transparent;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 0.8, 0.3, 1);
+  &.is-flipped {
+    transform: rotateY(180deg);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--laurel);
+    outline-offset: 6px;
+  }
+}
+.mc-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 4.2% / 6.6%;
+  backface-visibility: hidden;
+  box-shadow:
+    0 30px 50px -24px rgba(7, 40, 24, 0.55),
+    0 2px 6px rgba(7, 40, 24, 0.15);
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: mc-in 0.5s ease;
+  }
+  &--back {
+    transform: rotateY(180deg);
+  }
+}
+
+.mc-sides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  button {
+    padding: 7px 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--white);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    &.is-on {
+      border-color: var(--forest);
+      background: var(--forest);
+      color: var(--white);
+    }
+  }
+  span {
+    margin-left: 6px;
+  }
+}
+
+// Colonne d'actions
+
+.m-card {
+  position: relative;
+  h3 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+  }
+}
+.mc-step {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--laurel-soft);
+  color: var(--forest);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.mc-photo {
+  transition:
+    outline-color 0.15s,
+    background 0.15s;
+  outline: 2px dashed transparent;
+  outline-offset: -8px;
+  &.is-drag {
+    outline-color: var(--laurel);
+    background: var(--laurel-soft);
+  }
+}
+.mc-pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  &:hover {
+    background: var(--forest-deep);
+  }
+  &.is-busy {
+    opacity: 0.75;
+    pointer-events: none;
+  }
+}
+.mc-drop {
+  display: block;
+  margin-top: 8px;
+}
+.mc-err {
+  margin: 10px 0 0;
+  color: var(--danger);
+  font-size: 0.88rem;
+}
+.mc-spin {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: var(--white);
+  border-radius: 50%;
+  animation: mc-spin 0.7s linear infinite;
+}
+
+.mc-dl {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+  span {
+    display: flex;
+    flex-direction: column;
+  }
+  strong {
+    font-size: 0.95rem;
+  }
+  small {
+    color: var(--muted-light);
+    font-size: 0.8rem;
+  }
+  &:hover:not(:disabled) {
+    border-color: var(--forest);
+    transform: translateY(-1px);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  &--main {
+    border-color: var(--laurel);
+    background: var(--laurel-soft);
+    app-icon {
+      color: var(--forest);
+    }
+  }
+}
+
+.mc-qr {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--cream);
+  app-icon {
+    flex: none;
+    color: var(--forest);
+  }
+}
+
+@keyframes mc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mc-wait {
+  to {
+    background-position: -150% 0;
+  }
+}
+@keyframes mc-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-flip {
+    transition: none;
+  }
+}

@@ -26,6 +26,7 @@ export const PUBLIC_ROUTES: Routes = [
       { path: 'adhesion', title: T('Adhésion'), loadComponent: () => import('./pages/adhesion/adhesion').then((m) => m.AdhesionPage) },
       { path: 'adhesion/suivi', title: T('Suivi de demande'), loadComponent: () => import('./pages/tracking/tracking').then((m) => m.TrackingPage) },
       { path: 'j-y-serai', title: T("J'y serai"), loadComponent: () => import('./pages/jy-serai/jy-serai').then((m) => m.JySeraiPage) },
+      { path: 'verifier/:code', title: T('Vérification de carte'), loadComponent: () => import('./pages/verify/verify').then((m) => m.VerifyPage) },
       { path: 'contact', title: T('Contact'), loadComponent: () => import('./pages/contact/contact').then((m) => m.ContactPage) },
       { path: 'mentions-legales', title: T('Mentions légales'), loadComponent: () => import('./pages/legal/legal').then((m) => m.LegalPage) },
       { path: '**', title: T('Page introuvable'), loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFoundPage) },

@@ -700,3 +700,28 @@
     animation: none;
   }
 }
+
+// Lien vers la carte de membre téléchargeable
+.d-card__get {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  background: var(--laurel);
+  color: var(--forest-deep);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.15s,
+    background 0.15s;
+  &:hover {
+    transform: translateY(-2px);
+    background: var(--laurel-light);
+  }
+}

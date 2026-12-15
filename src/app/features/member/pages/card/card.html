@@ -1,0 +1,107 @@
+<header class="m-head">
+  <div>
+    <h1>Ma carte de membre</h1>
+    <p>Ajoutez votre photo, puis téléchargez votre carte, prête à imprimer ou à garder sur votre téléphone.</p>
+  </div>
+</header>
+
+@if (done()) {
+  <div class="alert" role="status" style="margin-bottom: 16px">{{ done() }}</div>
+}
+
+@if (error()) {
+  <div class="alert alert--danger" role="alert">{{ error() }}</div>
+} @else {
+  @if (card(); as c) {
+    @if (c.status === 'a-regulariser') {
+      <div class="mc-state is-warn">
+        <app-icon name="info" [size]="18" />
+        <span>Votre cotisation {{ c.validYear ? 'est réglée jusqu’en ' + c.validYear : 'n’est pas encore réglée' }}. La carte reste téléchargeable, mais le QR code indiquera « à régulariser ».</span>
+        <a routerLink="/espace-membre/cotisation">Régler ma cotisation</a>
+      </div>
+    } @else if (c.status === 'suspendue') {
+      <div class="mc-state is-bad">
+        <app-icon name="lock" [size]="18" />
+        <span>Votre adhésion est suspendue : le QR code de la carte l’indiquera. Contactez le secrétariat.</span>
+      </div>
+    } @else {
+      <div class="mc-state is-ok">
+        <app-icon name="check" [size]="18" />
+        <span>Carte valide jusqu’au 31 décembre {{ c.validYear }}.</span>
+      </div>
+    }
+  }
+
+  <div class="mc">
+    <!-- Aperçu -->
+    <section class="mc__preview">
+      <div class="mc-stage" [class.is-loading]="loading()">
+        <button type="button" class="mc-flip" [class.is-flipped]="flipped()" (click)="flipped.set(!flipped())" [attr.aria-label]="flipped() ? 'Voir le recto' : 'Voir le verso'">
+          <span class="mc-face mc-face--front">
+            @if (front()) {
+              <img [src]="front()" alt="Recto de la carte de membre" width="1012" height="638" />
+            }
+          </span>
+          <span class="mc-face mc-face--back">
+            @if (back()) {
+              <img [src]="back()" alt="Verso de la carte de membre" width="1012" height="638" />
+            }
+          </span>
+        </button>
+      </div>
+      <div class="mc-sides">
+        <button type="button" [class.is-on]="!flipped()" (click)="flipped.set(false)">Recto</button>
+        <button type="button" [class.is-on]="flipped()" (click)="flipped.set(true)">Verso</button>
+        <span class="small muted">Touchez la carte pour la retourner.</span>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <aside class="mc__side">
+      <div class="m-card mc-photo" [class.is-drag]="dragging()" (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+        <span class="mc-step">1</span>
+        <h3>Votre photo</h3>
+        <p class="small muted">Photo d’identité récente, visage bien éclairé, sur fond clair. Elle sera recadrée automatiquement.</p>
+        <label class="mc-pick" [class.is-busy]="uploading()">
+          @if (uploading()) {
+            <span class="mc-spin"></span>Enregistrement…
+          } @else {
+            <app-icon name="camera" [size]="18" />{{ hasPhoto() ? 'Changer ma photo' : 'Ajouter ma photo' }}
+          }
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFile($event)" [disabled]="uploading()" />
+        </label>
+        <span class="small muted mc-drop">ou glissez une image ici</span>
+        @if (photoError()) {
+          <p class="mc-err">{{ photoError() }}</p>
+        }
+      </div>
+
+      <div class="m-card">
+        <span class="mc-step">2</span>
+        <h3>Télécharger</h3>
+        <button type="button" class="mc-dl mc-dl--main" (click)="downloadPdf()" [disabled]="loading() || !front()">
+          <app-icon name="download" [size]="18" />
+          <span><strong>Carte à imprimer (PDF)</strong><small>Recto et verso, format carte bancaire</small></span>
+        </button>
+        <button type="button" class="mc-dl" (click)="downloadPng(0)" [disabled]="loading() || !front()">
+          <app-icon name="image" [size]="18" />
+          <span><strong>Image du recto</strong><small>PNG, à garder sur votre téléphone</small></span>
+        </button>
+        <button type="button" class="mc-dl" (click)="downloadPng(1)" [disabled]="loading() || !front()">
+          <app-icon name="image" [size]="18" />
+          <span><strong>Image du verso</strong><small>PNG</small></span>
+        </button>
+        <p class="small muted" style="margin: 12px 0 0">
+          Pour imprimer : taille réelle (100 %), sur papier épais ou carton, puis plastifier si possible.
+        </p>
+      </div>
+
+      <div class="m-card mc-qr">
+        <app-icon name="qr" [size]="20" />
+        <p class="small" style="margin: 0">
+          Le QR code ouvre une page de vérification publique : nom, pays et validité de l’adhésion. Aucune autre information n’est affichée.
+        </p>
+      </div>
+    </aside>
+  </div>
+}

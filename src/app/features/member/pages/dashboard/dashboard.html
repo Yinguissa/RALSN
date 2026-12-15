@@ -51,7 +51,9 @@
           <dd><span class="d-card__fee" [class.is-late]="member().feeStatus !== 'a-jour'">{{ fees[member().feeStatus] }}</span></dd>
         </div>
       </dl>
-      <span class="d-card__qr"><app-qr-badge [value]="'RALSN-' + member().number" [size]="64" /></span>
+      <a class="d-card__get" routerLink="/espace-membre/carte" title="Ajouter ma photo et télécharger ma carte">
+        <app-icon name="download" [size]="18" /><span>Ma carte</span>
+      </a>
     </div>
   </div>
 </section>

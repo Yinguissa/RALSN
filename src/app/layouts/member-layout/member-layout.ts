@@ -52,6 +52,7 @@ export class MemberLayout {
       items: [
         { label: 'Tableau de bord', link: '/espace-membre', icon: 'home', exact: true },
         { label: 'Mon profil', link: '/espace-membre/profil', icon: 'user' },
+        { label: 'Ma carte de membre', link: '/espace-membre/carte', icon: 'qr' },
         { label: 'Notifications', link: '/espace-membre/notifications', icon: 'bell', badge: () => this.notifications.unread() },
         { label: 'Cotisation', link: '/espace-membre/cotisation', icon: 'card' },
       ],
