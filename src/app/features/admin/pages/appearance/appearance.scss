@@ -500,3 +500,136 @@ fieldset {
     transform: translate(-50%, 16px);
   }
 }
+
+// Mot du président
+
+.pres-photo {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--admin-bg);
+  &__img {
+    position: relative;
+    flex: none;
+    width: 88px;
+    height: 110px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.4);
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    &.is-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed var(--line-cool);
+      box-shadow: none;
+      color: var(--muted-light);
+    }
+  }
+  &__busy {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.75);
+    i {
+      width: 26px;
+      height: 26px;
+      border: 3px solid var(--line);
+      border-top-color: var(--forest);
+      border-radius: 50%;
+      animation: pres-spin 0.8s linear infinite;
+    }
+  }
+  &__pick {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    &.is-busy {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  }
+}
+@keyframes pres-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pres-lang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-cool);
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.pv__pres {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 12px 16px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  > div {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  small {
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--forest);
+  }
+  q {
+    padding-left: 6px;
+    border-left: 2px solid var(--laurel);
+    font-size: 0.6rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink);
+    quotes: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  b {
+    font-size: 0.58rem;
+    color: var(--forest);
+  }
+  img {
+    width: 56px;
+    height: 70px;
+    flex: none;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+}

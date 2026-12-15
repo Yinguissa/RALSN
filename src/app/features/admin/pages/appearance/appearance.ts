@@ -15,6 +15,7 @@ import {
   themeVars,
 } from '../../../../core/services/appearance.service';
 import { Icon } from '../../../../shared/components';
+import { errorMessage, mediaUrl } from '../../../../core/services/api';
 
 type Lang = 'fr' | 'en';
 
@@ -45,6 +46,39 @@ export class AppearancePage {
   protected readonly previewNav = computed(() =>
     this.navLinks.filter((l) => !this.draft().header.hiddenLinks.includes(l.link)),
   );
+  protected readonly presLang = signal<Lang>('fr');
+  protected readonly uploading = signal(false);
+  protected readonly photoError = signal('');
+  protected readonly media = mediaUrl;
+
+  /** Envoie la photo tout de suite ; elle ne remplace celle du site qu'à l'enregistrement. */
+  protected onPhoto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.photoError.set('');
+    if (!/^image\/(jpeg|png)$/.test(file.type)) {
+      this.photoError.set('Choisissez une photo JPEG ou PNG.');
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      this.photoError.set('La photo dépasse 25 Mo.');
+      return;
+    }
+    this.uploading.set(true);
+    this.service.uploadPresidentPhoto(file).subscribe({
+      next: (photo) => {
+        this.uploading.set(false);
+        this.set('president.photo', photo);
+      },
+      error: (e) => {
+        this.uploading.set(false);
+        this.photoError.set(errorMessage(e, "La photo n'a pas pu être envoyée."));
+      },
+    });
+  }
+
   protected readonly rays = Array.from({ length: 32 }, (_, i) => i * 11.25);
 
   /** Modifie une valeur du brouillon à partir de son chemin, par exemple « announce.text.fr ». */

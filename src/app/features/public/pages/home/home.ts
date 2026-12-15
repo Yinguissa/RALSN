@@ -10,10 +10,11 @@ import { Countdown, Icon, QrBadge } from '../../../../shared/components';
 import { CountUp, Reveal } from '../../../../shared/directives';
 import { NewsCard } from '../../components/news-card';
 import { PoleCard } from '../../components/pole-card';
+import { PresidentWord } from '../../components/president-word';
 
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink, DatePipe, Countdown, Icon, QrBadge, PoleCard, NewsCard, CountUp, Reveal, TranslatePipe],
+  imports: [RouterLink, DatePipe, Countdown, Icon, QrBadge, PoleCard, NewsCard, PresidentWord, CountUp, Reveal, TranslatePipe],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

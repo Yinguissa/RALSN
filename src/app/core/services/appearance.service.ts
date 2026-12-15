@@ -35,7 +35,29 @@ export interface AppearanceSettings {
     showRays: boolean;
     socials: { linkedin: string; x: string; youtube: string };
   };
+  president: PresidentWord;
   motion: boolean;
+}
+
+/** Mot du président, sur la page d'accueil. Caché tant que le nom et le texte sont vides. */
+export interface PresidentWord {
+  enabled: boolean;
+  title: Localized;
+  quote: Localized;
+  /** Texte affiché d'emblée. Paragraphes séparés par une ligne vide. */
+  text: Localized;
+  /** Suite, dévoilée par « Lire la suite ». */
+  more: Localized;
+  name: string;
+  role: Localized;
+  photo: PresidentPhoto | null;
+}
+
+export interface PresidentPhoto {
+  url: string;
+  thumb: string;
+  width: number;
+  height: number;
 }
 
 export interface ThemePreset {
@@ -73,6 +95,16 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
     showRays: true,
     socials: { linkedin: '#', x: '#', youtube: '#' },
   },
+  president: {
+    enabled: true,
+    title: { fr: 'Le mot du Président', en: 'A word from the President' },
+    quote: { fr: '', en: '' },
+    text: { fr: '', en: '' },
+    more: { fr: '', en: '' },
+    name: '',
+    role: { fr: 'Président du RALSN', en: 'President of RALSN' },
+    photo: null,
+  },
   motion: true,
 };
 
@@ -109,6 +141,13 @@ export class AppearanceService {
     this.store.set(structuredClone(settings));
     writeStore(STORAGE_KEY, settings);
     return this.http.put<{ ok: boolean }>(api('/admin/appearance'), settings);
+  }
+
+  /** Envoie la photo du président ; elle n'est utilisée qu'une fois l'apparence enregistrée. */
+  uploadPresidentPhoto(file: File) {
+    const data = new FormData();
+    data.append('file', file, file.name);
+    return this.http.post<PresidentPhoto>(api('/admin/appearance/president-photo'), data);
   }
 
   reset() {
@@ -156,6 +195,16 @@ function merge(saved: Partial<AppearanceSettings>): AppearanceSettings {
     announce: { ...d.announce, ...saved.announce },
     header: { ...d.header, ...saved.header },
     footer: { ...d.footer, ...saved.footer, socials: { ...d.footer.socials, ...saved.footer?.socials } },
+    president: {
+      ...d.president,
+      ...saved.president,
+      title: { ...d.president.title, ...saved.president?.title },
+      quote: { ...d.president.quote, ...saved.president?.quote },
+      text: { ...d.president.text, ...saved.president?.text },
+      more: { ...d.president.more, ...saved.president?.more },
+      role: { ...d.president.role, ...saved.president?.role },
+      photo: saved.president?.photo?.url ? saved.president.photo : null,
+    },
   };
 }
 

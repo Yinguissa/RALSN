@@ -78,6 +78,95 @@
       </fieldset>
     </section>
 
+    <!-- Mot du président -->
+    <section class="bo-card">
+      <div class="card-head">
+        <h3>Mot du président</h3>
+        <label class="toggle">
+          <input type="checkbox" [checked]="draft().president.enabled" (change)="set('president.enabled', checked($event))" />
+          <span>Affiché</span>
+        </label>
+      </div>
+      <p class="small muted" style="margin: -4px 0 16px">
+        Sur la page d'accueil, sous les chiffres clés. Il n'apparaît que si le nom et le texte sont remplis.
+      </p>
+      <fieldset [disabled]="!draft().president.enabled">
+        <div class="pres-photo">
+          <div class="pres-photo__img" [class.is-empty]="!draft().president.photo">
+            @if (draft().president.photo; as ph) {
+              <img [src]="media(ph.thumb)" alt="" />
+            } @else {
+              <app-icon name="camera" [size]="26" />
+            }
+            @if (uploading()) {
+              <span class="pres-photo__busy"><i></i></span>
+            }
+          </div>
+          <div>
+            <strong class="small">Photo</strong>
+            <p class="small muted" style="margin: 2px 0 10px">
+              Portrait vertical de préférence. Elle est réduite automatiquement (900 px) pour un chargement rapide.
+            </p>
+            <div class="row">
+              <label class="btn btn--dark btn--sm pres-photo__pick" [class.is-busy]="uploading()">
+                <app-icon name="image" [size]="16" />{{ draft().president.photo ? 'Changer la photo' : 'Choisir une photo' }}
+                <input type="file" accept="image/jpeg,image/png" (change)="onPhoto($event)" [disabled]="uploading()" />
+              </label>
+              @if (draft().president.photo) {
+                <button type="button" class="btn btn--light btn--sm" (click)="set('president.photo', null)">Retirer</button>
+              }
+            </div>
+            @if (photoError()) {
+              <p class="small" style="color: var(--danger); margin: 8px 0 0">{{ photoError() }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="p-name">Nom du président</label>
+            <input id="p-name" [value]="draft().president.name" (input)="set('president.name', value($event))" maxlength="80" placeholder="Prénom NOM" />
+          </div>
+          <div class="field">
+            <label for="p-role">Fonction <span class="lang-tag">{{ presLang() }}</span></label>
+            <input id="p-role" [value]="draft().president.role[presLang()]" (input)="set('president.role.' + presLang(), value($event))" maxlength="80" />
+          </div>
+        </div>
+
+        <div class="pres-lang">
+          <span class="small muted">Langue des textes</span>
+          <div class="seg">
+            @for (l of langs; track l) {
+              <button type="button" [class.is-active]="presLang() === l" (click)="presLang.set(l)">{{ l | uppercase }}</button>
+            }
+          </div>
+          @if (presLang() === 'en') {
+            <span class="small muted">Laissé vide, le texte français est affiché.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="p-title">Titre de la section <span class="lang-tag">{{ presLang() }}</span></label>
+          <input id="p-title" [value]="draft().president.title[presLang()]" (input)="set('president.title.' + presLang(), value($event))" maxlength="60" />
+        </div>
+        <div class="field">
+          <label for="p-quote">Phrase mise en avant <span class="lang-tag">{{ presLang() }}</span></label>
+          <textarea id="p-quote" rows="2" [value]="draft().president.quote[presLang()]" (input)="set('president.quote.' + presLang(), value($event))" maxlength="240"></textarea>
+          <span class="hint">Une phrase forte, affichée en grand avec un trait doré. {{ draft().president.quote[presLang()].length }}/240</span>
+        </div>
+        <div class="field">
+          <label for="p-text">Texte <span class="lang-tag">{{ presLang() }}</span></label>
+          <textarea id="p-text" rows="6" [value]="draft().president.text[presLang()]" (input)="set('president.text.' + presLang(), value($event))" maxlength="2500"></textarea>
+          <span class="hint">Deux ou trois paragraphes. Laissez une ligne vide entre deux paragraphes.</span>
+        </div>
+        <div class="field">
+          <label for="p-more">Suite du texte (bouton « Lire la suite ») <span class="lang-tag">{{ presLang() }}</span></label>
+          <textarea id="p-more" rows="6" [value]="draft().president.more[presLang()]" (input)="set('president.more.' + presLang(), value($event))" maxlength="8000"></textarea>
+          <span class="hint">Facultatif. Si vide, le bouton n'apparaît pas.</span>
+        </div>
+      </fieldset>
+    </section>
+
     <!-- Navigation -->
     <section class="bo-card">
       <div class="card-head"><h3>Navigation</h3></div>
@@ -217,6 +306,22 @@
         <span class="pv__line"></span>
         <span class="pv__line pv__line--mid"></span>
       </div>
+      @if (draft().president.enabled && draft().president.name && pick(draft().president.text)) {
+        <div class="pv__pres">
+          <div>
+            <small>{{ pick(draft().president.title) }}</small>
+            @if (pick(draft().president.quote)) {
+              <q>{{ pick(draft().president.quote) }}</q>
+            }
+            <span class="pv__line"></span>
+            <span class="pv__line pv__line--mid"></span>
+            <b>{{ draft().president.name }}</b>
+          </div>
+          @if (draft().president.photo; as ph) {
+            <img [src]="media(ph.thumb)" alt="" />
+          }
+        </div>
+      }
       <div class="pv__footer">
         @if (draft().footer.showRays) {
           <svg class="pv__rays" viewBox="-110 -110 220 220">
