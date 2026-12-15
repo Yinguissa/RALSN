@@ -1,3 +1,4 @@
+import { OtpSetting } from '../../../../shared/components/otp-setting';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -11,7 +12,7 @@ import { Icon } from '../../../../shared/components';
 // Ouvert à tous les rôles d'administration, auditeur compris.
 @Component({
   selector: 'app-admin-account-page',
-  imports: [ReactiveFormsModule, DatePipe, Icon],
+  imports: [ReactiveFormsModule, DatePipe, Icon, OtpSetting],
   templateUrl: './account.html',
   styleUrl: './account.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

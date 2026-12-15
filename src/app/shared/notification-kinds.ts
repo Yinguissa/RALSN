@@ -16,6 +16,7 @@ const KINDS: Record<string, NotifKind> = {
   COMMISSION: { icon: 'chat', tone: 'green', label: 'Commissions' },
   COTISATION: { icon: 'card', tone: 'ink', label: 'Cotisation' },
   INFO: { icon: 'info', tone: 'blue', label: 'Informations' },
+  SUPPORT: { icon: 'chat', tone: 'violet', label: 'Support' },
 };
 
 const OTHER: NotifKind = { icon: 'bell', tone: 'ink', label: 'Autres' };

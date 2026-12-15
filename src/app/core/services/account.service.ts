@@ -50,4 +50,14 @@ export class AccountService {
       catchError((e) => throwError(() => new Error(errorMessage(e)))),
     );
   }
+
+  /** Code de connexion par e-mail : actif ou désactivé par le titulaire. */
+  security() {
+    return this.http.get<{ otpEnabled: boolean }>(api('/me/security'));
+  }
+
+  /** Active ou désactive le code. Le mot de passe actuel est exigé ; un e-mail prévient le titulaire. */
+  setOtp(otpEnabled: boolean, password: string) {
+    return this.http.put<{ otpEnabled: boolean }>(api('/me/security'), { otpEnabled, password });
+  }
 }

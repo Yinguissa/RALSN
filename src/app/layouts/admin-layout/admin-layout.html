@@ -45,8 +45,8 @@
         >
           <app-icon [name]="item.icon" [size]="18" />
           <span class="sidebar__text">{{ item.label }}</span>
-          @if (item.badge && membership.pendingCount()) {
-            <span class="count">{{ membership.pendingCount() }}</span>
+          @if (item.badge?.(); as n) {
+            <span class="count">{{ n }}</span>
           }
         </a>
       }

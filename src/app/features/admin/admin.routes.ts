@@ -19,6 +19,8 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'partenaires', title: T('Partenaires'), loadComponent: () => import('./pages/partners/partners').then((m) => m.AdminPartnersPage) },
       { path: 'apparence', title: T('Apparence du site'), loadComponent: () => import('./pages/appearance/appearance').then((m) => m.AppearancePage) },
       { path: 'audit', title: T('Audit'), loadComponent: () => import('./pages/audit/audit').then((m) => m.AuditPage) },
+      { path: 'salon', title: T('Salon du bureau'), loadComponent: () => import('./pages/salon/salon').then((m) => m.SalonPage) },
+      { path: 'support', title: T('Support'), loadComponent: () => import('./pages/support/support').then((m) => m.AdminSupportPage) },
       { path: 'mon-compte', title: T('Mon compte'), loadComponent: () => import('./pages/account/account').then((m) => m.AdminAccountPage) },
       { path: 'roles', title: T('Rôles et accès'), loadComponent: () => import('./pages/roles/roles').then((m) => m.RolesPage) },
     ],

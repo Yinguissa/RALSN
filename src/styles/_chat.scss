@@ -1,0 +1,193 @@
+// Discussions (support et salon) : bulles, séparateurs de jour, avatars.
+
+.chat-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(11, 59, 38, 0.05) 1px, transparent 0) 0 0 / 22px 22px,
+    var(--cream);
+}
+
+.chat-day {
+  align-self: center;
+  margin: 14px 0 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 2px rgba(7, 40, 24, 0.08);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.chat-msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(640px, 88%);
+  animation: chat-in 0.25s ease;
+  &.is-mine {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+  // Message suivant du même auteur : avatar et nom cachés
+  &.is-follow {
+    .chat-avatar {
+      visibility: hidden;
+    }
+    .chat-who {
+      display: none;
+    }
+  }
+}
+
+.chat-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.chat-bubble {
+  position: relative;
+  min-width: 0;
+  padding: 9px 13px 7px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--white);
+  box-shadow: 0 1px 2px rgba(7, 40, 24, 0.1);
+  .is-mine & {
+    border-radius: 18px 18px 6px 18px;
+    background: var(--forest);
+    color: #fff;
+  }
+  .is-support & {
+    background: #f1ecdc;
+  }
+}
+
+.chat-who {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 2px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--forest);
+  small {
+    font-weight: 500;
+    color: var(--muted-light);
+  }
+}
+
+.chat-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-time {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.68rem;
+  text-align: right;
+  color: var(--muted-light);
+  .is-mine & {
+    color: rgba(255, 255, 255, 0.65);
+  }
+}
+
+.chat-deleted {
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--muted-light);
+  .is-mine & {
+    color: rgba(255, 255, 255, 0.7);
+  }
+}
+
+.chat-tools {
+  align-self: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+  .chat-msg:hover &,
+  .chat-msg:focus-within & {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    opacity: 1;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--muted);
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(7, 40, 24, 0.15);
+    &:hover {
+      color: var(--danger);
+    }
+  }
+}
+
+.chat-empty {
+  margin: auto;
+  max-width: 320px;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  .chat-empty__ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 12px;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--forest);
+    box-shadow: 0 6px 18px -8px rgba(7, 40, 24, 0.3);
+  }
+  h3 {
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
+
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-msg {
+    animation: none;
+  }
+}

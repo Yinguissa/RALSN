@@ -1,3 +1,4 @@
+import { MessagingService } from '../../core/services/messaging.service';
 import { NotificationItem } from '../../core/models';
 import { notifKind } from '../../shared/notification-kinds';
 import { NotifToasts } from '../../shared/components/notif-toasts';
@@ -46,6 +47,7 @@ interface NavItem {
 export class MemberLayout {
   protected readonly auth = inject(AuthService);
   protected readonly notifications = inject(NotificationsService);
+  protected readonly messaging = inject(MessagingService);
   private readonly space = inject(CommissionSpaceService);
   private readonly router = inject(Router);
   protected readonly sidebar = inject(SidebarState);
@@ -88,6 +90,12 @@ export class MemberLayout {
           link: '/espace-membre/notifications',
           icon: 'bell',
           badge: () => this.notifications.unread(),
+        },
+        {
+          label: 'Support',
+          link: '/espace-membre/support',
+          icon: 'chat',
+          badge: () => this.messaging.mySupportUnread(),
         },
         { label: 'Cotisation', link: '/espace-membre/cotisation', icon: 'card' },
       ],

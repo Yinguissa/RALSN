@@ -1,0 +1,163 @@
+.salon {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 190px);
+  min-height: 520px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 50px -40px rgba(7, 40, 24, 0.5);
+  @media (max-width: 899px) {
+    height: calc(100dvh - 150px);
+    min-height: 460px;
+  }
+  &__head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(120deg, var(--forest), var(--forest-deep));
+    color: var(--white);
+  }
+  &__ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--laurel-light);
+  }
+  &__title {
+    flex: 1;
+    min-width: 0;
+    h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--white);
+    }
+    p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+  }
+  &__people {
+    display: flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    .salon__face + .salon__face {
+      margin-left: -10px;
+    }
+  }
+  &__face {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    color: #fff;
+    font-family: var(--font-title);
+    font-size: 0.7rem;
+    font-weight: 700;
+    &--more {
+      background: var(--laurel);
+      color: var(--forest-deep);
+    }
+  }
+  &__list {
+    position: absolute;
+    right: 14px;
+    top: calc(100% + 6px);
+    z-index: 5;
+    width: 260px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 20px 40px -20px rgba(7, 40, 24, 0.5);
+    border: 1px solid var(--line);
+    ul {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      .salon__face {
+        border-color: var(--white);
+      }
+      span:last-child {
+        display: flex;
+        flex-direction: column;
+      }
+      small {
+        font-weight: 400;
+        color: var(--muted-light);
+      }
+    }
+  }
+  &__thread {
+    flex: 1;
+    min-height: 0;
+  }
+  &__older {
+    align-self: center;
+    margin-bottom: 8px;
+    padding: 7px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--white);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--forest);
+    cursor: pointer;
+  }
+  &__foot {
+    padding: 12px 14px 14px;
+    border-top: 1px solid var(--line);
+  }
+  &__readonly {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 4px 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  &__spin {
+    width: 26px;
+    height: 26px;
+    border: 3px solid var(--line);
+    border-top-color: var(--forest);
+    border-radius: 50%;
+    animation: salon-spin 0.7s linear infinite;
+  }
+}
+.chat-who small {
+  font-size: 0.7rem;
+}
+@keyframes salon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

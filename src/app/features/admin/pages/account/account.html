@@ -11,6 +11,11 @@
   <div class="alert" role="status" style="margin-bottom: 16px">{{ notice() }}</div>
 }
 
+<section class="bo-card" style="margin-bottom: 16px">
+  <h3 style="margin: 0 0 12px">Connexion</h3>
+  <app-otp-setting />
+</section>
+
 <div class="acc-grid">
   <form class="bo-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="acc-head">

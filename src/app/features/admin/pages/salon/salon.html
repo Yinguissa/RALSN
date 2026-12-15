@@ -1,0 +1,137 @@
+<header class="bo-page-head">
+  <div>
+    <h1>Salon du bureau</h1>
+    <p>
+      L'espace d'échange des responsables : messages, documents et images, entre comptes du
+      back-office.
+    </p>
+  </div>
+</header>
+
+<section class="salon">
+  <header class="salon__head">
+    <span class="salon__ico"><app-icon name="chat" [size]="22" /></span>
+    <div class="salon__title">
+      <h2>Salon du bureau</h2>
+      <p>
+        {{ participants().length }} participant{{ participants().length > 1 ? 's' : '' }} · Super
+        admin, Bureau et Éditeurs (l'auditeur lit)
+      </p>
+    </div>
+    <button
+      type="button"
+      class="salon__people"
+      (click)="showPeople.set(!showPeople())"
+      [attr.aria-expanded]="showPeople()"
+      aria-label="Voir les participants"
+    >
+      @for (p of participants().slice(0, 4); track p.id) {
+        <span class="salon__face" [style.background]="color(p.name, p.color)" [title]="p.name">{{
+          initials(p.name)
+        }}</span>
+      }
+      @if (participants().length > 4) {
+        <span class="salon__face salon__face--more">+{{ participants().length - 4 }}</span>
+      }
+    </button>
+    @if (showPeople()) {
+      <div class="salon__list" role="dialog" aria-label="Participants">
+        <strong>Participants</strong>
+        <ul>
+          @for (p of participants(); track p.id) {
+            <li>
+              <span class="salon__face" [style.background]="color(p.name, p.color)">{{ initials(p.name) }}</span>
+              <span
+                >{{ p.name }}<small>{{ roles[p.role] ?? p.role }}</small></span
+              >
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </header>
+
+  <div class="chat-thread salon__thread" #scroller>
+    @if (more()) {
+      <button type="button" class="salon__older" (click)="older()" [disabled]="loadingOlder()">
+        {{ loadingOlder() ? 'Chargement…' : 'Afficher les messages plus anciens' }}
+      </button>
+    }
+    @if (loading()) {
+      <div class="chat-empty"><span class="salon__spin"></span></div>
+    } @else if (error()) {
+      <div class="chat-empty">
+        <p>{{ error() }}</p>
+      </div>
+    } @else {
+      @for (g of groups(); track g.label) {
+        <span class="chat-day">{{ g.label }}</span>
+        @for (x of g.items; track x.m.id) {
+          <div class="chat-msg" [class.is-mine]="x.m.mine" [class.is-follow]="x.follow">
+            <span
+              class="chat-avatar"
+              [style.background]="color(x.m.author.name, x.m.author.color)"
+              [title]="x.m.author.name"
+              >{{ initials(x.m.author.name) }}</span
+            >
+            <div class="chat-bubble">
+              @if (!x.m.mine) {
+                <span class="chat-who"
+                  >{{ x.m.author.name
+                  }}<small>{{ roles[x.m.author.role] ?? x.m.author.role }}</small></span
+                >
+              }
+              @if (x.m.deleted) {
+                <p class="chat-deleted">Message retiré</p>
+              } @else {
+                @if (x.m.text) {
+                  <p class="chat-text">{{ x.m.text }}</p>
+                }
+                @if (x.m.file; as f) {
+                  <app-attachment [file]="f" [load]="fileLoader(x.m)" [mine]="x.m.mine" />
+                }
+              }
+              <time class="chat-time">{{ hhmm(x.m.at) }}</time>
+            </div>
+            @if (x.m.canDelete) {
+              <span class="chat-tools">
+                <button
+                  type="button"
+                  (click)="remove(x.m)"
+                  aria-label="Retirer le message"
+                  title="Retirer"
+                >
+                  <app-icon name="close" [size]="14" />
+                </button>
+              </span>
+            }
+          </div>
+        }
+      } @empty {
+        <div class="chat-empty">
+          <span class="chat-empty__ico"><app-icon name="chat" [size]="26" /></span>
+          <h3>Le salon est ouvert</h3>
+          <p>
+            Partagez ici les informations du bureau : ordres du jour, comptes rendus, décisions,
+            documents à relire.
+          </p>
+        </div>
+      }
+    }
+  </div>
+
+  <footer class="salon__foot">
+    @if (canWrite()) {
+      <app-chat-composer
+        placeholder="Écrire au bureau…"
+        [busy]="sending()"
+        (submitted)="send($event)"
+      />
+    } @else if (!loading()) {
+      <p class="salon__readonly">
+        <app-icon name="eye" [size]="16" />Lecture seule : votre rôle permet de lire le salon, sans
+        y écrire.
+      </p>
+    }
+  </footer>
+</section>

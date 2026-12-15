@@ -160,10 +160,14 @@
       </label>
     </section>
 
-    <!-- Mot de passe -->
+    <!-- Sécurité : code de connexion et mot de passe -->
     <section class="m-card pf-sec" id="securite" [formGroup]="password">
       <div class="m-card__head">
-        <h2>Mot de passe</h2>
+        <h2>Sécurité</h2>
+      </div>
+      <app-otp-setting />
+      <div class="m-card__head" style="margin-top: 24px">
+        <h3 style="margin: 0">Mot de passe</h3>
         <span class="small muted">Modifié le {{ account.lastPasswordChange() | date: 'd MMMM y' }}</span>
       </div>
       <form class="pf-fields" (submit)="$event.preventDefault(); changePassword()">

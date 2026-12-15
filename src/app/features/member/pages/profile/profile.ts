@@ -1,3 +1,4 @@
+import { OtpSetting } from '../../../../shared/components/otp-setting';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -18,13 +19,13 @@ const SECTIONS = [
   { id: 'coordonnees', label: 'Coordonnées', icon: 'mail' },
   { id: 'commissions', label: 'Commissions', icon: 'layers' },
   { id: 'confidentialite', label: 'Confidentialité', icon: 'eye' },
-  { id: 'securite', label: 'Mot de passe', icon: 'key' },
+  { id: 'securite', label: 'Sécurité', icon: 'key' },
   { id: 'appareils', label: 'Appareils connectés', icon: 'laptop' },
 ];
 
 @Component({
   selector: 'app-profile-page',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, Icon, MemberAvatar],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, Icon, MemberAvatar, OtpSetting],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -15,18 +15,20 @@ export type Section =
   | 'apparence'
   | 'audit'
   | 'roles'
+  | 'support'
+  | 'salon'
   | 'mon-compte';
 
-const TOUT: Section[] = ['', 'demandes', 'membres', 'cotisations', 'evenements', 'contenus', 'partenaires', 'apparence', 'audit', 'roles', 'mon-compte'];
+const TOUT: Section[] = ['', 'demandes', 'membres', 'cotisations', 'evenements', 'contenus', 'partenaires', 'apparence', 'audit', 'support', 'salon', 'roles', 'mon-compte'];
 
 const ACCES: Record<Role, Section[]> = {
   'super-admin': TOUT,
   // Le bureau gère tout, sauf les comptes et les rôles (réservés au super-admin).
   bureau: TOUT.filter((s) => s !== 'roles'),
   // L'éditeur s'occupe du contenu public.
-  editeur: ['contenus', 'evenements', 'partenaires', 'mon-compte'],
+  editeur: ['contenus', 'evenements', 'partenaires', 'salon', 'mon-compte'],
   // L'auditeur consulte, sans rien modifier.
-  auditeur: ['', 'audit', 'mon-compte'],
+  auditeur: ['', 'audit', 'salon', 'mon-compte'],
   // Le responsable de commission travaille dans l'espace membre (espace de sa commission).
   'responsable-pole': [],
   membre: [],

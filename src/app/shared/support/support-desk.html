@@ -1,0 +1,284 @@
+<div class="sd" [class.has-pane]="selectedId() || composing()">
+  <!-- Liste des conversations -->
+  <aside class="sd-list">
+    <div class="sd-list__head">
+      @if (staff()) {
+        <label class="sd-search">
+          <app-icon name="search" [size]="16" />
+          <span class="sr-only">Rechercher</span>
+          <input
+            type="search"
+            placeholder="Objet, nom ou e-mail"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
+          />
+        </label>
+        <div class="sd-filters" role="group" aria-label="Filtre">
+          <button
+            type="button"
+            [class.is-on]="filter() === 'ouvertes'"
+            (click)="filter.set('ouvertes')"
+          >
+            Ouvertes <span>{{ counts().ouvertes }}</span>
+          </button>
+          <button
+            type="button"
+            [class.is-on]="filter() === 'resolues'"
+            (click)="filter.set('resolues')"
+          >
+            Résolues <span>{{ counts().resolues }}</span>
+          </button>
+          <button
+            type="button"
+            [class.is-on]="filter() === 'toutes'"
+            (click)="filter.set('toutes')"
+          >
+            Toutes
+          </button>
+        </div>
+      } @else {
+        <button type="button" class="sd-new" (click)="newRequest()">
+          <app-icon name="plus" [size]="18" />Nouvelle demande
+        </button>
+      }
+    </div>
+
+    <ul class="sd-items">
+      @for (c of shown(); track c.id) {
+        <li>
+          <button
+            type="button"
+            class="sd-item"
+            [class.is-on]="selectedId() === c.id"
+            [class.is-unread]="c.unread > 0"
+            (click)="open(c.id)"
+          >
+            @if (staff()) {
+              <span class="sd-avatar" [style.background]="color(c.requester.name, c.requester.color)">{{
+                initials(c.requester.name)
+              }}</span>
+            } @else {
+              <span class="sd-avatar sd-avatar--icon" [class.is-done]="c.status === 'resolue'">
+                <app-icon [name]="c.status === 'resolue' ? 'check' : 'chat'" [size]="18" />
+              </span>
+            }
+            <span class="sd-item__body">
+              <span class="sd-item__top">
+                <strong>{{ staff() ? c.requester.name : c.subject }}</strong>
+                <time>{{ when(c.lastAt) }}</time>
+              </span>
+              @if (staff()) {
+                <span class="sd-item__subject">{{ c.subject }}</span>
+              }
+              <span class="sd-item__last">
+                @if (c.lastFromSupport) {
+                  <b>{{ staff() ? 'Vous' : 'Support' }} :</b>
+                }
+                {{ c.lastMessage }}
+              </span>
+            </span>
+            @if (c.unread) {
+              <span class="sd-badge" [attr.aria-label]="c.unread + ' non lu(s)'">{{
+                c.unread
+              }}</span>
+            } @else if (c.status === 'resolue') {
+              <span class="sd-done">Résolue</span>
+            }
+          </button>
+        </li>
+      } @empty {
+        @if (!loadingList()) {
+          <li class="sd-none">
+            @if (staff()) {
+              Aucune demande
+              {{
+                filter() === 'ouvertes' ? 'ouverte' : filter() === 'resolues' ? 'résolue' : ''
+              }}
+              pour le moment.
+            } @else {
+              Vous n'avez pas encore écrit au support. Une question sur votre compte, votre
+              cotisation ou un événement ? Ouvrez une demande.
+            }
+          </li>
+        } @else {
+          @for (i of [1, 2, 3]; track i) {
+            <li class="sd-skel"></li>
+          }
+        }
+      }
+    </ul>
+  </aside>
+
+  <!-- Conversation ou nouvelle demande -->
+  <section class="sd-pane">
+    @if (composing()) {
+      <header class="sd-pane__head">
+        <button type="button" class="sd-back" (click)="back()" aria-label="Retour">
+          <app-icon name="arrow" [size]="18" />
+        </button>
+        <div>
+          <h2>Nouvelle demande au support</h2>
+          <p>Le Bureau du RALSN vous répond ici. Vous serez prévenu par une notification.</p>
+        </div>
+      </header>
+      <div class="chat-thread sd-compose">
+        <div class="sd-compose__card">
+          <span class="sd-compose__label">Sujet</span>
+          <div class="sd-topics">
+            @for (t of topics; track t) {
+              <button type="button" [class.is-on]="subject() === t" (click)="subject.set(t)">
+                {{ t }}
+              </button>
+            }
+          </div>
+          <label for="sd-subject" class="sd-compose__label">Objet</label>
+          <input
+            id="sd-subject"
+            class="sd-subject"
+            maxlength="150"
+            placeholder="Ex. : Mon paiement n'apparaît pas"
+            [value]="subject()"
+            (input)="subject.set($any($event.target).value)"
+          />
+          <p class="small muted" style="margin: 10px 0 0">
+            Décrivez votre demande ci-dessous. Vous pouvez joindre une capture d'écran ou un
+            document.
+          </p>
+        </div>
+      </div>
+      <footer class="sd-pane__foot">
+        <app-chat-composer
+          placeholder="Votre message…"
+          [busy]="sending()"
+          (submitted)="send($event)"
+        />
+      </footer>
+    } @else if (thread(); as t) {
+      <header class="sd-pane__head">
+        <button type="button" class="sd-back" (click)="back()" aria-label="Retour à la liste">
+          <app-icon name="arrow" [size]="18" />
+        </button>
+        <div class="sd-pane__title">
+          <h2>{{ t.conversation.subject }}</h2>
+          @if (staff()) {
+            <p>
+              <strong>{{ t.conversation.requester.name }}</strong> ·
+              {{ t.conversation.requester.email }} ·
+              {{ roles[t.conversation.requester.role] ?? t.conversation.requester.role }}
+            </p>
+          } @else {
+            <p>Demande ouverte le {{ t.conversation.createdAt | date: 'd MMMM y' }}</p>
+          }
+        </div>
+        <span class="sd-status" [class.is-done]="t.conversation.status === 'resolue'">{{
+          t.conversation.status === 'resolue' ? 'Résolue' : 'Ouverte'
+        }}</span>
+        @if (staff()) {
+          <button
+            type="button"
+            class="btn btn--sm"
+            [class.btn--dark]="t.conversation.status === 'ouverte'"
+            [class.btn--light]="t.conversation.status === 'resolue'"
+            (click)="toggleStatus()"
+          >
+            <app-icon
+              [name]="t.conversation.status === 'ouverte' ? 'check' : 'refresh'"
+              [size]="15"
+            />
+            {{ t.conversation.status === 'ouverte' ? 'Marquer résolue' : 'Rouvrir' }}
+          </button>
+        }
+      </header>
+
+      <div class="chat-thread sd-thread" #scroller>
+        @for (g of groups(); track g.label) {
+          <span class="chat-day">{{ g.label }}</span>
+          @for (x of g.items; track x.m.id) {
+            <div
+              class="chat-msg"
+              [class.is-mine]="x.m.mine"
+              [class.is-support]="x.m.fromSupport && !x.m.mine"
+              [class.is-follow]="x.follow"
+            >
+              <span
+                class="chat-avatar"
+                [style.background]="
+                  x.m.fromSupport ? 'var(--laurel)' : color(t.conversation.requester.name, t.conversation.requester.color)
+                "
+              >
+                @if (x.m.fromSupport) {
+                  <app-icon name="chat" [size]="15" />
+                } @else {
+                  {{ initials(t.conversation.requester.name) }}
+                }
+              </span>
+              <div class="chat-bubble">
+                @if (!x.m.mine) {
+                  <span class="chat-who">{{ x.m.author }}</span>
+                }
+                @if (x.m.text) {
+                  <p class="chat-text">{{ x.m.text }}</p>
+                }
+                @if (x.m.file; as f) {
+                  <app-attachment [file]="f" [load]="fileLoader(x.m)" [mine]="x.m.mine" />
+                }
+                <time class="chat-time">{{ hhmm(x.m.at) }}</time>
+              </div>
+            </div>
+          }
+        }
+        @if (t.conversation.status === 'resolue') {
+          <p class="sd-resolved">
+            <app-icon name="check" [size]="15" />Demande marquée comme résolue.
+            {{ staff() ? '' : 'Écrivez à nouveau pour la rouvrir.' }}
+          </p>
+        }
+      </div>
+      <footer class="sd-pane__foot">
+        <app-chat-composer
+          [placeholder]="
+            staff()
+              ? 'Répondre à ' + t.conversation.requester.name.split(' ')[0] + '…'
+              : 'Votre message…'
+          "
+          [busy]="sending()"
+          (submitted)="send($event)"
+        />
+      </footer>
+    } @else if (selectedId()) {
+      <div class="chat-thread">
+        @if (error()) {
+          <div class="chat-empty">
+            <p>{{ error() }}</p>
+          </div>
+        } @else {
+          <div class="chat-empty"><span class="sd-spin"></span></div>
+        }
+      </div>
+    } @else {
+      <div class="chat-thread">
+        <div class="chat-empty">
+          <span class="chat-empty__ico"><app-icon name="chat" [size]="26" /></span>
+          @if (staff()) {
+            <h3>Support des utilisateurs</h3>
+            <p>Choisissez une demande à gauche pour lire la conversation et répondre.</p>
+          } @else {
+            <h3>Besoin d'aide ?</h3>
+            <p>
+              Écrivez au Bureau du RALSN : une question sur votre compte, votre cotisation, un
+              événement… Vous pouvez joindre des fichiers.
+            </p>
+            <button
+              type="button"
+              class="btn btn--dark btn--sm"
+              style="margin-top: 14px"
+              (click)="newRequest()"
+            >
+              <app-icon name="plus" [size]="16" />Nouvelle demande
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </section>
+</div>
