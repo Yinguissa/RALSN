@@ -14,7 +14,7 @@ export interface Localized {
   en: string;
 }
 
-export type ThemeId = 'foret' | 'nuit' | 'terre' | 'perso';
+export type ThemeId = 'ralsn' | 'foret' | 'nuit' | 'terre' | 'perso';
 
 export interface AppearanceSettings {
   theme: ThemeId;
@@ -78,14 +78,15 @@ export interface ThemePreset {
 }
 
 export const THEMES: ThemePreset[] = [
+  { id: 'ralsn', name: 'Couleurs du logo', primary: '#012a56', accent: '#03a482' },
   { id: 'foret', name: 'Vert et or', primary: '#0b3b26', accent: '#c9a43a' },
   { id: 'nuit', name: 'Bleu nuit et or', primary: '#132a4a', accent: '#d4a93c' },
   { id: 'terre', name: 'Terre et sable', primary: '#4a2616', accent: '#d39a3a' },
 ];
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
-  theme: 'foret',
-  custom: { primary: '#0b3b26', accent: '#c9a43a' },
+  theme: 'ralsn',
+  custom: { primary: '#012a56', accent: '#03a482' },
   announce: {
     enabled: true,
     text: { fr: FR['announce.text'], en: EN['announce.text'] },
@@ -185,6 +186,12 @@ export function themeVars(s: AppearanceSettings): Record<string, string> {
     '--laurel': accent,
     '--laurel-light': mix(accent, '#ffffff', 0.3),
     '--laurel-soft': mix(accent, '#ffffff', 0.85),
+    // Le vert des badges, liens et réussites suit la couleur d'accent.
+    '--green': accent,
+    '--green-text': mix(accent, '#000000', 0.25),
+    '--green-soft': mix(accent, '#ffffff', 0.87),
+    '--status-ok-bg': mix(accent, '#ffffff', 0.87),
+    '--status-ok-fg': mix(accent, '#000000', 0.38),
   };
 }
 
@@ -205,6 +212,8 @@ function parseHex(hex: string): number[] {
 function merge(saved: Partial<AppearanceSettings>): AppearanceSettings {
   const d = structuredClone(DEFAULT_APPEARANCE);
   saved = pruneEmpty(saved) as Partial<AppearanceSettings>;
+  // L'ancien thème par défaut (« Vert et or », avant le nouveau logo) passe aux couleurs du logo.
+  if (saved.theme === 'foret') saved = { ...saved, theme: 'ralsn' };
   return {
     ...d,
     ...saved,

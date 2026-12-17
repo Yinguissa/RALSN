@@ -22,9 +22,8 @@ export const FR = {
   'nav.hideAnnounce': "Masquer l'annonce",
   'lang.label': 'Langue',
   // Nom complet du logo, en trois lignes équilibrées pour tenir dans l'en-tête.
-  'logo.line1': 'Réseau Africain des',
-  'logo.line2': 'Leaders de Santé',
-  'logo.line3': 'Numérique',
+  'logo.line1': 'Réseau Africain des Leaders',
+  'logo.line2': 'de la Santé Numérique',
   'logo.home': 'accueil',
   'count.days': 'jours',
   'count.hours': 'heures',

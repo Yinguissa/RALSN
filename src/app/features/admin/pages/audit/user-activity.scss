@@ -238,7 +238,7 @@
     transition: transform 0.12s;
     &:hover {
       transform: scale(1.25);
-      box-shadow: 0 4px 10px rgba(7, 40, 24, 0.25);
+      box-shadow: 0 4px 10px rgba(1, 26, 54, 0.25);
       position: relative;
       z-index: 1;
     }
@@ -460,7 +460,7 @@
   }
   &[data-role='bureau'] {
     background: var(--laurel-soft);
-    color: #7a5c0e;
+    color: #02715a;
   }
 }
 .ua-seen {
@@ -491,7 +491,7 @@
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(7, 40, 24, 0.4);
+  background: rgba(1, 26, 54, 0.4);
   backdrop-filter: blur(2px);
   animation: ua-fade 0.2s ease;
 }
@@ -505,7 +505,7 @@
   flex-direction: column;
   width: min(480px, 100vw);
   background: var(--white);
-  box-shadow: -20px 0 50px -20px rgba(7, 40, 24, 0.45);
+  box-shadow: -20px 0 50px -20px rgba(1, 26, 54, 0.45);
   animation: ua-slide 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
   &__head {
     position: relative;

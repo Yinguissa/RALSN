@@ -66,7 +66,7 @@ const PALETTE = ['#0FA968', '#2563EB', '#B45309', '#7C3AED', '#0E7490', '#BE123C
 
 /** Couleur d'avatar : celle du membre, sinon une couleur stable tirée du nom (comptes du back-office). */
 export function avatarColor(name: string, color?: string) {
-  if (color && color.toLowerCase() !== '#0b3b26') return color;
+  if (color && color.toLowerCase() !== '#012a56') return color;
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return PALETTE[h % PALETTE.length];

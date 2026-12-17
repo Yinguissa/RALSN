@@ -98,7 +98,7 @@ const norm = (s: string) =>
       justify-content: center;
       align-items: flex-start;
       padding: 12vh 16px 16px;
-      background: rgba(7, 40, 24, 0.45);
+      background: rgba(1, 26, 54, 0.45);
       backdrop-filter: blur(4px);
       animation: cp-fade 0.15s ease-out;
     }
@@ -113,7 +113,7 @@ const norm = (s: string) =>
       overflow: hidden;
       border-radius: 20px;
       background: var(--white);
-      box-shadow: 0 30px 80px -20px rgba(7, 40, 24, 0.55);
+      box-shadow: 0 30px 80px -20px rgba(1, 26, 54, 0.55);
       animation: cp-pop 0.2s var(--ease-out);
     }
     @keyframes cp-pop {

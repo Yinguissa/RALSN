@@ -21,7 +21,7 @@ import { inject } from '@angular/core';
       <button type="button" class="yt" (click)="playing.set(true)" [attr.aria-label]="'Lire la vidéo : ' + title()">
         <img [src]="'https://i.ytimg.com/vi/' + id() + '/hqdefault.jpg'" [alt]="''" loading="lazy" decoding="async" (error)="$any($event.target).style.display = 'none'" />
         <span class="yt__play" aria-hidden="true">
-          <svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 12.9.1 24 .1 24s0 11.1 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35.1 67.9 24 67.9 24s0-11.1-1.4-16.3z" fill="#0b3b26" fill-opacity=".9"/><path d="M45 24 27 14v20z" fill="#fff"/></svg>
+          <svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 12.9.1 24 .1 24s0 11.1 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35.1 67.9 24 67.9 24s0-11.1-1.4-16.3z" fill="#012a56" fill-opacity=".9"/><path d="M45 24 27 14v20z" fill="#fff"/></svg>
         </span>
       </button>
     }
@@ -33,7 +33,7 @@ import { inject } from '@angular/core';
       aspect-ratio: 16 / 9;
       border-radius: 16px;
       overflow: hidden;
-      background: #0b3b26;
+      background: #012a56;
     }
     iframe,
     .yt,

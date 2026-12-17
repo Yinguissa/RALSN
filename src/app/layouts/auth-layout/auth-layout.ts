@@ -140,7 +140,7 @@ import { CountUp } from '../../shared/directives';
         width: 26px;
         height: 26px;
         border-radius: 50%;
-        background: rgba(201, 164, 58, 0.18);
+        background: rgba(3, 164, 130, 0.18);
         color: var(--laurel-light);
       }
     }

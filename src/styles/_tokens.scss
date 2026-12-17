@@ -2,31 +2,31 @@
 // Les valeurs sont exposées en variables CSS pour rester modifiables sans recompiler.
 
 :root {
-  --ink: #0d1b2a;
+  --ink: #0b1d33;
   --ink-soft: #16283b;
   --ink-line: #233a52;
-  --cream: #f5f4ef;
+  --cream: #f3f6f9;
   --white: #ffffff;
-  --green: #0fa968;
-  --green-bright: #3ddc97;
-  --green-text: #0a7d4f;
-  --green-soft: #e2f5ec;
+  --green: #03a482;
+  --green-bright: #3fd9b2;
+  --green-text: #027a61;
+  --green-soft: #ddf3ec;
   --gold: #f4b400;
   --gold-soft: #fff4d1;
 
   // Palette inspirée du vert et de l'or laurier : réservée à la navigation,
   // au pied de page et aux accents.
-  --forest: #0b3b26;
-  --forest-deep: #072818;
-  --forest-line: #1a5238;
-  --leaf: #2f8f3a;
-  --laurel: #c9a43a;
-  --laurel-light: #e6c766;
-  --laurel-soft: #f7efd6;
+  --forest: #012a56;
+  --forest-deep: #011a36;
+  --forest-line: #1d4675;
+  --leaf: #03a482;
+  --laurel: #03a482;
+  --laurel-light: #4fd1ae;
+  --laurel-soft: #ddf3ec;
   --muted: #3a4a5c;
   --muted-light: #6b7785;
   --admin-bg: #eef0f2;
-  --line: #e2e0d8;
+  --line: #dde4ec;
   --line-cool: #dfe3e8;
   --danger: #9a3412;
   --danger-soft: #fde8df;
@@ -37,8 +37,8 @@
   --status-review-fg: #24507f;
   --status-info-bg: #fde8df;
   --status-info-fg: #9a3412;
-  --status-ok-bg: #e2f5ec;
-  --status-ok-fg: #0a6a43;
+  --status-ok-bg: #ddf3ec;
+  --status-ok-fg: #02664f;
 
   --font-title: 'Space Grotesk', system-ui, sans-serif;
   --font-text: 'Inter', system-ui, sans-serif;

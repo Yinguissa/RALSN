@@ -288,7 +288,7 @@ import { Reveal } from '../../../shared/directives';
       background: linear-gradient(110deg, var(--cream) 30%, var(--laurel-soft) 50%, var(--cream) 70%);
       background-size: 250% 100%;
       animation: pw-wait 1.4s linear infinite;
-      box-shadow: 0 30px 60px -28px rgba(7, 40, 24, 0.45);
+      box-shadow: 0 30px 60px -28px rgba(1, 26, 54, 0.45);
       img {
         display: block;
         width: 100%;

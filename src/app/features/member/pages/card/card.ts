@@ -82,10 +82,10 @@ export class MemberCardPage {
       photo,
       logo,
       colors: {
-        primary: v('--forest', '#0b3b26'),
-        deep: v('--forest-deep', '#072818'),
-        accent: v('--laurel', '#c9a43a'),
-        accentLight: v('--laurel-light', '#e6c766'),
+        primary: v('--forest', '#012a56'),
+        deep: v('--forest-deep', '#011a36'),
+        accent: v('--laurel', '#03a482'),
+        accentLight: v('--laurel-light', '#4fd1ae'),
       },
     };
     this.faces = [drawFront(data), drawBack(data)];

@@ -91,7 +91,7 @@ export function fileSize(bytes: number) {
         max-width: calc(100% - 16px);
         padding: 4px 10px;
         border-radius: 999px;
-        background: rgba(7, 40, 24, 0.7);
+        background: rgba(1, 26, 54, 0.7);
         color: #fff;
         font-size: 0.72rem;
         white-space: nowrap;

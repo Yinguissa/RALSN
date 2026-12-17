@@ -8,7 +8,7 @@ export const PUBLIC_ROUTES: Routes = [
     path: '',
     component: PublicLayout,
     children: [
-      { path: '', title: 'RALSN, Réseau Africain des Leaders de Santé Numérique', loadComponent: () => import('./pages/home/home').then((m) => m.HomePage) },
+      { path: '', title: 'RALSN, Réseau Africain des Leaders de la Santé Numérique', loadComponent: () => import('./pages/home/home').then((m) => m.HomePage) },
       { path: 'le-reseau', title: T('Le réseau'), loadComponent: () => import('./pages/network/network').then((m) => m.NetworkPage) },
       { path: 'commissions', title: T('Commissions'), loadComponent: () => import('./pages/commissions/commissions').then((m) => m.CommissionsPage) },
       { path: 'commissions/:slug', title: T('Commission'), loadComponent: () => import('./pages/commission-detail/commission-detail').then((m) => m.CommissionDetailPage) },

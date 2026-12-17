@@ -2,7 +2,7 @@
 // tout le site lit ces valeurs.
 export const SITE = {
   shortName: 'RALSN',
-  name: 'Réseau Africain des Leaders de Santé Numérique',
+  name: 'Réseau Africain des Leaders de la Santé Numérique',
   tagline: 'Les responsables de la santé numérique du continent, réunis.',
   email: 'contact@ralsn.org',
   phone: '[TÉLÉPHONE]',

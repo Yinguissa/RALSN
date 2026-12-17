@@ -38,8 +38,8 @@
   color: var(--white);
   background: radial-gradient(circle at 30% 25%, var(--leaf), var(--forest) 70%);
   box-shadow:
-    0 0 0 3px rgba(201, 164, 58, 0.55),
-    0 14px 30px -10px rgba(7, 40, 24, 0.7);
+    0 0 0 3px rgba(3, 164, 130, 0.55),
+    0 14px 30px -10px rgba(1, 26, 54, 0.7);
   cursor: pointer;
   transition:
     transform 0.25s var(--ease-out),
@@ -60,7 +60,7 @@
     transform: translateY(-2px) scale(1.04);
     box-shadow:
       0 0 0 3px var(--laurel),
-      0 18px 34px -12px rgba(7, 40, 24, 0.75);
+      0 18px 34px -12px rgba(1, 26, 54, 0.75);
   }
 
   &:focus-visible {
@@ -208,7 +208,7 @@
   overflow: hidden;
   background: var(--cream);
   box-shadow:
-    0 30px 70px -20px rgba(7, 40, 24, 0.45),
+    0 30px 70px -20px rgba(1, 26, 54, 0.45),
     0 0 0 1px rgba(13, 27, 42, 0.06);
   transform-origin: bottom right;
   opacity: 0;
@@ -495,7 +495,7 @@
 
   &:hover {
     border-color: var(--laurel);
-    box-shadow: 0 8px 20px -14px rgba(7, 40, 24, 0.5);
+    box-shadow: 0 8px 20px -14px rgba(1, 26, 54, 0.5);
     app-icon {
       transform: translateX(3px);
     }
@@ -525,7 +525,7 @@
 
   &:hover {
     border-color: var(--forest-line);
-    box-shadow: 0 8px 20px -14px rgba(7, 40, 24, 0.5);
+    box-shadow: 0 8px 20px -14px rgba(1, 26, 54, 0.5);
     .rcard__go {
       transform: translateX(3px);
       color: var(--forest);

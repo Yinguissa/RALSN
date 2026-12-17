@@ -55,7 +55,7 @@ import { Icon } from '../../../../shared/components';
 
             <p class="vf-foot">
               <app-icon name="shield" [size]="16" />
-              Ces informations viennent directement du registre du Réseau Africain des Leaders de Santé Numérique.
+              Ces informations viennent directement du registre du Réseau Africain des Leaders de la Santé Numérique.
             </p>
           </div>
         } @else {
@@ -92,7 +92,7 @@ import { Icon } from '../../../../shared/components';
       background: var(--white);
       border: 1px solid var(--line);
       border-top: 6px solid var(--green);
-      box-shadow: 0 30px 60px -40px rgba(7, 40, 24, 0.45);
+      box-shadow: 0 30px 60px -40px rgba(1, 26, 54, 0.45);
       animation: vf-in 0.4s ease;
       &[data-state='a-regulariser'] {
         border-top-color: var(--gold);

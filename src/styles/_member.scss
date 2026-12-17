@@ -258,7 +258,7 @@
   }
   &:hover {
     border-color: var(--forest-line);
-    box-shadow: 0 6px 20px -12px rgba(11, 59, 38, 0.4);
+    box-shadow: 0 6px 20px -12px rgba(1, 42, 86, 0.4);
   }
 }
 
@@ -305,7 +305,7 @@
   inset: 0;
   z-index: 44;
   @media (max-width: 600px) {
-    background: rgba(7, 40, 24, 0.45);
+    background: rgba(1, 26, 54, 0.45);
     backdrop-filter: blur(2px);
     animation: m-fade 0.2s ease;
   }
@@ -326,7 +326,7 @@
   border-radius: 20px;
   background: var(--white);
   border: 1px solid var(--line);
-  box-shadow: 0 24px 60px -24px rgba(7, 40, 24, 0.45);
+  box-shadow: 0 24px 60px -24px rgba(1, 26, 54, 0.45);
   animation: m-pop 0.18s var(--ease-out);
 
   // Téléphone : panneau qui monte du bas de l'écran
@@ -753,7 +753,7 @@
   color: var(--white);
   font-size: 0.9rem;
   font-weight: 500;
-  box-shadow: 0 20px 40px -16px rgba(7, 40, 24, 0.6);
+  box-shadow: 0 20px 40px -16px rgba(1, 26, 54, 0.6);
   transform: translateX(-50%);
   animation: m-toast 0.3s var(--ease-out);
   app-icon {

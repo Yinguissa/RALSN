@@ -122,7 +122,7 @@ export function drawFront(d: CardData): HTMLCanvasElement {
   const { primary, deep, accent, accentLight } = d.colors;
 
   // Fond crème
-  g.fillStyle = '#f7f5ef';
+  g.fillStyle = '#f4f7fa';
   g.fillRect(0, 0, CARD_W, CARD_H);
 
   // Bande verte à gauche
@@ -191,7 +191,7 @@ export function drawFront(d: CardData): HTMLCanvasElement {
   if (d.logo) {
     // Pastille blanche arrondie, comme dans l'en-tête du site
     g.save();
-    g.shadowColor = 'rgba(7, 40, 24, 0.18)';
+    g.shadowColor = 'rgba(1, 26, 54, 0.18)';
     g.shadowBlur = 14;
     g.shadowOffsetY = 4;
     roundRect(g, x0, 36, 84, 72, 16);
@@ -222,7 +222,7 @@ export function drawFront(d: CardData): HTMLCanvasElement {
 
   // Nom
   const maxW = right - x0;
-  g.fillStyle = '#0d1b2a';
+  g.fillStyle = '#0b1d33';
   g.fillText('', 0, 0);
   const first = fit(g, d.firstName, '600', 34, TITLE, maxW);
   g.fillText(first, x0, 225);
@@ -251,13 +251,13 @@ export function drawFront(d: CardData): HTMLCanvasElement {
     g.fillStyle = accent;
     g.font = `700 14px ${TEXT}`;
     g.fillText(k, x0, fy);
-    g.fillStyle = '#0d1b2a';
+    g.fillStyle = '#0b1d33';
     g.fillText(fit(g, v, '600', 21, TEXT, fw), x0, fy + 27);
     fy += 66;
   }
 
   // QR
-  qr(g, d.verifyUrl, qx, qy, qrSize, '#0d1b2a');
+  qr(g, d.verifyUrl, qx, qy, qrSize, '#0b1d33');
   g.fillStyle = '#6b7785';
   g.font = `500 13px ${TEXT}`;
   g.textAlign = 'center';

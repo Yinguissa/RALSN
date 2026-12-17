@@ -40,7 +40,7 @@
 
   &:hover {
     border-color: var(--forest-line);
-    box-shadow: 0 16px 30px -24px rgba(11, 59, 38, 0.5);
+    box-shadow: 0 16px 30px -24px rgba(1, 42, 86, 0.5);
   }
 
   @include from($bp-md) {
@@ -238,7 +238,7 @@
       font-size: clamp(0.7rem, 1.6vw, 1rem);
       font-weight: 600;
       white-space: nowrap;
-      color: rgba(11, 59, 38, 0.1);
+      color: rgba(1, 42, 86, 0.1);
     }
   }
   &__head {

@@ -76,7 +76,7 @@ export class ConfirmService {
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: rgba(7, 40, 24, 0.55);
+      background: rgba(1, 26, 54, 0.55);
       backdrop-filter: blur(4px);
       animation: cf-fade 0.18s ease-out;
     }
@@ -87,7 +87,7 @@ export class ConfirmService {
       border-radius: 24px;
       background: var(--white);
       border-top: 4px solid var(--laurel);
-      box-shadow: 0 24px 60px rgba(7, 40, 24, 0.35);
+      box-shadow: 0 24px 60px rgba(1, 26, 54, 0.35);
       text-align: center;
       animation: cf-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
     }
@@ -104,7 +104,7 @@ export class ConfirmService {
       border-radius: 50%;
       background: var(--laurel-soft);
       color: var(--forest);
-      box-shadow: 0 0 0 8px rgba(201, 164, 58, 0.12);
+      box-shadow: 0 0 0 8px rgba(3, 164, 130, 0.12);
     }
     .cf[data-tone='danger'] .cf__icon {
       background: var(--danger-soft);

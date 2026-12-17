@@ -137,7 +137,7 @@
     &:hover:not(:disabled) {
       background: var(--laurel);
       color: var(--forest-deep);
-      box-shadow: 0 8px 20px -10px rgba(201, 164, 58, 0.9);
+      box-shadow: 0 8px 20px -10px rgba(3, 164, 130, 0.9);
     }
   }
   &--laurel {
@@ -834,7 +834,7 @@
   }
   &[data-tone='gold'] {
     background: var(--laurel-soft);
-    color: #8a6a12;
+    color: #02715a;
   }
   &[data-tone='blue'] {
     background: var(--status-review-bg);

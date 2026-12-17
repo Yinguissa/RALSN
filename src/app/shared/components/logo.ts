@@ -3,18 +3,25 @@ import { RouterLink } from '@angular/router';
 import { SITE } from '../../core/config/site.config';
 import { TranslatePipe } from '../../core/i18n';
 
-// Logo officiel du réseau (public/images/logo-ralsn.png).
+// Logo officiel : l'emblème (l'Afrique en réseau autour de la croix), « RALSN » en grand, le nom complet dessous.
+// Sur fond sombre, la version claire de l'emblème (le marine devient blanc, le vert reste vert).
 @Component({
   selector: 'app-logo',
   imports: [RouterLink, TranslatePipe],
   template: `
     <a class="logo" [class.on-dark]="dark()" [routerLink]="link()" [attr.aria-label]="site.shortName + ', ' + ('logo.home' | t)">
-      <span class="mark"><img src="images/logo-ralsn.png" alt="" width="400" height="302" /></span>
+      <img
+        class="mark"
+        [src]="dark() ? 'images/logo-ralsn-blanc.png' : 'images/logo-ralsn.png'"
+        alt=""
+        width="303"
+        height="320"
+      />
       @if (!compact()) {
         <span class="text">
+          <strong>{{ site.shortName }}</strong>
           <span>{{ 'logo.line1' | t }}</span>
           <span>{{ 'logo.line2' | t }}</span>
-          <span>{{ 'logo.line3' | t }} <b>({{ site.shortName }})</b></span>
         </span>
       }
     </a>
@@ -25,42 +32,42 @@ import { TranslatePipe } from '../../core/i18n';
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      color: var(--ink);
+      color: var(--forest);
     }
     .mark {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 44px;
-      padding: 3px 5px;
-      border-radius: 12px;
-      background: var(--white, #fff);
-      img {
-        display: block;
-        height: 100%;
-        width: auto;
-      }
+      display: block;
+      flex: none;
+      width: auto;
+      height: 46px;
     }
-    // Nom complet sur trois lignes, sans retour à la ligne imprévu.
+    // « RALSN » en grand, puis le nom complet sur deux lignes, comme sur le logo.
     .text {
       display: flex;
       flex-direction: column;
-      font-family: var(--font-title);
-      font-size: 0.68rem;
-      font-weight: 700;
-      line-height: 1.18;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
       white-space: nowrap;
-    }
-    b {
-      color: var(--green-text);
-      letter-spacing: 0.05em;
+      strong {
+        font-family: var(--font-title);
+        font-size: 1.32rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: 0.01em;
+      }
+      span {
+        font-size: 0.64rem;
+        font-weight: 600;
+        line-height: 1.25;
+        color: var(--forest);
+        opacity: 0.85;
+      }
+      strong + span {
+        margin-top: 3px;
+      }
     }
     .on-dark {
       color: var(--white);
-      b {
-        color: var(--laurel-light);
+      .text span {
+        color: var(--white);
+        opacity: 0.8;
       }
     }
   `,

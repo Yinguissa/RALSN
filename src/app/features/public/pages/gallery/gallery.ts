@@ -74,7 +74,7 @@ const TONES = ['forest', 'ink', 'leaf', 'laurel'] as const;
 
       &:hover {
         border-color: var(--forest-line);
-        box-shadow: 0 18px 40px -24px rgba(11, 59, 38, 0.45);
+        box-shadow: 0 18px 40px -24px rgba(1, 42, 86, 0.45);
         transform: translateY(-3px);
       }
       &:hover app-cover ::ng-deep img {
@@ -93,7 +93,7 @@ const TONES = ['forest', 'ink', 'leaf', 'laurel'] as const;
       bottom: 14px;
       padding: 5px 12px;
       border-radius: var(--radius-pill);
-      background: rgba(7, 40, 24, 0.78);
+      background: rgba(1, 26, 54, 0.78);
       backdrop-filter: blur(6px);
       color: var(--white);
       font-size: 0.78rem;

@@ -64,7 +64,7 @@ import { Icon } from './icon';
       border-radius: 18px;
       background: var(--white);
       border: 1px solid var(--line);
-      box-shadow: 0 24px 50px -20px rgba(7, 40, 24, 0.45);
+      box-shadow: 0 24px 50px -20px rgba(1, 26, 54, 0.45);
       pointer-events: auto;
       animation: nt-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
       @media (max-width: 600px) {

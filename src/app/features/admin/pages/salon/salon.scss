@@ -7,7 +7,7 @@
   border-radius: 22px;
   background: var(--white);
   border: 1px solid var(--line);
-  box-shadow: 0 20px 50px -40px rgba(7, 40, 24, 0.5);
+  box-shadow: 0 20px 50px -40px rgba(1, 26, 54, 0.5);
   @media (max-width: 899px) {
     height: calc(100dvh - 150px);
     min-height: 460px;
@@ -85,7 +85,7 @@
     border-radius: 16px;
     background: var(--white);
     color: var(--ink);
-    box-shadow: 0 20px 40px -20px rgba(7, 40, 24, 0.5);
+    box-shadow: 0 20px 40px -20px rgba(1, 26, 54, 0.5);
     border: 1px solid var(--line);
     ul {
       margin: 10px 0 0;

@@ -69,7 +69,7 @@ const TONES = ['forest', 'ink', 'leaf', 'forest', 'ink', 'leaf'] as const;
 
       &:hover {
         border-color: var(--forest-line);
-        box-shadow: 0 18px 40px -24px rgba(11, 59, 38, 0.45);
+        box-shadow: 0 18px 40px -24px rgba(1, 42, 86, 0.45);
         transform: translateY(-3px);
       }
       &:hover .commission__more {
